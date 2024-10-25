@@ -3,15 +3,6 @@ class IndexController extends Louis_Controller_Action{
    
 		public function init(){
 			parent::init();
-      //  $this->view->headMeta()->appendHttpEquiv('Content-Type', 'text/html; charset=UTF-8');
-       //  Cau hinh multi layout, ko can set trong application.ini
-       /*
-         $option=array(
-        "layout" => "layout",
-        "layoutPath" => APPLICATION_PATH."/layouts/scripts/"
-      ); */
-    //  Zend_Layout::startMvc($option);
-      //  $this->view->headTitle("QHOnline - Zend Layout");
         
 	// thong tin co ban trong zend view
 	$url = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
@@ -33,29 +24,10 @@ class IndexController extends Louis_Controller_Action{
     public function indexAction()
     { 
 
-	   // require_once(APPLICATION_PATH . '/../libraries/Mobile_Detect.php');
-	   // $this->view->headScript()->appendFile('http://vietnamevents.com/public/templates/vietnamevents/default/js/jquery.bootstrap.newsbox.min.js');
-	    $this->view->headScript()->appendFile(TEMPLATE_URL.'/default/js/custom-home.js');
-	     $this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/default/css/owl.carousel.min.css');
-	     $this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/default/css/owl.theme.default.min.css');
-	     $this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/default/css/snow.css');
-	    
-	    $this->view->headScript()->appendFile(TEMPLATE_URL.'/default/js/owl.carousel.min.js');
-	  //  $detect = new Mobile_Detect();
-	  //  if ( $detect->isMobile() ) {
-		$this->view->headScript()->appendFile(TEMPLATE_URL.'/default/js/scroll-effects.js');
-		//}
-	 
-	    $this->view->headLink()->appendStylesheet('/popup/css/slick-modal-min.css');
-	    $this->view->headScript()->appendFile('/popup/js/jquery.slick-modal.min.js');
-	    
-	   // $this->view->headScript()->appendFile('/js/jquery.happy_new_year.js');
-	    $this->view->headScript()->appendFile('/js/jquery.snow.js');
+
 	    $module = $this->_request->getModuleName();
 	   $this->_helper->translate($this->_lang);
 	   	$params = $this->getRequest()->getParams();
-
-
 	  
     }
     

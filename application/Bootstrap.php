@@ -55,38 +55,6 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap{
     // }
 
 	
-	//  protected function _initZFDebug() {
-    //     $identity = Zend_Auth::getInstance()->getIdentity();
-        
-    //     if (isset($identity) && ($identity->id == 3)) {
-    //         $dbResource = $this->getPluginResource('db');
-    //         $dbAdapter = $dbResource->getDbAdapter();
-
-    //         $cacheResource = $this->getPluginResource('cachemanager');
-    //         $cacheManager = $cacheResource->getCacheManager();
-    //         $cache = $cacheManager->getCache('default');
-    //         $cacheBackend = $cache->getBackend();
-
-    //         $autoloader = Zend_Loader_Autoloader::getInstance();
-    //         $autoloader->registerNamespace('ZFDebug');
-
-    //         $options = array(
-    //             'plugins' => array(
-    //                 'Variables',
-    //                 'Database' => array('adapter' => $dbAdapter),
-    //                 'File' => array('basePath' => APPLICATION_PATH),
-    //                 'Cache' => array('backend' => $cacheBackend),
-    //                 'Exception'
-    //             )
-    //         );
-    //         $debug = new ZFDebug_Controller_Plugin_Debug($options);
-
-    //         $this->bootstrap('frontController');
-    //         $frontController = $this->getResource('frontController');
-    //         $frontController->registerPlugin($debug);
-    //     }
-    // }
-	
 	protected function _initSearch(){
 	Zend_Search_Lucene_Search_QueryParser::setDefaultEncoding('utf-8');
 Zend_Search_Lucene_Analysis_Analyzer::setDefault(
@@ -706,6 +674,7 @@ APPLICATION_PATH .'/helpers');
         $layout_dir = 'default';
     }
 
+
       $options = array(
              'layout'     => 'layout',
              'layoutPath' => TEMPLATE_PATH ."/".$layout_dir."/layouts"
@@ -737,22 +706,22 @@ APPLICATION_PATH .'/helpers');
         Zend_Registry::set('db', $db);    
 	}
 
-    protected function _initDb(){
-        $session = new Zend_Session_Namespace('myapp');
-        Zend_Registry::set('session', $session);
+    // protected function _initDb(){
+    //     $session = new Zend_Session_Namespace('myapp');
+    //     Zend_Registry::set('session', $session);
 
-        $resource = $this->getPluginResource('multidb');
-        $resource->init();
+    //     $resource = $this->getPluginResource('multidb');
+    //     $resource->init();
 
-        $db1 = $resource->getDb('db1');
-        //$db2 = $resource->getDb('db2');
+    //     $db1 = $resource->getDb('db1');
+    //     //$db2 = $resource->getDb('db2');
 
-        $session = Zend_Registry::get('session');
-        $session->dbApp = $db1;
-        //$session->dbApp2 = $db2;
+    //     $session = Zend_Registry::get('session');
+    //     $session->dbApp = $db1;
+    //     //$session->dbApp2 = $db2;
 
-        // $session->dbBB = $db2;
-    }
+    //     // $session->dbBB = $db2;
+    // }
 
     
     /*

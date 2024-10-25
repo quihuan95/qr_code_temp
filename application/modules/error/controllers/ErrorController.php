@@ -2,6 +2,7 @@
 class Error_ErrorController extends Louis_Controller_Action{
  public function errorAction()
     {
+        die();
      //$this->_helper->layout->setLayout('blog');
     	 $option=array(
         "layout" => "errors",

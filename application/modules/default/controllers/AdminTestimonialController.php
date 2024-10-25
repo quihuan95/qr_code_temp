@@ -12,7 +12,7 @@ class AdminTestimonialController extends Louis_Controller_Action
 		 $this->_new = new New_Model_Product();
 		 $this->_image = new New_Model_ProductImage();
 		 $this->_relationships = new New_Model_ProductRelationships();
-		 $this->view->headScript()->appendFile('http://code.jquery.com/jquery-1.9.1.js');
+		 $this->view->headScript()->appendFile('https://code.jquery.com/jquery-1.9.1.js');
 
 		}
 		

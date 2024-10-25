@@ -12,7 +12,7 @@ class Product_AdminProductController extends Louis_Controller_Action
 		{
 			parent::init();
 			
-			$this->view->headScript()->appendFile('http://code.jquery.com/jquery-1.9.1.js');  
+			$this->view->headScript()->appendFile('https://code.jquery.com/jquery-1.9.1.js');  
    // $this->view->headLink()->setStylesheet($this->view->baseUrl().'/styles/front_cal/calendar.css');
 			$this->_form_model = new Product_Form_Product();
 			$this->_form_travel_guide_model = new Product_Form_TravelGuide();

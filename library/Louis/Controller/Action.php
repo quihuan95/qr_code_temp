@@ -33,9 +33,9 @@ class Louis_Controller_Action extends Zend_Controller_Action{
 	   $this->_db = $db;
 
 	 
-
-	    $session = Zend_Registry::get('session');
-	   $this->_dbAsem = $session->dbApp;
+	// aactive multi db
+	//     $session = Zend_Registry::get('session');
+	//    $this->_dbAsem = $session->dbApp;
 	   
 	//    	try {
     //   $this->_dbAsem->query("SET SQL_MODE = ''");

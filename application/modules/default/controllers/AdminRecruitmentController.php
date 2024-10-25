@@ -7,7 +7,7 @@ class AdminRecruitmentController extends Louis_Controller_Action
 		{
 			 parent::init();
 			 $this->_rec = new Model_Rec();
-			 $this->view->headScript()->appendFile('http://code.jquery.com/jquery-1.9.1.js');
+			 $this->view->headScript()->appendFile('https://code.jquery.com/jquery-1.9.1.js');
 		}
 		
 		public function indexAction(){

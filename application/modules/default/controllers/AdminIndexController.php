@@ -5,7 +5,7 @@ class AdminIndexController extends Louis_Controller_Action
 		public function init(){
 			parent::init();
 			
-			$this->view->headScript()->appendFile('http://code.jquery.com/jquery-1.9.1.js');
+		 $this->view->headScript()->appendFile('https://code.jquery.com/jquery-1.9.1.js');
 		 $this->view->headTitle("Louis Intelli Cms"); // chay layout toan cuc, set them application.ini
       //  $this->view->headMeta()->appendHttpEquiv('Content-Type', 'text/html; charset=UTF-8');
   
@@ -20,11 +20,12 @@ class AdminIndexController extends Louis_Controller_Action
 		}
 		
 	public function indexAction(){ 
-		  $this->view->headScript()->appendFile('/public/js/flot/jquery.flot.min.js'); 
-		  $this->view->headScript()->appendFile('/public/js/flot/jquery.flot.resize.min.js'); 
-		  $this->view->headScript()->appendFile('/public/js/flot/jquery.flot.pie.min.js'); 
-		  $this->view->headScript()->appendFile('/public/js/flot/jquery.flot.stack.min.js'); 
-		 $this->view->headLink()->appendStylesheet('/public/js/flot/graph.css');	
+
+		//   $this->view->headScript()->appendFile('/js/flot/jquery.flot.min.js'); 
+		//   $this->view->headScript()->appendFile('/js/flot/jquery.flot.resize.min.js'); 
+		//   $this->view->headScript()->appendFile('/js/flot/jquery.flot.pie.min.js'); 
+		//   $this->view->headScript()->appendFile('/js/flot/jquery.flot.stack.min.js'); 
+		//  $this->view->headLink()->appendStylesheet('/js/flot/graph.css');	
     
       }
     

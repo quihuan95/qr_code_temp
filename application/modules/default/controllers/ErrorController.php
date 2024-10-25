@@ -1,7 +1,8 @@
 <?php
-class Admin_ErrorController extends Louis_Controller_Action{
+class ErrorController extends Louis_Controller_Action{
     public function init()
     {
+        parent::init();
     }
     
     public function noauthAction(){
@@ -10,7 +11,7 @@ class Admin_ErrorController extends Louis_Controller_Action{
     
     public function errorAction()
     {
-    	
+    	die();
         $errors = $this->_getParam('error_handler');
  
         if (!$errors || !$errors instanceof ArrayObject) {
