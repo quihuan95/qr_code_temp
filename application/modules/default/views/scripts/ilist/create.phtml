@@ -1,0 +1,271 @@
+<?php
+if($_SESSION["username_tmp"]=='customer'){
+    header("Location: http://qr.hoabinhtourist.com/ilist/mess");
+    exit;
+}
+?>
+<!--
+<script type="text/javascript" src="http://qr.hoabinhtourist.com/public/js/qrcode.min.js"></script>
+-->
+<script type="text/javascript">
+/*
+    window.onload = function () {
+        onReady();
+    };
+
+*/
+    function fnTitle(val)
+    {
+        if (val=='1'){
+            var tt=$('#ddlChucdanh').val();
+            $('#txtTitle').val(tt);
+        } else {
+            var tt=$('#ddlLoaiKhachmoi').val();
+            $('#txtLoaiKhachmoi').val(tt);
+        }
+    }
+</script>
+
+<style>
+fieldset {
+    margin: 10px 0;
+    padding: 10px;
+    border-top: 1px solid #D7D7D7;
+    border-right: 1px solid #CCCCCC;
+    border-bottom: 1px solid #CCCCCC;
+    border-left: 1px solid #D7D7D7;
+    background-color: #FFFFFF;
+    position: relative;
+}
+legend {
+    padding: 1px 5px;
+    font-family: Tahoma,arial,Verdana,Sans-serif;
+    font-size: .9em;
+    font-weight: bold;
+    color: #115098;
+    margin-top: -.4em;
+    position: relative;
+    text-transform: none;
+    line-height: 1.2em;
+    top: 0;
+    vertical-align: middle;
+	border-bottom:none;
+	width:auto !important;
+	margin-bottom:5px !important;
+}
+fieldset dl {
+    margin-bottom: 10px;
+    font-size: 0.85em;
+}
+fieldset dt {
+    width: 20%;
+    text-align: left;
+    border: none;
+    padding-top: 3px;
+    float: left;
+}
+fieldset dd {
+    margin: 0 0 0 20%;
+    padding: 0 0 0 5px;
+    border: none;
+    border-left: 1px solid #CCCCCC;
+    vertical-align: top;
+    font-size: 1.00em;
+}
+
+.tbl-grid {
+    border-collapse: collapse;
+}
+tabbable table {
+    width: 100%;
+    border: 1px solid #CCCFD3;
+    background-color: #FFFFFF;
+    padding: 1px;
+}
+.tbl-grid tr td {
+    border: 1px solid #ccc;
+    padding: 10px;
+}
+.row1 {
+    background-color: #F9F9F9;
+}
+.row2 {
+    background-color: #DCEBFE;
+}
+.red{ color: red; }
+</style>
+<div style="background-color: #F1F1F1;">
+    <div class="container-fluid bg-header">
+        <div class="row" style="margin-top: 10px;">
+            <div class="col-md-1 col-sm-1 col-xs-1">
+                <p style="text-align: left;"><a style="color:#fff;text-decoration: none;" href="/"><i class="fa fa-chevron-left" aria-hidden="true"></i> Main</a></p>
+            </div>
+            <div class="col-md-10 col-sm-10 col-xs-10">
+                <p style="text-align: center;">New Registration</p>
+            </div>
+            <div class="col-md-1 col-sm-1 col-xs-1">
+                <p style="text-align: left;">&nbsp;</p>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <div id="print">
+
+    </div>
+
+</div>
+<p>&nbsp;</p>
+<form id="edititem" method="post" action="http://qr.hoabinhtourist.com/ilist/create2" enctype="multipart/form-data" class="validate-form">
+    <div class="row">
+        <div class="col-md-3 col-sm-3 col-xs-12">
+            <p>&nbsp;</p>
+        </div>
+        <div class="col-md-6 col-sm-6 col-xs-12">
+            
+        <fieldset style="padding-bottom: 11px;">
+            <legend>Thông tin cơ bản(*):</legend>
+	        <table style="width:100%;">
+                <tr>
+                    <td style="width: 30%;"><label for="txtTensukien" style="font-weight:bold;">Chức danh <!--(<span class="red">*</span>)-->:</label></td>
+                    <td>
+                    <select onchange="fnTitle('1')" id="ddlChucdanh" name="ddlChucdanh" class="form-control" style="width: 99%;">
+                        <option value="">Lựa chọn</option>
+                        <?php if (count($this->title) > 0) {?>
+                            <?php
+                            foreach($this->title as $val):
+                                ?>
+                                <option value="<?php echo $val['name']; ?>"><?php echo $val['name']; ?></option>
+                            <?php endforeach; }?>
+                    </select>
+                        <input type="hidden" name="txtTitle" id="txtTitle" value="">
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width: 30%;"><label for="txtCoupon" style="font-weight:bold;">ID No. (<span class="red">*</span>):</label></td>
+                    <td>
+                        <input type="text" style="width: 99%;margin-top: 10px;" class="form-control" required id="txtQr" name="txtQr" value="<?php echo $this->total_inv?>"/>
+                    </td>
+                </tr>
+	        <tr>
+	        <td style="width: 30%;"><label for="txtHo" style="font-weight:bold;">Họ & tên:</label></td>
+	        <td><input style="width: 99%;margin-top: 10px;" class="form-control" name="txtHoten" value="" maxlength="255" type="text"></td>
+	        </tr>
+            <tr>
+            <td style="width: 30%;"><label for="txtHo" style="font-weight:bold;">Chức vụ:</label></td>
+            <td><input style="width: 99%;margin-top: 10px;" class="form-control" name="txtChucvu" value="" maxlength="255" type="text"></td>
+            </tr>
+                <tr>
+                    <td style="width: 30%;"><label for="txtTochuc" style="font-weight:bold;">Tổ chức:</label></td>
+                    <td><input style="width: 99%;margin-top: 10px;" class="form-control" name="txtTochuc" value="" maxlength="255" type="text"></td>
+                </tr>
+                <tr>
+                    <td style="width: 30%;"><label for="txtQuocgia" style="font-weight:bold;">Quốc gia:</label></td>
+                    <td><input style="width: 99%;margin-top: 10px;" class="form-control" name="txtQuocgia" value="" maxlength="255" type="text"></td>
+                </tr>
+                <tr>
+                    <td style="width: 30%;"><label for="txtDidong" style="font-weight:bold;">Di động:</label></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" class="form-control" name="txtDidong" value="" maxlength="255" type="text"></td>
+                </tr>
+                <tr>
+                    <td style="width: 30%;"><label for="txtEmail" style="font-weight:bold;">Email:</label></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" class="form-control" name="txtEmail" value="" maxlength="255" type="text"></td>
+                </tr>
+	        </table>    	
+        </fieldset>
+        
+            
+        </div>
+        <div class="col-md-3 col-sm-3 col-xs-12">
+            <p>&nbsp;</p>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3 col-sm-3 col-xs-12">
+            <p>&nbsp;</p>
+        </div>
+<div class="col-md-6 col-sm-6 col-xs-12">
+<fieldset style="padding-bottom: 18px;">
+    <legend>Thông tin khác</legend>
+	<table style="width:100%;">
+        <tr>
+            <td style="width: 30%;"><label for="ddlSukien" style="font-weight:bold;">Sự kiện:</label></td>
+            <td><input style="width: 99%;margin-top: 10px;" class="form-control" readonly name="ddlSukien" value="<?php echo $this->valEvents?>" maxlength="255" type="text"></td>
+        </tr>
+
+        <tr>
+            <td style="width: 30%;"><label for="ddlLoaiKhachmoi" style="font-weight:bold;">Loại đại biểu (<span class="red">*</span>):</label></td>
+            <td>
+                <select required style="width: 200px;margin-top: 10px;" class="form-control" id="ddlLoaiKhachmoi" name="ddlLoaiKhachmoi">
+                    <option value="">== Vui lòng lựa chọn loại đại biểu ==</option>
+                    <option value="Delegate">Mặc định</option>
+                    <?php if (count($this->invitee_type) > 0) {?>
+                    <?php
+                    foreach($this->invitee_type as $val):
+                    ?>
+                    <option value="<?php echo $val['name']; ?>"><?php echo $val['name']; ?></option>
+                    <?php endforeach; }?>
+                </select>
+                <input type="hidden" name="txtLoaiKhachmoi" id="txtLoaiKhachmoi" value="Delegate">
+                </td>
+        </tr>
+        <tr>
+            <td style="width: 30%;"><label for="txtPhithamdu" style="font-weight:bold;">Phí tham dự:</label></td>
+            <td><input style="width: 200px;margin-top: 10px;" class="form-control" name="txtPhithamdu" value="" maxlength="255" type="text"></td>
+        </tr>
+
+        <tr>
+            <td style="width: 30%;"><label for="ddlTinhtrangdongphi" style="font-weight:bold;">Tình trạng đóng phí:</label></td>
+            <td>
+                <select style="width: 200px;margin-top: 10px;" id="ddlTinhtrangdongphi" name="ddlTinhtrangdongphi" class="form-control">
+                    <option value="1">Chưa thanh toán</option>
+                    <option value="0">Đã thanh toán</option>
+                </select>
+                <!--<input style="width: 99%;margin-top: 10px;" class="form-control" name="txtTinhtrangdongphi" value="" maxlength="255" type="text">-->
+            </td>
+        </tr>
+
+        <tr>
+            <td style="width: 30%;"><label for="txtNgaydk" style="font-weight:bold;">Ngày đăng ký:</label></td>
+            <td>
+            <!--<input style="width: 99%;margin-top: 10px;" class="form-control" name="txtNgaydk" value="" maxlength="255" type="text">-->
+                <div class="input-group" style="width: 200px;margin:10px 0 0 0;">
+                    <input id="id-date-picker-1" class="form-control date-picker" required name="date" type="text" data-date-format="dd/mm/yyyy" placeholder="Chọn thời gian" value="<?= date("d/m/Y") ?>">
+                    <span class="input-group-addon"><i class="fa fa-calendar bigger-110"></i></span>
+                </div>
+            </td>
+        </tr>
+
+        <tr>
+            <td style="width: 30%;vertical-align: top;"><label for="txtGhichu" style="font-weight:bold;">Ghi chú:</label></td>
+            <td>
+                <textarea style="width: 99%;margin-top: 10px;" rows="5" class="form-control" name="txtGhichu"></textarea>
+            </td>
+        </tr>
+
+
+	</table>
+</fieldset>
+</div>
+    <div class="col-md-3 col-sm-3 col-xs-12">
+        <p>&nbsp;</p>
+    </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3 col-sm-3 col-xs-12">
+            <p>&nbsp;</p>
+        </div>
+        <div class="col-md-6 col-sm-6 col-xs-12">
+            <div class="submit-buttons">
+                <p style="text-align:right;margin-right:10px;"><button style="cursor: pointer !important;padding: 10px 20px;" class="btn btn-primary" id="submit" name="update" type="submit"><i class="fa fa-paper-plane" aria-hidden="true"></i>&nbsp;&nbsp;Thêm mới</button>
+                <input value="Insert" name="submit" type="hidden"></p>
+            </div>
+        </div>
+<div class="col-md-3 col-sm-3 col-xs-12">
+    <p>&nbsp;</p>
+</div>
+    </div>
+</form>
+<p>&nbsp;</p>

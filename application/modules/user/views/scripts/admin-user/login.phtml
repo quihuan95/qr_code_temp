@@ -1,0 +1,44 @@
+<?php if($this->loginMessage) { ?>
+<p style="color: #fff;margin-bottom: 15px;"><?php echo $this->loginMessage?></p>
+<?php }
+//echo $this->form;
+?>
+<form enctype="application/x-www-form-urlencoded" method="post" action="/admin/user/login">
+	<input type="hidden" name="id" value="" id="id">
+												<fieldset>
+                                                    <label class="block clearfix">
+														<span class="block input-icon input-icon-right">
+														<select style="background: #3b5998;border: none;width: 100%;border-radius: 5px;padding: 15px;color: initial;font-size: 16px;color: #fff;" class="form-control" name="eventlist" id="eventlist">
+														<option value="0">Chọn hội nghị</option>
+														<?php if (count($this->events) > 0) {?>
+                                                            <?php
+                                                            foreach($this->events as $val1):
+                                                                ?>
+                                                                <option value="<?php echo $val1['id']; ?>"><?php echo $val1['eventname']; ?></option>
+                                                            <?php endforeach; } ?>
+														</select>
+														</span>
+                                                    </label>
+													<label class="block clearfix">
+														<span class="block input-icon input-icon-right">
+		<input type="text" class="form-control" placeholder="Username" name="username" id="username" />
+															<i class="icon-user"></i>
+														</span>
+													</label>
+													
+													<label class="block clearfix">
+														<span class="block input-icon input-icon-right">
+		<input type="password" class="form-control" placeholder="Password" name="password" id="password" />
+															<i class="icon-lock"></i>
+														</span>
+													</label>
+
+													<div class="space"></div>
+
+													<div class="clearfix">
+		<input type="submit" class="width-35 pull-right btn btn-sm btn-primary" name="submit" id="submit"/>
+													</div>
+
+													<div class="space-4"></div>
+												</fieldset>
+											</form>

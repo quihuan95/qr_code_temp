@@ -1,0 +1,31 @@
+﻿<?php
+$tmStatus='';
+if ($this->status!=0){
+    $tmStatus='<label><input disabled checked type="checkbox" class="ace" /><span class="lbl"></span></label>';
+}else{
+    $tmStatus='<label><input disabled type="checkbox" class="ace" /><span class="lbl"></span></label>';
+}
+?>
+
+<tr>
+	<td style="text-align: center;vertical-align: middle;" class="center">
+			<label><input type="checkbox" class="ace" /><span class="lbl"></span></label>
+	</td>
+    
+    <td width="25%"><b>
+	<a class="green" href='/<?=ADMIN?>/smtpconfig/edit/id/<?php echo $this->id;?>'>
+	<?php echo $this->SmtpHost; ?>
+	</a>
+	</b></td>
+    <td><?php echo $this->Port; ?></td>
+    <td><?php echo $this->SmtpUsername; ?></td>
+    <td><?php echo $this->SmtpPassword; ?></td>
+    <td><?php echo $this->SendName; ?></td>
+    <td><?php echo $this->DisplayName; ?></td>
+    <td style="text-align: center;vertical-align: middle;"><?php echo $tmStatus; ?></td>
+	<td style="text-align: center;vertical-align: middle;">
+        <a onclick="return confirm('Bạn có thật sự muốn chọn email này là email mặc định gửi?');"  title="Chọn gửi" href="/<?=ADMIN?>/smtpconfig/changestatus/id/<?php echo $this->id;?>"><i class="fa fa-check" aria-hidden="true"></i> Chọn</a>
+	<a href="/<?=ADMIN?>/smtpconfig/edit/id/<?php echo $this->id;?>"><i class="fa fa-cog" title="Sửa nội dung này" aria-hidden="true"></i> Sửa</a>
+	<a onclick="return confirm('Bạn có thật sự muốn xóa?');"  href="/<?=ADMIN?>/smtpconfig/delete/id/<?php echo $this->id;?>" ><i class="fa fa-trash-o" aria-hidden="true"></i> Xóa</a>
+	</td>
+</tr>

@@ -1,0 +1,121 @@
+<script type="text/javascript">
+    window.onload = function () {
+        $("#txtMatheEdit").focus();
+    };
+    
+   // Pusher.logToConsole = true;
+
+    var pusher = new Pusher('782f8df66bf6f773c5f8', {
+      cluster: 'ap1',
+      forceTLS: true
+    });
+
+    var channel = pusher.subscribe('PushPrintQRcode');
+    channel.bind('print', function(data) {
+	   // console.log(data);
+      fnAutoCheckin(data);
+    });
+    
+    function fnAutoCheckin(pushdata){
+        $.ajax({
+            type: "POST",
+            url: "http://qr.hoabinhtourist.com/qr/print",
+            data: pushdata,
+            dataType: "json",
+            success: function(data){
+              // console.log('success',data.success);
+              // console.log('data1',data.data);
+               if(data.success){
+	               $('#print').html(data.data);
+                    fnPrint2();
+               }
+            }
+        });
+    }
+
+    function fnPrint2() {
+        //
+        $(document).ready(function () {
+            $("#print_card").print();
+
+        });
+    }
+
+    function KeyPressSearchHome(e) {
+        var keynum = 0;
+        if (window.event) // IE
+            keynum = e.keyCode;
+        else if (e.which) // Netscape/Firefox/Opera
+            keynum = e.which;
+        if (keynum == 10 || keynum == 13) {
+            try {
+                var tukhoa = $("#txtMatheEdit").val();
+                if (tukhoa == "" || tukhoa == "Nhập từ khóa tìm kiếm") {
+                    alert('Bạn chưa nhập vào từ khóa tìm kiếm');
+                    $("#txtMatheEdit").focus();
+                    return false;
+                } else {
+                    fnAutoCheckin();
+                    return false;
+                }
+            } catch (ex) {
+                alert(ex.message);
+            }
+        }
+        else {
+            return true;
+        }
+    };
+</script>
+<div class="container-fluid bg-header">
+    <div class="row" style="margin-top: 10px;">
+    <div class="col-md-1 col-sm-1 col-xs-1">
+        <p style="text-align: left;"><a style="color:#fff;text-decoration: none;" href="/"><i class="fa fa-chevron-left" aria-hidden="true"></i> Main</a></p>
+    </div>
+    <div class="col-md-10 col-sm-10 col-xs-10">
+        <p style="text-align: center;">Search & Check-in QR Scan</p>
+    </div>
+        <div class="col-md-1 col-sm-1 col-xs-1">
+            <p style="text-align: left;">&nbsp;</p>
+        </div>
+    </div>
+</div>
+<div class="container-fluid">
+    <div class="form-group">
+        <div class="row" style="margin-top: 10px;">
+            <div class="col-md-10 col-sm-10 col-xs-10">
+                <input type="text" class="form-control manual-cm" onkeypress="return KeyPressSearchHome(event);"  required="" id="txtMatheEdit" name="txtMatheEdit" placeholder=""/>
+            </div>
+            <div class="col-md-1 col-sm-2 col-xs-2">
+                <input onclick="fnAutoCheckin();" type="button" class="btn btn-primary manual-btnsearch" value="SEARCH" id="btnsearch" name="btnsearch">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="print">
+
+</div>
+
+</div>
+
+<!-- Default Size -->
+<div class="modal fade" id="defaultModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="table-responsive" id="ctn_chin_res">
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+<!-- Include all compiled plugins (below), or include individual files as needed -->
+<script type="text/javascript" src="/public/js/bootstrap.min.js"></script>
+<script type="text/javascript" src="/public/js/jQuery.print.js"></script>

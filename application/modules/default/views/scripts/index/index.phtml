@@ -1,0 +1,37 @@
+<style type="text/css">
+    .box-logout{ height: auto;position: absolute;bottom: 5px;right: 5px;float: right; }
+    .box-logout a{ color: blue; }
+</style>
+<div class="box-logout">
+    <div class="logout-item">
+        <a href="http://qr.hoabinhtourist.com/admin/user/logout"><i class="fa fa-sign-out" aria-hidden="true"></i> Đăng xuất</a>
+    </div>
+</div>
+<div class="container-fluid bg-header">
+    <h1 style="margin-top: 30px;"><?php echo $_SESSION['event_name'];?></h1>
+    <p style="margin-top: 30px;"><i class="fa fa-clock-o" aria-hidden="true"></i> Từ 15:00 đến 21:00 ngày 11/11 - Từ 6:00 ngày 12/11/2020</p>
+    <p style="margin-bottom: 40px;"><i class="fa fa-map-marker" aria-hidden="true"></i> <?php echo $_SESSION['event_address'];?></p>
+</div>
+<div class="container-fluid">
+    <p style="text-align: center;">
+        <a href="manual" class="btn btn-primary bg-search">
+            QR Scan
+        </a>
+    </p>
+    <!--<p style="text-align: center;">
+        <a href="qr" class="btn btn-primary bg-search">
+            QR Scan
+        </a>
+        </p>-->
+    <p style="text-align: center;">
+    <a href="http://qr.hoabinhtourist.com/ilist/create" class="btn btn-success bg-search">
+        New Registration
+    </a>
+    </p>
+    <p style="text-align: center;">
+        <a href="http://qr.hoabinhtourist.com/ilist" class="btn btn-info bg-search">
+            Invitee List
+        </a>
+    </p>
+</div>
+

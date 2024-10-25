@@ -1,0 +1,20 @@
+﻿<tr>
+	<td class="center">
+			<label>
+			<input type="checkbox" class="ace" />
+			<span class="lbl"></span>
+			</label>
+	</td>
+    
+    <td width="25%"><b>
+	<a class="green" href='/<?=ADMIN?>/position/edit/id/<?php echo $this->id;?>'>
+	<?php echo $this->name; ?>
+	</a>
+	</b></td>
+    <td><?php echo $this->notes; ?></td>
+    <td  style="width: 10%;text-align: center;vertical-align: middle;"><?php echo $this->orders; ?></td>
+	<td style="text-align: center;vertical-align: middle;">
+	<a href="/<?=ADMIN?>/position/edit/id/<?php echo $this->id;?>"><i class="fa fa-cog" title="Sửa nội dung này" aria-hidden="true"></i> Sửa</a>
+	<a onclick="return confirm('Bạn có thật sự muốn xóa?');"  href="/<?=ADMIN?>/position/delete/id/<?php echo $this->id;?>" ><i class="fa fa-trash-o" aria-hidden="true"></i> Xóa</a>
+	</td>
+</tr>
