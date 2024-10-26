@@ -1,7 +1,8 @@
 <?php
 if($_SESSION["username_tmp"]=='customer'){
-    header("Location: http://qr.hoabinhtourist.com/admin/pages/index");
-    exit;
+    // header("Location: http://qr.hoabinhtourist.com/admin/pages/index");
+    // exit;
+    $this->_helper->redirector('index', 'pages', 'admin');
 }
 ?>
 <style>
@@ -94,8 +95,13 @@ if($_SESSION["username_tmp"]=='customer'){
                     <td colspan="2" style="padding: 5px 0;">
                         <textarea name="txtNoidung"><?php echo $this->contents?></textarea>
                         <script>
-                            CKEDITOR.replace( 'txtNoidung', );
-                        </script>
+  tinymce.init({
+    selector: 'textarea',  // Chọn các phần tử mà bạn muốn TinyMCE áp dụng (ví dụ: textarea)
+    plugins: 'advlist autolink lists link image charmap preview anchor pagebreak',
+    toolbar_mode: 'floating',
+    toolbar: 'undo redo | formatselect | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | help'
+  });
+</script>
                     </td>
                 </tr>
             </table>

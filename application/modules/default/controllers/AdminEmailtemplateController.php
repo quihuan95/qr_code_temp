@@ -79,7 +79,7 @@ class AdminEmailtemplateController extends Louis_Controller_Action
 
     public function createAction()
 		{
-            $this->view->headScript()->appendFile('http://cdn.ckeditor.com/4.11.4/full/ckeditor.js');
+            $this->view->headScript()->appendFile('https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.4.1/tinymce.min.js');
             //$this->view->headScript()->appendFile('/public/scripts/ckeditor/ckeditor.js');
 		//	$this->view->id = $this->_request->getParam('hotel');
 			//$productForm->setAction('/admin/defaulthotel/create');
@@ -89,7 +89,7 @@ class AdminEmailtemplateController extends Louis_Controller_Action
 	
 		public function editAction()
 		{
-            $this->view->headScript()->appendFile('http://cdn.ckeditor.com/4.11.4/full/ckeditor.js');
+            $this->view->headScript()->appendFile('https://cdnjs.cloudflare.com/ajax/libs/tinymce/7.4.1/tinymce.min.js');
             $id = $this->_request->getParam('id');
             $options = array();
             $emailtemp=new Model_Emailtemplate();

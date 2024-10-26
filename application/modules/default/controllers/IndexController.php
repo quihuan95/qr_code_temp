@@ -24,7 +24,6 @@ class IndexController extends Louis_Controller_Action{
     public function indexAction()
     { 
 
-
 	    $module = $this->_request->getModuleName();
 	   $this->_helper->translate($this->_lang);
 	   	$params = $this->getRequest()->getParams();

@@ -75,7 +75,7 @@
            $('#sendemails').html("Đang trong quá trình gửi. Vui lòng chờ trong giây lát...");
            $.ajax({
                type: "POST",
-               url: "http://qr.hoabinhtourist.com/admin/invitee/sendmail",
+               url: "/admin/invitee/sendmail",
                data: "txtIDs=" + $("#hdIDInvitee").val()+"&tmp_email=" + $("#emailtmp").val(),
                dataType: "html",
                success: function(html){
