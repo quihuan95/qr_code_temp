@@ -1,0 +1,26 @@
+services:
+    php-apache-environment:
+        container_name: php-apache
+        build:
+            context: ./php-apache2
+            dockerfile: Dockerfile
+        depends_on:
+          - db
+        volumes:
+            - ./:/var/www/html/
+        ports:
+            - 8000:80
+            
+    db:
+        container_name: db
+        image: mysql
+        restart: always
+        environment:
+            MYSQL_ROOT_PASSWORD: mysql12345
+            MYSQL_DATABASE: qrcode2024_local
+            MYSQL_USER: cmt
+            MYSQL_PASSWORD: mysql12345
+        ports:
+            - "9906:3306"
+        volumes: 
+            - ./sources/database/qr.sql:/docker-entrypoint-initdb.d/dump.sql
