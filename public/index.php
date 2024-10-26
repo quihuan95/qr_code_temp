@@ -2,7 +2,7 @@
 
 define('APPLICATION_PATH', realpath(dirname(__FILE__) . '/../application'));
 
-define('APPLICATION_ENV', 'production'); //production
+define('APPLICATION_ENV', 'developer'); //production
 
 define('TEMPLATE', 'news2017');
 
