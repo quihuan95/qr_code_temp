@@ -16,6 +16,7 @@ tests/Zend/Paginator/_files/test-write-tmp.sqlite
 vendor/*
 application/configs/application.ini
 public/index.php
+backup/*
 composer.lock
 bin/dbunit
 bin/phpunit
