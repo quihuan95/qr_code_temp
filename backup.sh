@@ -23,7 +23,7 @@ FILEPATH="${BACKUP_DIR}/${DB}-${DATESTAMP}.sql.gz"
 echo "`date +%Y-%m-%d_%H:%M:%S` :: backup to ${FILEPATH}"
 
 #backup with gzip
-/usr/bin/docker-compose exec -T db /usr/bin/mysqldump --defaults-extra-file="${credentialsFile}" --databases ${DB} | gzip > ${FILEPATH}
+/usr/bin/docker-compose exec -T db /usr/bin/mysqldump --defaults-extra-file="${credentialsFile}" --no-tablespaces --databases ${DB} | gzip > ${FILEPATH}
 
 #backup with normal sql
 #/usr/local/bin/docker-compose exec -T mysql /usr/bin/mysqldump --defaults-extra-file="${credentialsFile}" --databases ${DB} > ${FILEPATH}
