@@ -4,7 +4,7 @@ mysqlHost="db"
 DB="qrcode2024_local"
 credentialsFile="/mysql-credentials.cnf"
 
-/usr/bin/docker-compose exec -T mysql bash -c "
+/usr/bin/docker-compose exec -T db bash -c "
 echo '[client]' > ${credentialsFile} \
 && echo 'user=${mysqlUser}' >> ${credentialsFile} \
 && echo 'password=${mysqlPassword}' >> ${credentialsFile} \
