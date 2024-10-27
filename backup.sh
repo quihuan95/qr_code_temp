@@ -4,7 +4,7 @@ mysqlHost="db"
 DB="qrcode2024_local"
 credentialsFile="/mysql-credentials.cnf"
 
-/usr/local/bin/docker-compose exec -T mysql bash -c "
+/usr/bin/docker-compose exec -T mysql bash -c "
 echo '[client]' > ${credentialsFile} \
 && echo 'user=${mysqlUser}' >> ${credentialsFile} \
 && echo 'password=${mysqlPassword}' >> ${credentialsFile} \
@@ -23,7 +23,7 @@ FILEPATH="${BACKUP_DIR}/${DB}-${DATESTAMP}.sql.gz"
 echo "`date +%Y-%m-%d_%H:%M:%S` :: backup to ${FILEPATH}"
 
 #backup with gzip
-/usr/local/bin/docker exec -T mysql /usr/bin/mysqldump --defaults-extra-file="${credentialsFile}" --databases ${DB} | gzip > ${FILEPATH}
+/usr/bin/docker-compose exec -T mysql /usr/bin/mysqldump --defaults-extra-file="${credentialsFile}" --databases ${DB} | gzip > ${FILEPATH}
 
 #backup with normal sql
 #/usr/local/bin/docker-compose exec -T mysql /usr/bin/mysqldump --defaults-extra-file="${credentialsFile}" --databases ${DB} > ${FILEPATH}
