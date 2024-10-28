@@ -1,5 +1,4 @@
 <?php
-<<<<<<< Updated upstream
 class Bootstrap extends Zend_Application_Bootstrap_Bootstrap{
 	
 	protected function _initSession(){
@@ -25,42 +24,6 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap{
 	protected function _initTranslate() {
     // Get Locale
     $locale = Zend_Registry::get('Zend_Locale');
-=======
-class Bootstrap extends Zend_Application_Bootstrap_Bootstrap
-{
->>>>>>> Stashed changes
-
-    protected function _initSession()
-    {
-        Zend_Session::start();
-    }
-
-
-    protected function _initLocale()
-    {
-        $ns = new Zend_Session_Namespace('language');
-        $lang = $ns->lang;
-        if (empty($ns->lang)) {
-            $lang = 'vi';
-        }
-        $locale = new Zend_Locale($lang);
-        Zend_Registry::set('Zend_Locale', $locale);
-    }
-
-    protected function _initTranslate()
-    {
-        // Get Locale
-        $locale = Zend_Registry::get('Zend_Locale');
-
-        $translate = new Zend_Translate(
-            array(
-                'adapter' => 'array',
-                'content' => APPLICATION_PATH . '/languages/' . $locale . '.php',
-                'locale' => $locale
-            )
-        );
-
-
 
         Zend_Form::setDefaultTranslator($translate);
 
