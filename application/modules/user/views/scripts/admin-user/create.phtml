@@ -1,3 +1,9 @@
+<?php
+if($_SESSION["username_tmp"]=='customer'){
+	header("Location: http://qr.hoabinhtourist.com/admin/pages/index");
+	exit;
+}
+?>
 <h2>Create a new user</h2>
 <p>To create a new admin user complete this form and click submit...</p>
 <?php echo $this->form; ?>

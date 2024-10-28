@@ -275,7 +275,7 @@ class IlistController extends Louis_Controller_Action
         //Zend_Debug::dump($id);
         //die;
         if($id) {
-            $this->_helper->redirector('index', 'ilist', 'default');
+            $this->_redirect("http://qr.hoabinhtourist.com/ilist");
         }
     }
 		public function submitAction()

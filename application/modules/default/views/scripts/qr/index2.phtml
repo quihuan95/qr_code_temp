@@ -19,7 +19,7 @@
     function fnAutoCheckin(pushdata){
         $.ajax({
             type: "POST",
-            url: "/qr/print",
+            url: "http://qr.hoabinhtourist.com/qr/print",
             data: pushdata,
             dataType: "json",
             success: function(data){

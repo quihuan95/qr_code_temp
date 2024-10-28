@@ -97,7 +97,7 @@
 function fnCheckinCustom(v,id) {
         hoabinh_loading(1);
       
-        $.getJSON("/admin/invitee/checkincustom", "txtIDs=" + v+","+id, function (data) {
+        $.getJSON("http://qr.hoabinhtourist.com/admin/invitee/checkincustom", "txtIDs=" + v+","+id, function (data) {
                 //console.log(data['data'].length);
                 //console.log(data['data']['txtIDs']);
                 //console.log(data['data'][0]);
@@ -126,7 +126,7 @@ function fnCheckinCustom(v,id) {
 
            hoabinh_loading(1);
 
-           $.getJSON("/admin/invitee/deleteall", "txtIDs=" + $("#hdIDInvitee").val(), function (msg) {
+           $.getJSON("http://qr.hoabinhtourist.com/admin/invitee/deleteall", "txtIDs=" + $("#hdIDInvitee").val(), function (msg) {
                    if (msg.errCode == "0") {
                        //Search();
                        $("#hdIDInvitee").val("");
@@ -240,7 +240,7 @@ function fnViewCheckinnum3(){
    function fnAutoCheckin(val){
        $.ajax({
            type: "POST",
-           url: "/manual/prinbyid",
+           url: "http://qr.hoabinhtourist.com/manual/prinbyid",
            data: "id=" + val,
            dataType: "html",
            success: function(html){

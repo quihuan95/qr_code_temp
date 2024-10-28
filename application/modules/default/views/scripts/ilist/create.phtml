@@ -1,3 +1,9 @@
+<?php
+if($_SESSION["username_tmp"]=='customer'){
+    header("Location: http://qr.hoabinhtourist.com/ilist/mess");
+    exit;
+}
+?>
 <!--
 <script type="text/javascript" src="http://qr.hoabinhtourist.com/public/js/qrcode.min.js"></script>
 -->
@@ -112,7 +118,7 @@ tabbable table {
 
 </div>
 <p>&nbsp;</p>
-<form id="edititem" method="post" action="/ilist/create2" enctype="multipart/form-data" class="validate-form">
+<form id="edititem" method="post" action="http://qr.hoabinhtourist.com/ilist/create2" enctype="multipart/form-data" class="validate-form">
     <div class="row">
         <div class="col-md-3 col-sm-3 col-xs-12">
             <p>&nbsp;</p>

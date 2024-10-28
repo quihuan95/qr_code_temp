@@ -1,3 +1,9 @@
+<?php
+if($_SESSION["username_tmp"]=='customer'){
+    header("Location: http://qr.hoabinhtourist.com/admin/pages/index");
+    exit;
+}
+?>
 <style>
 fieldset {
     margin: 10px 0;

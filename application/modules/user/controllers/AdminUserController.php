@@ -279,6 +279,11 @@ class User_AdminUserController extends Louis_Controller_Action
 
     public function deleteAction()
     {
+        if($_SESSION["username_tmp"]=='userboeing'){
+            header("Location: http://qr.hoabinhtourist.com/admin/pages/index");
+            exit;
+        }
+        
         $id = $this->_request->getParam('id');
         $this->_user_model->deleteUser($id);
         return $this->_forward('list');
