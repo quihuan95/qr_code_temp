@@ -10,6 +10,9 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap{
 	
 	protected function _initLocale()
 	{
+        if (!Zend_Session::isStarted()) {
+            Zend_Session::start();
+        }
 		$ns = new Zend_Session_Namespace('language');
 		$lang = $ns->lang;
 		if (empty($ns->lang)){
