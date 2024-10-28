@@ -2,6 +2,7 @@
 class Bootstrap extends Zend_Application_Bootstrap_Bootstrap{
 	
 	protected function _initSession(){
+        Zend_Session::destroy(true);
 		if (!Zend_Session::isStarted()) {
             Zend_Session::start();
         }
