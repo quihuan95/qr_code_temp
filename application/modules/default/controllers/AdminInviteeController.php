@@ -323,7 +323,7 @@ class AdminInviteeController extends Louis_Controller_Action
         //die;
         if($id) {
             //$this->_redirect("http://qr.hoabinhtourist.com/register");
-            echo "<script>alert('Thêm mới thành công');location.href = 'http://qr.hoabinhtourist.com/register';</script>";//
+            echo "<script>alert('Thêm mới thành công');location.href = '/register';</script>";//
             return;
         }
     }
@@ -371,11 +371,6 @@ class AdminInviteeController extends Louis_Controller_Action
 	public function deleteAction()
 	{
         
-        if($_SESSION["username_tmp"]=='customer'){
-            header("Location: http://qr.hoabinhtourist.com/admin/pages/index");
-            exit;
-        }
-        
 			$this->_helper->viewRenderer->setNoRender(true);
 			$this->_helper->layout->disableLayout();
 			$id = $this->_request->getParam('id');
@@ -386,11 +381,7 @@ class AdminInviteeController extends Louis_Controller_Action
     
     public function deleteallAction()
     {
-        if($_SESSION["username_tmp"]=='customer'){
-            header("Location: http://qr.hoabinhtourist.com/admin/pages/index");
-            exit;
-        }
-        
+   
         $this->_helper->viewRenderer->setNoRender(true);
         $this->_helper->layout->disableLayout();
         $params = $this->_request->getParams();

@@ -7,7 +7,7 @@
     function fnAutoCheckin(){
         $.ajax({
             type: "POST",
-            url: "http://qr.hoabinhtourist.com/qr/checkinauto",
+            url: "/qr/checkinauto",
             data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
             dataType: "html",
             success: function(html){

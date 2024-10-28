@@ -34,7 +34,7 @@
     function fnAutoCheckin(){
         $.ajax({
             type: "POST",
-            url: "http://qr.hoabinhtourist.com/manual/checkinauto",
+            url: "/manual/checkinauto",
             data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
             dataType: "html",
             success: function(html){
@@ -81,7 +81,7 @@
     function fnCheckinDB(id1) {
         $.ajax({
             type: "POST",
-            url: "http://qr.hoabinhtourist.com/manual/updatecheckin",
+            url: "/manual/updatecheckin",
             data: "id=" + id1,
             dataType: "html",
             success: function(html){
@@ -119,7 +119,7 @@
 
     function Search(){
         //alert($('#checkin').val());
-        $.getJSON("http://qr.hoabinhtourist.com/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function (msg) {
+        $.getJSON("/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function (msg) {
                 if (msg.errCode == "0") {
                     $('#myModal').modal('show');
                     //alert(msg.contactMsg);

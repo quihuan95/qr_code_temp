@@ -64,7 +64,7 @@
     /*function fnAutoCheckin(){
         $.ajax({
             type: "POST",
-            url: "http://qr.hoabinhtourist.com/manual/checkinauto",
+            url: "/manual/checkinauto",
             data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
             dataType: "html",
             success: function(html){
@@ -77,7 +77,7 @@
     function fnAutoCheckin(val){
         $.ajax({
             type: "POST",
-            url: "http://qr.hoabinhtourist.com/manual/prinbyid",
+            url: "/manual/prinbyid",
             data: "id=" + val,
             dataType: "html",
             success: function(html){
@@ -125,7 +125,7 @@
     function fnCheckinDB(id1) {
         $.ajax({
             type: "POST",
-            url: "http://qr.hoabinhtourist.com/manual/updatecheckin",
+            url: "/manual/updatecheckin",
             data: "id=" + id1,
             dataType: "html",
             success: function(html){
@@ -142,7 +142,7 @@
     function fnViewDetail(id){
         $.ajax({
             type: "POST", // phương thức gởi đi
-            url: "http://qr.hoabinhtourist.com/ilist/ilistviewdetail", // nơi mà dữ liệu sẽ chuyển đến khi submit
+            url: "/ilist/ilistviewdetail", // nơi mà dữ liệu sẽ chuyển đến khi submit
             data: "id=" + id, // giá trị post
             success: function(answer){ // if everything goes well
                 if(answer=="1"){
@@ -157,7 +157,7 @@
     }
 
     function fnCheckinCustom(v,id) {
-            $.getJSON("http://qr.hoabinhtourist.com/admin/invitee/checkincustom", "txtIDs=" + v+","+id, function (data) {
+            $.getJSON("/admin/invitee/checkincustom", "txtIDs=" + v+","+id, function (data) {
                     //alert(data);
                     //console.log(data['data']['txtIDs']);
                     //console.log(data['data'][0]);
@@ -197,7 +197,7 @@
     };
 
     function Search(){
-        $.getJSON("http://qr.hoabinhtourist.com/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function (msg) {
+        $.getJSON("/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function (msg) {
                 if (msg.errCode == "0") {
                     $('#myModal').modal('show');
                 }
