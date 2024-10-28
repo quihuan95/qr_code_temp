@@ -2,7 +2,6 @@
 class Bootstrap extends Zend_Application_Bootstrap_Bootstrap{
 	
 	protected function _initSession(){
-        Zend_Session::destroy(true);
 		if (!Zend_Session::isStarted()) {
             Zend_Session::start();
         }
@@ -19,6 +18,7 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap{
 			 }
 		$locale = new Zend_Locale($lang);
 		Zend_Registry::set('Zend_Locale', $locale);
+		Zend_Registry::set('lang', $lang);
 	}
 	
 	protected function _initTranslate() {

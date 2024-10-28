@@ -57,14 +57,8 @@ class Louis_Controller_Action extends Zend_Controller_Action{
 	   	 
 	   	$this->view->userID = $this->_userID;
 	   	
-	  
-	   	
-	   $ns = new Zend_Session_Namespace('language');
-	   $this->_lang = $ns->lang;
-	   if (empty($ns->lang)){
-			 $this->_lang = 'vi';
-			 }
-	  $this->view->lang = $this->_lang;
+		$lang =  Zend_Registry::get('lang');
+	    $this->view->lang = $lang;
 			 
 		$front = Zend_Controller_Front::getInstance(); 
 	   	$this->_currentUrl = 'http://' .

@@ -23,11 +23,11 @@ class Louis_Db_Table_Abstract extends Zend_Db_Table_Abstract
 		// 	 die();
 		//  }
 
-		$ns = new Zend_Session_Namespace('language');
-		$this->_lang = $ns->lang;
-		if (empty($ns->lang)) {
-			$this->_lang = 'vi';
-		}
+		// $ns = new Zend_Session_Namespace('language');
+		// $this->_lang = $ns->lang;
+		// if (empty($ns->lang)) {
+		// 	$this->_lang = 'vi';
+		// }
 	}
 
 
