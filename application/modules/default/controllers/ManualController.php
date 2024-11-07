@@ -39,6 +39,7 @@ class ManualController extends Louis_Controller_Action
 		$invitee=$mdlInvitee->get_one_where($options);
 
 		//Zend_Debug::dump($invitee);
+		//echo $invitee->fk_event; die();
 		//die;
 		if($invitee!=null){
 			$data = array(
@@ -69,6 +70,17 @@ class ManualController extends Louis_Controller_Action
 				$str_space1="margin-top: -20px!important;";
 			}*/
 
+			if($invitee->fk_event == '59'){
+				$html.='<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
+			<div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
+				<div style="padding-left:35px!important;padding-right:35px!important;">  
+				<span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;font-size:150%"><b>'.$invitee['title'].' '.$invitee['fullname'].'</b></span>
+				<span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">'.$invitee['organization'].' '.$invitee['country'].'</span>      
+				</div>
+			</div>
+							   </div>';
+			}else{
+
 
 			$html='';
 			$html.='<div id="print_card" style="display: none;text-align:center;">
@@ -83,7 +95,7 @@ class ManualController extends Louis_Controller_Action
 							 </div>
 							    </div>
 					   </div>';
-
+			}	
 
 			echo $html;
 
@@ -112,7 +124,8 @@ class ManualController extends Louis_Controller_Action
 		
 		
 // 
-// 		Zend_Debug::dump($invitee);
+
+		//Zend_Debug::dump($invitee->fk_event);
 // 		die;
 		if($invitee!=null){
 			$data = array(
@@ -155,6 +168,17 @@ class ManualController extends Louis_Controller_Action
 				$delegateHTML = '';
 			}
 			
+			if($invitee->fk_event == '59'){
+				$html.='<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
+			<div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
+				<div style="padding-left:35px!important;padding-right:35px!important;">  
+				<span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;font-size:150%"><b>'.$invitee['title'].' '.$invitee['fullname'].'</b></span>
+				<span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">'.$invitee['organization'].' '.$invitee['country'].'</span>      
+				</div>
+			</div>
+							   </div>';
+			}else{
+
 			$html.='<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
 			<div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
 				<div style="padding-left:35px!important;padding-right:35px!important;">' . $delegateHTML .    
@@ -164,6 +188,7 @@ class ManualController extends Louis_Controller_Action
 				</div>
 			</div>
 							   </div>';
+			}
 			
 
 			echo $html;
@@ -179,24 +204,25 @@ class ManualController extends Louis_Controller_Action
 		$this->_helper->layout->disableLayout();
 		$params = $this->_request->getParams();
 		$mathe=trim($params['txtMatheEdit']);
-
+		
 		$options = array();
 		$options = array(
 			'qrcode' => $mathe
 		);
 		$mdlInvitee=new Model_Invitee();
 		//$invitee=$mdlInvitee->get_one_where($options);
+		// Zend_Debug::dump($options);
+		// die;
 		$invitee=$mdlInvitee->get_one_where($options);
-		
-		//Zend_Debug::dump($invitee);
-		//die;
+		// Zend_Debug::dump($invitee);
+		// die;
 		if($invitee!=null){
 		$options_list = array(
 		   'qrcode' => $invitee->qrcode,
 		   'fk_event' => $_SESSION["eventid"]
 		);
 		$invitee_list=$mdlInvitee->get_details($options_list);
-		
+
 		foreach($invitee_list as $k=>$v){
 		   //echo $v['fullname'].'<br/>';
 		   $data = array(
@@ -219,6 +245,41 @@ class ManualController extends Louis_Controller_Action
 					  $phone_address=$v['address'];
 				  }
 			  }
+
+
+			  $print_card = '
+			  <tr>
+					<td colspan="2" style="vertical-align: middle;width: 100%;">
+					  <div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
+					  <div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
+					  	<p style="padding:0px;margin:0px;">&nbsp;</p>
+						  <div style="padding-left:35px!important;padding-right:35px!important;">
+						  <span style="text-align:center;!important;display: block;margin-top: 5px!important;margin-bottom: 3px!important;font-size: 21px;"><b>'.$v['delegate'].'</b></span>         
+						  <span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;"><b>'.$v['title'].' '.$v['fullname'].'</b></span>
+						  <span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">'.$invitee['organization'].' '.$invitee['country'].'</span>
+						  <span style="text-align:center;!important;display: block;margin-top: 5px!important;font-size: 13px;"><b>'.$v['code'].'</b></span>   
+						  </div>
+					  </div>
+										 </div>
+					</td>
+				 </tr>';
+
+			  if($_SESSION["eventid"] == '59'){
+				$print_card = '
+				<tr>
+					  <td colspan="2" style="vertical-align: middle;width: 100%;">
+						<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
+						<div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
+							<p style="padding:0px;margin:0px;">&nbsp;</p>
+							<div style="padding-left:35px!important;padding-right:35px!important;">      
+							<span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;font-size:150%"><b>'.$v['title'].' '.$v['fullname'].'</b></span>
+							<span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">'.$invitee['organization'].' '.$invitee['country'].'</span> 
+							</div>
+						</div>
+										   </div>
+					  </td>
+				   </tr>';
+			  }	 
 			  
 			  $html='';
 			  $html.='<h1 style="text-align: center;color: #337ab7;">'.$v['fullname'].'</h1>
@@ -284,21 +345,7 @@ class ManualController extends Louis_Controller_Action
 					</td>
 				 </tr>
 				 
-				 <tr>
-					<td colspan="2" style="vertical-align: middle;width: 100%;">
-					  <div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
-					  <div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
-					  	<p style="padding:0px;margin:0px;">&nbsp;</p>
-						  <div style="padding-left:35px!important;padding-right:35px!important;">
-						  <span style="text-align:center;!important;display: block;margin-top: 5px!important;margin-bottom: 3px!important;font-size: 21px;"><b>'.$v['delegate'].'</b></span>         
-						  <span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;"><b>'.$v['title'].' '.$v['fullname'].'</b></span>
-						  <span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">'.$invitee['organization'].' '.$invitee['country'].'</span>
-						  <span style="text-align:center;!important;display: block;margin-top: 5px!important;font-size: 13px;"><b>'.$v['code'].'</b></span>   
-						  </div>
-					  </div>
-										 </div>
-					</td>
-				 </tr>
+				 '.$print_card.'
 			  </table>
 				 <p style="text-align: center;margin-top: 35px;">
 					<a href="javascript:void(0);" onclick="fnCheckinDB('.$v['id'].')" data-toggle="modal" data-target="#defaultModal"  class="btn btn-info manual-btnsearch">Check-in</a>

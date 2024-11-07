@@ -38,6 +38,8 @@
             data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
             dataType: "html",
             success: function(html){
+                console.log({html});
+                
                 if(html!='0'){
                     $('#print').html(html);
                     //fnPrint333(); --> Đang dùng ngày 30/11/2023
