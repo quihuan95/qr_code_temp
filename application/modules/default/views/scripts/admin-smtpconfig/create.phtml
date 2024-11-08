@@ -1,126 +1,134 @@
 <?php
-if($_SESSION["username_tmp"]=='customer'){
-    header("Location: http://qr.hoabinhtourist.com/admin/pages/index");
+if ($_SESSION["username_tmp"] == 'customer') {
+    header("Location: http://qr.websitehoinghi.com/admin/pages/index");
     exit;
 }
 ?>
 <style>
-fieldset {
-    margin: 10px 0;
-    padding: 10px;
-    border-top: 1px solid #D7D7D7;
-    border-right: 1px solid #CCCCCC;
-    border-bottom: 1px solid #CCCCCC;
-    border-left: 1px solid #D7D7D7;
-    background-color: #FFFFFF;
-    position: relative;
-}
-legend {
-    padding: 1px 5px;
-    font-family: Tahoma,arial,Verdana,Sans-serif;
-    font-size: .9em;
-    font-weight: bold;
-    color: #115098;
-    margin-top: -.4em;
-    position: relative;
-    text-transform: none;
-    line-height: 1.2em;
-    top: 0;
-    vertical-align: middle;
-	border-bottom:none;
-	width:auto !important;
-	margin-bottom:5px !important;
-}
-fieldset dl {
-    margin-bottom: 10px;
-    font-size: 0.85em;
-}
-fieldset dt {
-    width: 20%;
-    text-align: left;
-    border: none;
-    padding-top: 3px;
-    float: left;
-}
-fieldset dd {
-    margin: 0 0 0 20%;
-    padding: 0 0 0 5px;
-    border: none;
-    border-left: 1px solid #CCCCCC;
-    vertical-align: top;
-    font-size: 1.00em;
-}
+    fieldset {
+        margin: 10px 0;
+        padding: 10px;
+        border-top: 1px solid #D7D7D7;
+        border-right: 1px solid #CCCCCC;
+        border-bottom: 1px solid #CCCCCC;
+        border-left: 1px solid #D7D7D7;
+        background-color: #FFFFFF;
+        position: relative;
+    }
 
-.tbl-grid {
-    border-collapse: collapse;
-}
-tabbable table {
-    width: 100%;
-    border: 1px solid #CCCFD3;
-    background-color: #FFFFFF;
-    padding: 1px;
-}
-.tbl-grid tr td {
-    border: 1px solid #ccc;
-    padding: 10px;
-}
-.row1 {
-    background-color: #F9F9F9;
-}
-.row2 {
-    background-color: #DCEBFE;
-}
+    legend {
+        padding: 1px 5px;
+        font-family: Tahoma, arial, Verdana, Sans-serif;
+        font-size: .9em;
+        font-weight: bold;
+        color: #115098;
+        margin-top: -.4em;
+        position: relative;
+        text-transform: none;
+        line-height: 1.2em;
+        top: 0;
+        vertical-align: middle;
+        border-bottom: none;
+        width: auto !important;
+        margin-bottom: 5px !important;
+    }
 
+    fieldset dl {
+        margin-bottom: 10px;
+        font-size: 0.85em;
+    }
+
+    fieldset dt {
+        width: 20%;
+        text-align: left;
+        border: none;
+        padding-top: 3px;
+        float: left;
+    }
+
+    fieldset dd {
+        margin: 0 0 0 20%;
+        padding: 0 0 0 5px;
+        border: none;
+        border-left: 1px solid #CCCCCC;
+        vertical-align: top;
+        font-size: 1.00em;
+    }
+
+    .tbl-grid {
+        border-collapse: collapse;
+    }
+
+    tabbable table {
+        width: 100%;
+        border: 1px solid #CCCFD3;
+        background-color: #FFFFFF;
+        padding: 1px;
+    }
+
+    .tbl-grid tr td {
+        border: 1px solid #ccc;
+        padding: 10px;
+    }
+
+    .row1 {
+        background-color: #F9F9F9;
+    }
+
+    .row2 {
+        background-color: #DCEBFE;
+    }
 </style>
 
-<h2 style="font-size: 16px;font-weight: bold;"><a href="javascript:void(0);">Quản lý hệ thống</a>  » <a href="/admin/smtpconfig">Cấu hình thông tin gửi email</a> » <a href="/admin/smtpconfig/create">Thêm mới</a></h2>
-<hr style="width:100%;clear:both;"/>
+<h2 style="font-size: 16px;font-weight: bold;"><a href="javascript:void(0);">Quản lý hệ thống</a> » <a href="/admin/smtpconfig">Cấu hình thông tin gửi email</a> » <a href="/admin/smtpconfig/create">Thêm mới</a></h2>
+<hr style="width:100%;clear:both;" />
 
 <form id="edititem" method="post" action="/admin/smtpconfig/create2" enctype="multipart/form-data" class="validate-form">
-<div class="col-md-6 col-sm-6 col-xs-12">
-<fieldset>
-    <legend>Thông tin cơ bản(*):</legend>
-	<table style="width:100%;">
-	<tr>
-	<td style="width: 30%;"><label for="txtSmtpHost" style="font-weight:bold;">SmtpHost (*):</label></td>
-	<td><input style="width: 99%;" class="form-control" required name="txtSmtpHost" value="" maxlength="255" type="text"></td>
-	</tr>
+    <div class="col-md-6 col-sm-6 col-xs-12">
+        <fieldset>
+            <legend>Thông tin cơ bản(*):</legend>
+            <table style="width:100%;">
+                <tr>
+                    <td style="width: 30%;"><label for="txtSmtpHost" style="font-weight:bold;">SmtpHost (*):</label></td>
+                    <td><input style="width: 99%;" class="form-control" required name="txtSmtpHost" value="" maxlength="255" type="text"></td>
+                </tr>
 
-        <tr>
-            <td style="width: 30%;"><label for="txtSmtpUsername" style="font-weight:bold;">SmtpUsername (*):</label></td>
-            <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSmtpUsername" value="" maxlength="255" type="text"></td>
-        </tr>
-        <tr>
-            <td style="width: 30%;"><label for="txtSmtpPassword" style="font-weight:bold;">SmtpPassword (*):</label></td>
-            <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSmtpPassword" value="" maxlength="255" type="text"></td>
-        </tr>
-        <tr>
-            <td style="width: 30%;"><label for="txtSendName" style="font-weight:bold;">SendName (*):</label></td>
-            <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSendName" value="" maxlength="255" type="text"></td>
-        </tr>
-        <tr>
-            <td style="width: 30%;"><label for="txtDisplayName" style="font-weight:bold;">DisplayName (*):</label></td>
-            <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtDisplayName" value="" maxlength="255" type="text"></td>
-        </tr>
-        <tr>
-            <td style="width: 30%;"><label for="txtDisplayName" style="font-weight:bold;">SSL (*):</label></td>
-            <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSSL" value="" maxlength="255" type="text"></td>
-        </tr>
-        <tr>
-            <td style="width: 30%;"><label for="txtPort" style="font-weight:bold;">Port (*):</label></td>
-            <td><input style="width: 29%;margin:10px 0 0 0;" required class="form-control" name="txtPort" value="" maxlength="255" type="number"></td>
-        </tr>
-        <tr>
-            <td colspan="2" style="text-align: right;">
-                <div style="margin-top: 10px;" class="submit-buttons">
-                    <p style="text-align:right;margin-right:10px;"><input style="cursor: pointer !important;" class="btn btn-primary" id="submit" name="update" value="Thêm mới" type="submit">
-                        <input value="Insert" name="submit" type="hidden"></p>
-                </div>
-            </td>
-        </tr>
-	</table>    	
-</fieldset>
-</div>
+                <tr>
+                    <td style="width: 30%;"><label for="txtSmtpUsername" style="font-weight:bold;">SmtpUsername (*):</label></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSmtpUsername" value="" maxlength="255" type="text"></td>
+                </tr>
+                <tr>
+                    <td style="width: 30%;"><label for="txtSmtpPassword" style="font-weight:bold;">SmtpPassword (*):</label></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSmtpPassword" value="" maxlength="255" type="text"></td>
+                </tr>
+                <tr>
+                    <td style="width: 30%;"><label for="txtSendName" style="font-weight:bold;">SendName (*):</label></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSendName" value="" maxlength="255" type="text"></td>
+                </tr>
+                <tr>
+                    <td style="width: 30%;"><label for="txtDisplayName" style="font-weight:bold;">DisplayName (*):</label></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtDisplayName" value="" maxlength="255" type="text"></td>
+                </tr>
+                <tr>
+                    <td style="width: 30%;"><label for="txtDisplayName" style="font-weight:bold;">SSL (*):</label></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSSL" value="" maxlength="255" type="text"></td>
+                </tr>
+                <tr>
+                    <td style="width: 30%;"><label for="txtPort" style="font-weight:bold;">Port (*):</label></td>
+                    <td><input style="width: 29%;margin:10px 0 0 0;" required class="form-control" name="txtPort" value="" maxlength="255" type="number"></td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="text-align: right;">
+                        <div style="margin-top: 10px;" class="submit-buttons">
+                            <p style="text-align:right;margin-right:10px;"><input style="cursor: pointer !important;" class="btn btn-primary" id="submit" name="update" value="Thêm mới" type="submit">
+                                <input value="Insert" name="submit" type="hidden">
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </fieldset>
+    </div>
 
 
     <div class="col-md-6 col-sm-6 col-xs-12">
@@ -167,4 +175,3 @@ tabbable table {
 
 
 </form>
-

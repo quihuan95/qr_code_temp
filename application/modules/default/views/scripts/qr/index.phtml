@@ -1,18 +1,19 @@
 <script type="text/javascript">
-    window.onload = function () {
+    window.onload = function() {
         $("#txtMatheEdit").focus();
         //setInterval(function(){ fnAutoCheckin(); }, 100);
         //setInterval(fnAutoCheckin, 1000);
     };
-    function fnAutoCheckin(){
+
+    function fnAutoCheckin() {
         $.ajax({
             type: "POST",
-            url: "http://qr.hoabinhtourist.com/qr/checkinauto",
+            url: "/qr/checkinauto",
             data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
             dataType: "html",
-            success: function(html){
+            success: function(html) {
                 console.log(html);
-                if(html!='0'){
+                if (html != '0') {
                     $('#print').html(html);
                     fnPrint2();
                     $("#txtMatheEdit").val("");
@@ -25,7 +26,7 @@
 
     function fnPrint2() {
         //
-        $(document).ready(function () {
+        $(document).ready(function() {
             $("#print_card").print();
 
         });
@@ -51,20 +52,19 @@
             } catch (ex) {
                 alert(ex.message);
             }
-        }
-        else {
+        } else {
             return true;
         }
     };
 </script>
 <div class="container-fluid bg-header">
     <div class="row" style="margin-top: 10px;">
-    <div class="col-md-1 col-sm-1 col-xs-1">
-        <p style="text-align: left;"><a style="color:#fff;text-decoration: none;" href="/"><i class="fa fa-chevron-left" aria-hidden="true"></i> Main</a></p>
-    </div>
-    <div class="col-md-10 col-sm-10 col-xs-10">
-        <p style="text-align: center;">Search & Check-in QR Scan</p>
-    </div>
+        <div class="col-md-1 col-sm-1 col-xs-1">
+            <p style="text-align: left;"><a style="color:#fff;text-decoration: none;" href="/"><i class="fa fa-chevron-left" aria-hidden="true"></i> Main</a></p>
+        </div>
+        <div class="col-md-10 col-sm-10 col-xs-10">
+            <p style="text-align: center;">Search & Check-in QR Scan</p>
+        </div>
         <div class="col-md-1 col-sm-1 col-xs-1">
             <p style="text-align: left;">&nbsp;</p>
         </div>
@@ -74,7 +74,7 @@
     <div class="form-group">
         <div class="row" style="margin-top: 10px;">
             <div class="col-md-10 col-sm-10 col-xs-10">
-                <input type="text" class="form-control manual-cm" onkeypress="return KeyPressSearchHome(event);"  required="" id="txtMatheEdit" name="txtMatheEdit" placeholder=""/>
+                <input type="text" class="form-control manual-cm" onkeypress="return KeyPressSearchHome(event);" required="" id="txtMatheEdit" name="txtMatheEdit" placeholder="" />
             </div>
             <div class="col-md-1 col-sm-2 col-xs-2">
                 <input onclick="fnAutoCheckin();" type="button" class="btn btn-primary manual-btnsearch" value="SEARCH" id="btnsearch" name="btnsearch">

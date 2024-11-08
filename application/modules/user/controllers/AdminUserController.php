@@ -14,7 +14,7 @@ class User_AdminUserController extends Louis_Controller_Action
     {
         try {
             $auth = Zend_Auth::getInstance();
-            if($auth->hasIdentity()) {
+            if ($auth->hasIdentity()) {
                 $this->view->identity = $auth->getIdentity();
             }
         } catch (Zend_Exception $e) {
@@ -22,12 +22,11 @@ class User_AdminUserController extends Louis_Controller_Action
             echo "Message: " . $e->getMessage() . "\n";
         }
     }
-    
+
     public function showinfoeventAction()
     {
         try {
-            if (isset($_SESSION['eventid']))
-            {
+            if (isset($_SESSION['eventid'])) {
                 $this->view->eventid = $_SESSION['eventid'];
             }
         } catch (Zend_Exception $e) {
@@ -35,18 +34,18 @@ class User_AdminUserController extends Louis_Controller_Action
             echo "Message: " . $e->getMessage() . "\n";
         }
     }
-    
+
     public function loginAction()
     {
         // set layout cho trang login
-        $option=array(
+        $option = array(
             "layout" => "login",
-            "layoutPath" => TEMPLATE_PATH ."/admin/layouts"
+            "layoutPath" => TEMPLATE_PATH . "/admin/layouts"
         );
         Zend_Layout::startMvc($option);
         try {
             $mdlevents = new Model_Events();
-            $this->view->events=$events = $mdlevents->get_details();
+            $this->view->events = $events = $mdlevents->get_details();
             // $userForm = new User_Form_User();
             // $userForm->setAction('/admin/user/login');
             // $userForm->removeElement('first_name');
@@ -57,33 +56,38 @@ class User_AdminUserController extends Louis_Controller_Action
                 $events_options = array();
                 $data = $this->getRequest()->getPost();
                 $db = Zend_Db_Table::getDefaultAdapter();
-                $authAdapter = new Zend_Auth_Adapter_DbTable($db, 'users',
-                    'username', 'password');
+                $authAdapter = new Zend_Auth_Adapter_DbTable(
+                    $db,
+                    'users',
+                    'username',
+                    'password'
+                );
                 $authAdapter->setIdentity($data['username']);
                 $authAdapter->setCredential(md5($data['password']));
-                if ($data['eventlist']!='17'){//17
-                    $_SESSION["eventid"]=$data['eventlist'];
-                    $mdlEvn=new Model_Events();
+                if ($data['eventlist'] != '17') { //17
+                    $_SESSION["eventid"] = $data['eventlist'];
+                    $mdlEvn = new Model_Events();
                     $events_options = array(
                         'id' => $data['eventlist']
                     );
-                    $evn=$mdlEvn->get_one_where($events_options);
-                    $_SESSION["event_name"]=$evn->eventname;
-                    $_SESSION["event_address"]=$evn->address;
-                    $_SESSION["username_tmp"]=$data['username'];
+                    $evn = $mdlEvn->get_one_where($events_options);
+                    $_SESSION["event_name"] = $evn->eventname;
+                    $_SESSION["event_address"] = $evn->address;
+                    $_SESSION["username_tmp"] = $data['username'];
                     $result = $authAdapter->authenticate();
-                   //  Zend_Debug::dump($data);
+                    //  Zend_Debug::dump($data);
                     //die();
                     if ($result->isValid()) {
                         $auth = Zend_Auth::getInstance();
                         //luu dada vao session
                         $storage = $auth->getStorage();
                         $storage->write($authAdapter->getResultRowObject(
-                            array('id','username' , 'first_name' , 'last_name', 'group_id')));
+                            array('id', 'username', 'first_name', 'last_name', 'group_id')
+                        ));
                         // $storage->write(v);
                         //  $akey = new stdClass();
                         $user = new User_Model_User();
-                        $key_sercurity = md5($data['password'].$user->randomString());
+                        $key_sercurity = md5($data['password'] . $user->randomString());
                         $_SESSION['akey'] = $key_sercurity;
 
                         $info = new Louis_System_Info();
@@ -92,15 +96,15 @@ class User_AdminUserController extends Louis_Controller_Action
                         $identity = $auth->getIdentity()->id;
                         $this->_user_model->update_where(array('last_online' => time()), array('id' => $identity));
 
-                        if($data['username']=="admin"){
-                            return $this->_redirect('/');//-- /admin
-                        }else{
+                        if ($data['username'] == "admin") {
+                            return $this->_redirect('/'); //-- /admin
+                        } else {
                             return $this->_redirect('/');
                         }
                     } else {
                         $this->view->loginMessage = "Xin lỗi, username hoặc mật khẩu không chính xác!";
                     }
-                }else{
+                } else {
                     $this->view->loginMessage = "Vui lòng lựa chọn hội nghị";
                     //$this->view->loginMessage = "Xin lỗi, username hoặc mật khẩu không chính xác!";
                 }
@@ -108,11 +112,12 @@ class User_AdminUserController extends Louis_Controller_Action
             // Zend_Loader::loadClass('nonexistantclass');
         } catch (Zend_Exception $e) {
             echo "Caught exception: " . get_class($e) . "\n";
-            echo "Message: " . $e->getMessage() . "\n"; die();
+            echo "Message: " . $e->getMessage() . "\n";
+            die();
         }
         // $this->view->form = $userForm;
     }
-    
+
     public function logoutAction()
     {
         $authAdapter = Zend_Auth::getInstance();
@@ -145,7 +150,6 @@ class User_AdminUserController extends Louis_Controller_Action
                 );
 
                 return $this->_forward('list');
-
             }
 
             // echo 21;
@@ -156,10 +160,9 @@ class User_AdminUserController extends Louis_Controller_Action
 
         $userForm->setAction('/admin/user/create');
         $this->view->form = $userForm;
-
     }
 
-    public function listAction ()
+    public function listAction()
     {
         $currentUsers = User_Model_User::getUsers();
         if ($currentUsers->count() > 0) {
@@ -174,7 +177,6 @@ class User_AdminUserController extends Louis_Controller_Action
         $result = User_Model_Group::get_details();
 
         $this->view->result = $result;
-
     }
 
     public function groupcreateAction()
@@ -205,14 +207,14 @@ class User_AdminUserController extends Louis_Controller_Action
     }
 
 
-    public function updateAction ()
+    public function updateAction()
     {
         $userForm = new User_Form_User();
         $userForm->setAction('/admin/user/update');
         $userForm->removeElement('password');
         $userModel = new User_Model_User();
-        if ($this->getRequest()->isPost()){
-            if($userForm->isValid($_POST)){
+        if ($this->getRequest()->isPost()) {
+            if ($userForm->isValid($_POST)) {
                 $userModel->updateUser(
                     $userForm->getValue('id'),
                     $userForm->getValue('username'),
@@ -224,11 +226,10 @@ class User_AdminUserController extends Louis_Controller_Action
 
                 return $this->_forward('list');
             }
-        }else{
+        } else {
             $id = $this->_request->getParam('id');
             $currentUser = $userModel->find($id)->current();
             $userForm->populate($currentUser->toArray());
-
         }
 
         $this->view->form = $userForm;
@@ -268,22 +269,18 @@ class User_AdminUserController extends Louis_Controller_Action
         $this->view->headScript()->appendFile('/public/assets/js/x-editable/ace-editable.js');
         $this->view->headScript()->appendFile('/public/assets/js/date-time/moment.js');
         $this->view->headScript()->appendFile('/public/assets/js/livestamp.js');
-        $this->view->headScript()->appendFile('/public/js/slim.kickstart.min.js');			$this->view->headLink()->appendStylesheet('/public/css/slim.min.css');
+        $this->view->headScript()->appendFile('/public/js/slim.kickstart.min.js');
+        $this->view->headLink()->appendStylesheet('/public/css/slim.min.css');
         $identity = Zend_Auth::getInstance()->getIdentity();
         $this->view->identity = $identity;
         $userid = $identity->id;
         $user =  $this->_user_model->get_one(array('id' => $userid));
         $this->view->assign($user->toArray());
-
     }
 
     public function deleteAction()
     {
-        if($_SESSION["username_tmp"]=='userboeing'){
-            header("Location: http://qr.hoabinhtourist.com/admin/pages/index");
-            exit;
-        }
-        
+
         $id = $this->_request->getParam('id');
         $this->_user_model->deleteUser($id);
         return $this->_forward('list');
@@ -303,16 +300,14 @@ class User_AdminUserController extends Louis_Controller_Action
                 [name] => username
                 [value] =>  louis343
                 [pk] => 3*/
-            if($username == 'joined'){
+            if ($username == 'joined') {
                 $exp = explode('/', $value);
-                $format = $exp[1].'/'.$exp[0].'/'.$exp[2];
+                $format = $exp[1] . '/' . $exp[0] . '/' . $exp[2];
                 $value = strtotime($format);
-            }elseif($username == 'password'){
+            } elseif ($username == 'password') {
                 $value = md5($value);
             }
             $userModel->update_where(array($username => trim($value)), array('id' => $pk));
-
-
         }
     }
 
@@ -349,10 +344,8 @@ class User_AdminUserController extends Louis_Controller_Action
 
             $user_id = Zend_Auth::getInstance()->getIdentity()->id;
 
-            $this->_user_model->update_where(array('avatar' => $name ), array('id' => $user_id));
-
+            $this->_user_model->update_where(array('avatar' => $name), array('id' => $user_id));
         }
-
     }
 
     public function delAction()
@@ -360,19 +353,17 @@ class User_AdminUserController extends Louis_Controller_Action
 
         $this->_helper->viewRenderer->setNoRender(true);
         $this->_helper->layout->disableLayout();
-        if ($this->_request->isXmlHttpRequest())
-        {
+        if ($this->_request->isXmlHttpRequest()) {
             $name = $this->getRequest()->getPost('name');
 
 
-            $link = $_SERVER['DOCUMENT_ROOT']. PATH_PROFILES . '/' . $name;
+            $link = $_SERVER['DOCUMENT_ROOT'] . PATH_PROFILES . '/' . $name;
 
             unlink($link);
             $user_id = Zend_Auth::getInstance()->getIdentity()->id;
-            $this->_user_model->update_where(array('avatar' => '' ), array('id' => $user_id));
+            $this->_user_model->update_where(array('avatar' => ''), array('id' => $user_id));
 
             echo 1;
         }
     }
-
 }

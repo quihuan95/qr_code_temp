@@ -1,13 +1,15 @@
 <style type="text/css">
-    td{
+    td {
         padding: 10px 25px;
     }
+
     .dataTables_wrapper .row:first-child {
         padding-top: 12px;
         padding-bottom: 12px;
         background-color: #EFF3F8;
     }
-    input[type=search]{
+
+    input[type=search] {
         width: 530% !important;
         font-weight: normal;
         height: 34px;
@@ -19,43 +21,63 @@
         background-image: none;
         border: 1px solid #ccc;
         border-radius: 4px;
-        -webkit-box-shadow: inset 0 1px 1px rgba(0,0,0,.075);
-        box-shadow: inset 0 1px 1px rgba(0,0,0,.075);
-        -webkit-transition: border-color ease-in-out .15s,-webkit-box-shadow ease-in-out .15s;
-        -o-transition: border-color ease-in-out .15s,box-shadow ease-in-out .15s;
-        transition: border-color ease-in-out .15s,box-shadow ease-in-out .15s;
-    }
-    .dataTables_filter{
-        padding: 20px;background-color: #EFF3F8;text-align: left !important;margin-top: -20px;
-    }
-    .dataTables_length{
-        float: right !important;padding: 10px;display: none;
+        -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075);
+        box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075);
+        -webkit-transition: border-color ease-in-out .15s, -webkit-box-shadow ease-in-out .15s;
+        -o-transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s;
+        transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s;
     }
 
-    .dataTables_wrapper label{
+    .dataTables_filter {
+        padding: 20px;
+        background-color: #EFF3F8;
+        text-align: left !important;
+        margin-top: -20px;
+    }
+
+    .dataTables_length {
+        float: right !important;
+        padding: 10px;
+        display: none;
+    }
+
+    .dataTables_wrapper label {
         font-weight: bold !important;
     }
-    .dataTables_info{
-        float: left;    padding: 5px 0px;
+
+    .dataTables_info {
+        float: left;
+        padding: 5px 0px;
     }
-    .dataTables_paginate{
-        padding: 10px;float: right;
+
+    .dataTables_paginate {
+        padding: 10px;
+        float: right;
     }
-    .dataTables_paginate a{
-        padding: .1cm 9px;cursor: pointer;
+
+    .dataTables_paginate a {
+        padding: .1cm 9px;
+        cursor: pointer;
     }
-    #table_events222_wrapper{ position: absolute;width: 100%;top: 60px; }
+
+    #table_events222_wrapper {
+        position: absolute;
+        width: 100%;
+        top: 60px;
+    }
+
     @media print {
-		 /*body {
+
+        /*body {
 		   margin: 0;
 		 }*/
-		 #print{
-		   page-break-before: always;
-		 }
-	   }
+        #print {
+            page-break-before: always;
+        }
+    }
 </style>
 <script type="text/javascript">
-    window.onload = function () {
+    window.onload = function() {
         $("#txtMatheEdit").focus();
         //setInterval(function(){ fnAutoCheckin(); }, 100);
         //setInterval(fnAutoCheckin, 1000);
@@ -64,7 +86,7 @@
     /*function fnAutoCheckin(){
         $.ajax({
             type: "POST",
-            url: "http://qr.hoabinhtourist.com/manual/checkinauto",
+            url: "http://qr.websitehoinghi.com/manual/checkinauto",
             data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
             dataType: "html",
             success: function(html){
@@ -74,14 +96,14 @@
             }
         });
     }*/
-    function fnAutoCheckin(val){
+    function fnAutoCheckin(val) {
         $.ajax({
             type: "POST",
-            url: "http://qr.hoabinhtourist.com/manual/prinbyid",
+            url: "/manual/prinbyid",
             data: "id=" + val,
             dataType: "html",
-            success: function(html){
-                if(html!='0'){
+            success: function(html) {
+                if (html != '0') {
                     $('#print').html(html);
                     fnPrint2();
                     //fnPrint2();
@@ -93,28 +115,29 @@
     }
 
     function fnPrint2() {
-        $(document).ready(function () {
+        $(document).ready(function() {
             $("#print_card").print();
         });
     }
-    
+
 
 
     function fnPrint() {
         //
-        $(document).ready(function () {
+        $(document).ready(function() {
             $("#print_card").print();
         });
     }
-    function fnViewQR(id){
+
+    function fnViewQR(id) {
         $.ajax({
             type: "POST", // phương thức gởi đi
             url: "/admin/invitee/viewqr", // nơi mà dữ liệu sẽ chuyển đến khi submit
             data: "id=" + id, // giá trị post
-            success: function(answer){ // if everything goes well
-                if(answer=="1"){
+            success: function(answer) { // if everything goes well
+                if (answer == "1") {
                     $('div.error_message').html('<div id="message_pop_box" class="error_box" style="display: block;">Process Error !</div>');
-                }else{
+                } else {
                     $('tbody.success').fadeIn(); // hiển thị thẻ div success
                     $('tbody.success').html(answer); // đặt kết quả trả về từ test.php vào thẻ div success
                 }
@@ -122,32 +145,34 @@
         });
         return false;
     }
+
     function fnCheckinDB(id1) {
         $.ajax({
             type: "POST",
-            url: "http://qr.hoabinhtourist.com/manual/updatecheckin",
+            url: "/manual/updatecheckin",
             data: "id=" + id1,
             dataType: "html",
-            success: function(html){
-                if(html!='0'){
+            success: function(html) {
+                if (html != '0') {
                     $('#ctn_chin_res').html(html);
                 }
             }
         });
     }
+
     function fDuplicate() {
 
     }
 
-    function fnViewDetail(id){
+    function fnViewDetail(id) {
         $.ajax({
             type: "POST", // phương thức gởi đi
-            url: "http://qr.hoabinhtourist.com/ilist/ilistviewdetail", // nơi mà dữ liệu sẽ chuyển đến khi submit
+            url: "/ilist/ilistviewdetail", // nơi mà dữ liệu sẽ chuyển đến khi submit
             data: "id=" + id, // giá trị post
-            success: function(answer){ // if everything goes well
-                if(answer=="1"){
+            success: function(answer) { // if everything goes well
+                if (answer == "1") {
                     $('div.error_message').html('<div id="message_pop_box" class="error_box" style="display: block;">Process Error !</div>');
-                }else{
+                } else {
                     $('tbody.success22').fadeIn(); // hiển thị thẻ div success
                     $('tbody.success22').html(answer); // đặt kết quả trả về từ test.php vào thẻ div success
                 }
@@ -156,19 +181,18 @@
         return false;
     }
 
-    function fnCheckinCustom(v,id) {
-            $.getJSON("http://qr.hoabinhtourist.com/admin/invitee/checkincustom", "txtIDs=" + v+","+id, function (data) {
-                    //alert(data);
-                    //console.log(data['data']['txtIDs']);
-                    //console.log(data['data'][0]);
-                    if(data['data'][0]==0){
-                       $('#lbl_'+data['data'][1]).html('<label><input onclick="fnCheckinCustom(1,'+data['data'][1]+')" checked="" type="checkbox" class="ace"><span class="lbl"></span></label>');
-                    }else {
-                        $('#lbl_'+data['data'][1]).html('<label><input onclick="fnCheckinCustom(0,'+data['data'][1]+')" type="checkbox" class="ace"><span class="lbl"></span></label>');
-                    }
-                }
-            );
-       }
+    function fnCheckinCustom(v, id) {
+        $.getJSON("/admin/invitee/checkincustom", "txtIDs=" + v + "," + id, function(data) {
+            //alert(data);
+            //console.log(data['data']['txtIDs']);
+            //console.log(data['data'][0]);
+            if (data['data'][0] == 0) {
+                $('#lbl_' + data['data'][1]).html('<label><input onclick="fnCheckinCustom(1,' + data['data'][1] + ')" checked="" type="checkbox" class="ace"><span class="lbl"></span></label>');
+            } else {
+                $('#lbl_' + data['data'][1]).html('<label><input onclick="fnCheckinCustom(0,' + data['data'][1] + ')" type="checkbox" class="ace"><span class="lbl"></span></label>');
+            }
+        });
+    }
 
     function KeyPressSearchHome(e) {
         var keynum = 0;
@@ -190,21 +214,18 @@
             } catch (ex) {
                 alert(ex.message);
             }
-        }
-        else {
+        } else {
             return true;
         }
     };
 
-    function Search(){
-        $.getJSON("http://qr.hoabinhtourist.com/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function (msg) {
-                if (msg.errCode == "0") {
-                    $('#myModal').modal('show');
-                }
+    function Search() {
+        $.getJSON("/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function(msg) {
+            if (msg.errCode == "0") {
+                $('#myModal').modal('show');
             }
-        );
+        });
     }
-
 </script>
 <div style="background-color: #F1F1F1;">
     <div class="container-fluid bg-header">
@@ -250,36 +271,36 @@
 
 
 <?php
-if($this->products != null) {
-    ?>
+if ($this->products != null) {
+?>
     <div class="table-responsive">
         <table id="table_events222" class="table table-striped table-bordered table-hover">
-                <thead>
-                    <tr>
-                        <!--<th style="width:5%;text-align:center;vertical-align: middle;">#</th>-->
-                        <th style="width:8%;text-align:center;vertical-align: middle;">ID No.</th>
-                        <th style="text-align:center;vertical-align: middle;">HH/HV (Title)</th>
-                        <th style="text-align:center;vertical-align: middle;">Họ & tên</th>
-                        <th style="text-align:center;vertical-align: middle;">Chức danh</th>
-                        <th style="text-align:center;vertical-align: middle;">Đơn vị công tác</th>
-                        <th style="width:8%;text-align:center;vertical-align: middle;">Loại đại biểu</th>
-                        <th style="text-align:center;vertical-align: middle;">Email</th>
-                        <th style="text-align: center;vertical-align: middle;">Checkin</th>
-                        <th style="width: 10%;vertical-align: middle;text-align: center;">Thao tác</th>
-                    </tr>
-                </thead>
+            <thead>
+                <tr>
+                    <!--<th style="width:5%;text-align:center;vertical-align: middle;">#</th>-->
+                    <th style="width:8%;text-align:center;vertical-align: middle;">ID No.</th>
+                    <th style="text-align:center;vertical-align: middle;">HH/HV (Title)</th>
+                    <th style="text-align:center;vertical-align: middle;">Họ & tên</th>
+                    <th style="text-align:center;vertical-align: middle;">Chức danh</th>
+                    <th style="text-align:center;vertical-align: middle;">Đơn vị công tác</th>
+                    <th style="width:8%;text-align:center;vertical-align: middle;">Loại đại biểu</th>
+                    <th style="text-align:center;vertical-align: middle;">Email</th>
+                    <th style="text-align: center;vertical-align: middle;">Checkin</th>
+                    <th style="width: 10%;vertical-align: middle;text-align: center;">Thao tác</th>
+                </tr>
+            </thead>
             <tbody>
-            <?php 
-                if(!empty($this->products)){
-                    echo $this->partialLoop('_ilist-row.phtml', $this->products);     
+                <?php
+                if (!empty($this->products)) {
+                    echo $this->partialLoop('_ilist-row.phtml', $this->products);
                 }
-                
-            ?>
+
+                ?>
 
             </tbody>
         </table>
     </div>
-<?php }else{ ?>
+<?php } else { ?>
     <p>Chưa có đại biểu nào!</p>
 <?php } ?>
 
@@ -339,7 +360,7 @@ if($this->products != null) {
 
 <script type="text/javascript" src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
 <script type="text/javascript">
-    $(document).ready(function () {
+    $(document).ready(function() {
         $('#table_events222').DataTable();
     });
 </script>

@@ -1,35 +1,28 @@
 <?php
-class Bootstrap extends Zend_Application_Bootstrap_Bootstrap{
-	
-	protected function _initSession(){
-		if (!Zend_Session::isStarted()) {
+class Bootstrap extends Zend_Application_Bootstrap_Bootstrap
+{
+
+    protected function _initSession()
+    {
+        if (!Zend_Session::isStarted()) {
             Zend_Session::start();
         }
-	}
-	
-	
-	protected function _initLocale()
-	{
-        $this->bootstrap('session');
-		$ns = new Zend_Session_Namespace('language');
-		$lang = $ns->lang;
-		if (empty($ns->lang)){
-			 $lang = 'vi';
-			 }
-		$locale = new Zend_Locale($lang);
-		Zend_Registry::set('Zend_Locale', $locale);
-		Zend_Registry::set('lang', $lang);
-	}
-	
-	protected function _initTranslate() {
-    // Get Locale
-    $locale = Zend_Registry::get('Zend_Locale');
-
-        Zend_Form::setDefaultTranslator($translate);
-
-        // Save it for later
-        Zend_Registry::set('Zend_Translate', $translate);
     }
+
+
+    protected function _initLocale()
+    {
+        $this->bootstrap('session');
+        $ns = new Zend_Session_Namespace('language');
+        $lang = $ns->lang;
+        if (empty($ns->lang)) {
+            $lang = 'vi';
+        }
+        $locale = new Zend_Locale($lang);
+        Zend_Registry::set('Zend_Locale', $locale);
+        Zend_Registry::set('lang', $lang);
+    }
+
 
     // protected function _initLog()
     // {
@@ -124,7 +117,6 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap{
             );
             $router->addRoute($routeName, $route);
         }
-
     }
 
 
@@ -141,8 +133,6 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap{
             'controller' => 'error',
             'action' => 'error'
         )));
-
-
     }
 
 
@@ -164,7 +154,6 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap{
             'layoutPath' => TEMPLATE_PATH . "/" . $layout_dir . "/layouts"
         );
         Zend_Layout::startMvc($options);
-
     }
 
 
@@ -226,6 +215,4 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap{
        }
 
        */
-
-
 }

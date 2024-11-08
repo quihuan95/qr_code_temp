@@ -1,43 +1,43 @@
 <?php
-    $_checkin='';
-    if ($this->checkedIn !='0'){
-        $_checkin='<div id="lbl_'.$this->id.'"><label><input onclick="fnCheckinCustom(1,'.$this->id.')" checked type="checkbox" class="ace" /><span class="lbl"></span></label></div>';
-    }else{
-        $_checkin='<div id="lbl_'.$this->id.'"><label><input onclick="fnCheckinCustom(0,'.$this->id.')" type="checkbox" class="ace" /><span class="lbl"></span></label></div>';
-    }
-    
+$_checkin = '';
+if ($this->checkedIn != '0') {
+    $_checkin = '<div id="lbl_' . $this->id . '"><label><input onclick="fnCheckinCustom(1,' . $this->id . ')" checked type="checkbox" class="ace" /><span class="lbl"></span></label></div>';
+} else {
+    $_checkin = '<div id="lbl_' . $this->id . '"><label><input onclick="fnCheckinCustom(0,' . $this->id . ')" type="checkbox" class="ace" /><span class="lbl"></span></label></div>';
+}
+
 
 ?>
-    <tr>
-                                                <td style="text-align:center;vertical-align: middle;">
-                                                    <div style="display:flex;justify-content: center;align-items: center;">
-                                                        <?php if ($this->fk_event =='45'){ ?>
-                                                            <span><img style="width:20px;margin-right:3px;" alt="" src="http://qr.hoabinhtourist.com/public/qr/<?php echo $this->code;?>.png" /></span>    
-                                                        <?php } ?>
-                                                        <?php 
-                                                        if ($this->fk_event == 50){ ?>
-                                                            <span><img style="width:20px;margin-right:3px;" alt="" src="https://web.websitehoinghi.com/chart?chl=<?php echo $this->email; ?>&chs=160x160&chld=L|0" /></span>    
-                                                        <?php } ?>
-                                                        
-                                                        <span><?php echo $this->code;?></span>
-                                                    </div>
-                                                    
-                                                </td>
-                                                <td style="text-align:left;vertical-align: middle;"><?php echo $this->title;?></td>
-                                                <td width="15%"><b>
-                                                <a class="green" href="/admin/invitee/edit/id/<?php echo $this->id; ?>"><?php echo $this->fullname;?></a>
-                                                </b></td>
-                                                <td><?php echo $this->organization;?></td>
-                                                <td style="text-align:center;vertical-align: middle;"><?php echo $this->delegate;?></td>
-                                                <td><?php echo $this->email;?></td>
-                                                <td style="text-align: center;vertical-align: middle;"><?php echo $_checkin;?></td>
-                                                <td style="text-align: center;vertical-align: middle;">
-                                                    <a title="Print" onclick="fnAutoCheckin(<?php echo $this->id;?>)" href="javascript:void(0);"><i style="font-size: large;margin: 0 5px;" style="font-size: large;" class="fa fa-print" aria-hidden="true"></i></a>
-                                                    <a data-toggle="modal" data-target="#defaultModal" onclick="fnViewQR(<?php echo $this->id;?>)" title="Xem Mã QR Code" href="javascript:void(0);"><i style="font-size: large;" class="fa fa-eye" aria-hidden="true"></i></a>
-                                                    <a title="Sửa" href="/admin/invitee/edit/id/<?php echo $this->id;?>"><i style="font-size: large;margin: 0 5px;" class="fa fa-pencil" aria-hidden="true"></i></a>
-                                                    <a title="Xóa" onclick="return confirm('Bạn có thật sự muốn xóa?');" href="/admin/invitee/delete/id/<?php echo $this->id;?>" ><i style="font-size: large;color: red;" class="fa fa-times" aria-hidden="true"></i></a>
-                                                </td>
-                                                <td class="center">                                                        
-                                                        <label><input type="checkbox" class="ace"onclick="MaKHDel();" name="chkXoa" value="<?php echo $this->id;?>" id="chkXoa_<?php echo $this->id;?>" /><span class="lbl"></span></label>
-                                                </td>
-                                                </tr>
+<tr>
+    <td style="text-align:center;vertical-align: middle;">
+        <div style="display:flex;justify-content: center;align-items: center;">
+            <?php if ($this->fk_event == '45') { ?>
+                <span><img style="width:20px;margin-right:3px;" alt="" src="http://qr.websitehoinghi.com/public/qr/<?php echo $this->code; ?>.png" /></span>
+            <?php } ?>
+            <?php
+            if ($this->fk_event == 50) { ?>
+                <span><img style="width:20px;margin-right:3px;" alt="" src="https://web.websitehoinghi.com/chart?chl=<?php echo $this->email; ?>&chs=160x160&chld=L|0" /></span>
+            <?php } ?>
+
+            <span><?php echo $this->code; ?></span>
+        </div>
+
+    </td>
+    <td style="text-align:left;vertical-align: middle;"><?php echo $this->title; ?></td>
+    <td width="15%"><b>
+            <a class="green" href="/admin/invitee/edit/id/<?php echo $this->id; ?>"><?php echo $this->fullname; ?></a>
+        </b></td>
+    <td><?php echo $this->organization; ?></td>
+    <td style="text-align:center;vertical-align: middle;"><?php echo $this->delegate; ?></td>
+    <td><?php echo $this->email; ?></td>
+    <td style="text-align: center;vertical-align: middle;"><?php echo $_checkin; ?></td>
+    <td style="text-align: center;vertical-align: middle;">
+        <a title="Print" onclick="fnAutoCheckin(<?php echo $this->id; ?>)" href="javascript:void(0);"><i style="font-size: large;margin: 0 5px;" style="font-size: large;" class="fa fa-print" aria-hidden="true"></i></a>
+        <a data-toggle="modal" data-target="#defaultModal" onclick="fnViewQR(<?php echo $this->id; ?>)" title="Xem Mã QR Code" href="javascript:void(0);"><i style="font-size: large;" class="fa fa-eye" aria-hidden="true"></i></a>
+        <a title="Sửa" href="/admin/invitee/edit/id/<?php echo $this->id; ?>"><i style="font-size: large;margin: 0 5px;" class="fa fa-pencil" aria-hidden="true"></i></a>
+        <a title="Xóa" onclick="return confirm('Bạn có thật sự muốn xóa?');" href="/admin/invitee/delete/id/<?php echo $this->id; ?>"><i style="font-size: large;color: red;" class="fa fa-times" aria-hidden="true"></i></a>
+    </td>
+    <td class="center">
+        <label><input type="checkbox" class="ace" onclick="MaKHDel();" name="chkXoa" value="<?php echo $this->id; ?>" id="chkXoa_<?php echo $this->id; ?>" /><span class="lbl"></span></label>
+    </td>
+</tr>
