@@ -6,8 +6,7 @@ use Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelHigh;
 use Endroid\QrCode\Writer\PngWriter;
 use Endroid\QrCode\Color\Color;
 
-class Zend_Controller_Action_Helper_Qr extends
-Zend_Controller_Action_Helper_Abstract
+class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abstract
 {
     protected $src;
     protected $alt = '';
@@ -165,6 +164,29 @@ Zend_Controller_Action_Helper_Abstract
 
         if ($this->data) {
             $this->src = $this->generateQrCodeUrl($this->data, $this->attributes);
+        }
+
+        $className = array_key_exists('class', $this->attributes);
+        if ($className) {
+            $this->attributes['class'] = $this->attributes['class'] . ' qr-code';
+        } else {
+            $this->attributes['class'] = 'qr-code';
+        }
+
+        $attrString = '';
+        foreach ($this->attributes as $key => $value) {
+            $attrString .= sprintf(' %s="%s"', htmlspecialchars($key), htmlspecialchars($value));
+        }
+
+        // Trả về thẻ <img> hoàn chỉnh
+        return sprintf('<img src="%s" alt="%s"%s />', htmlspecialchars($this->src), htmlspecialchars($this->alt), $attrString);
+    }
+
+    public function renderViaAjax()
+    {
+
+        if ($this->data) {
+            $this->src = $this->getBase64QrCode($this->data, $this->attributes);
         }
 
         $className = array_key_exists('class', $this->attributes);
