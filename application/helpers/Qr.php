@@ -12,6 +12,7 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
     protected $alt = '';
     protected $margin = 0;
     protected $size = 160;
+    protected $fgColor = [0, 0, 0];
     protected $attributes = [];
     protected $view;
     protected $data;
@@ -22,6 +23,7 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
         // Khởi tạo đối tượng Zend_View
         $this->view = new Zend_View();
         $this->view->addHelperPath('Zend/View/Helper', 'Zend_View_Helper');
+        $this->attributes['class'] = 'qr-code';
     }
 
     public function direct()
@@ -29,83 +31,57 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
         return $this;
     }
 
-    public function generateQrCodeUrl($data, $options = [])
+    public function generateQrCodeUrl($data, array $options = [])
     {
-
         try {
-            // Tạo đối tượng QRCode với dữ liệu từ $data
             $writer = new PngWriter();
+            $qrCode = $this->createQrCodeInstance($data, $options);
 
-            // Cấu hình mã QR (kích thước, độ chính xác, v.v.)
-            $qrCode = QrCode::create($data)
-                ->setEncoding(new Encoding('UTF-8'));
-            // ->setForegroundColor(new Color(0, 0, 255)) // Xanh dương
-            $size = array_key_exists('size', $options);
-            if ($size) {
-                $qrCode->setSize($options['size']);
-            }
-
-            $margin = array_key_exists('margin', $options);
-            if ($margin) {
-                $qrCode->setMargin($options['margin']);
-            }
-
-            $foregroundColor = array_key_exists('foregroundColor', $options);
-            if ($foregroundColor) {
-                list($r, $g, $b) = $options['foregroundColor'];
-                $qrCode->setForegroundColor(new Color($r, $g, $b));
-            }
-
-            $qrCode->setErrorCorrectionLevel(new ErrorCorrectionLevelHigh());
-
-
-            // Thiết lập header để trả về hình ảnh PNG
             header('Content-Type: image/png');
-
-            // Hiển thị ảnh QR trực tiếp ra trình duyệt
             $result = $writer->write($qrCode);
             echo $result->getString();
         } catch (Exception $e) {
-            // Ghi lại lỗi trong log và trả về thông báo lỗi JSON
-            error_log("Lỗi tạo mã QR: " . $e->getMessage());
-            header('Content-Type: application/json');
-            echo json_encode(['error' => 'Không thể tạo mã QR. Vui lòng thử lại sau.']);
+            $this->handleError($e);
         }
-
-
-        // Kết thúc xử lý
         exit();
     }
 
-
-    public function getBase64QrCode($data, $options = [])
+    public function getBase64QrCode($data, array $options = [])
     {
-        // Create QR code instance
         $writer = new PngWriter();
+        $qrCode = $this->createQrCodeInstance($data, $options);
+        $result = $writer->write($qrCode);
+
+        return 'data:image/png;base64,' . base64_encode($result->getString());
+    }
+
+    private function createQrCodeInstance($data, array $options = [])
+    {
         $qrCode = QrCode::create($data)
-            ->setEncoding(new Encoding('UTF-8'));
+            ->setEncoding(new Encoding('UTF-8'))
+            ->setErrorCorrectionLevel(new ErrorCorrectionLevelHigh());
 
-        // Apply options if provided
-        if (isset($options['size'])) {
-            $qrCode->setSize($options['size']);
+        if (isset($this->size)) {
+            $qrCode->setSize($this->size);
         }
 
-        if (isset($options['margin'])) {
-            $qrCode->setMargin($options['margin']);
+        if (isset($this->margin)) {
+            $qrCode->setMargin($this->margin);
         }
 
-        if (isset($options['foregroundColor'])) {
-            list($r, $g, $b) = $options['foregroundColor'];
+        if (isset($this->fgColor)) {
+            list($r, $g, $b) = $this->fgColor;
             $qrCode->setForegroundColor(new Color($r, $g, $b));
         }
 
-        $qrCode->setErrorCorrectionLevel(new ErrorCorrectionLevelHigh());
+        return $qrCode;
+    }
 
-        // Generate QR and convert to base64
-        $result = $writer->write($qrCode);
-        $base64 = base64_encode($result->getString());
-
-        return 'data:image/png;base64,' . $base64;
+    private function handleError(Exception $e)
+    {
+        error_log("QR Code Generation Error: " . $e->getMessage());
+        header('Content-Type: application/json');
+        echo json_encode(['error' => 'QR Code generation failed. Please try again.']);
     }
 
     public function setData($data)
@@ -122,14 +98,12 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
 
     public function setSrc($src)
     {
-        // Đặt đường dẫn ảnh (source)
         $this->src = $this->view->baseUrl($src);
         return $this;
     }
 
     public function setAlt($alt)
     {
-        // Đặt thuộc tính alt
         $this->alt = $alt;
         $this->attributes['alt'] = $alt;
         return $this;
@@ -137,18 +111,21 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
 
     public function setMargin($margin)
     {
-        // Đặt thuộc tính margin
         $this->margin = $margin;
-        $this->attributes['margin'] = $margin;
         return $this;
     }
 
     public function setSize($size)
     {
-        // Đặt kích thước cho thẻ <img>
+        $this->size = $size;
         $this->attributes['width'] = $size;
         $this->attributes['height'] = $size;
-        $this->attributes['size'] = $size;
+        return $this;
+    }
+
+    public function setFgColor($color)
+    {
+        $this->fgColor = $color;
         return $this;
     }
 
@@ -159,49 +136,35 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
         return $this;
     }
 
-    public function render()
-    {
 
+    public function render(): string
+    {
         if ($this->data) {
             $this->src = $this->generateQrCodeUrl($this->data, $this->attributes);
         }
-
-        $className = array_key_exists('class', $this->attributes);
-        if ($className) {
-            $this->attributes['class'] = $this->attributes['class'] . ' qr-code';
-        } else {
-            $this->attributes['class'] = 'qr-code';
-        }
-
-        $attrString = '';
-        foreach ($this->attributes as $key => $value) {
-            $attrString .= sprintf(' %s="%s"', htmlspecialchars($key), htmlspecialchars($value));
-        }
-
-        // Trả về thẻ <img> hoàn chỉnh
-        return sprintf('<img src="%s" alt="%s"%s />', htmlspecialchars($this->src), htmlspecialchars($this->alt), $attrString);
+        return $this->buildImageTag();
     }
 
-    public function renderViaAjax()
+    public function renderViaAjax(): string
     {
-
         if ($this->data) {
             $this->src = $this->getBase64QrCode($this->data, $this->attributes);
         }
+        return $this->buildImageTag();
+    }
 
-        $className = array_key_exists('class', $this->attributes);
-        if ($className) {
-            $this->attributes['class'] = $this->attributes['class'] . ' qr-code';
-        } else {
-            $this->attributes['class'] = 'qr-code';
-        }
-
+    private function buildImageTag(): string
+    {
         $attrString = '';
         foreach ($this->attributes as $key => $value) {
             $attrString .= sprintf(' %s="%s"', htmlspecialchars($key), htmlspecialchars($value));
         }
 
-        // Trả về thẻ <img> hoàn chỉnh
-        return sprintf('<img src="%s" alt="%s"%s />', htmlspecialchars($this->src), htmlspecialchars($this->alt), $attrString);
+        return sprintf(
+            '<img src="%s" alt="%s"%s />',
+            htmlspecialchars($this->src),
+            htmlspecialchars($this->alt),
+            $attrString
+        );
     }
 }
