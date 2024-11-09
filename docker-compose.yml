@@ -24,4 +24,4 @@ services:
         ports:
             - "9906:3306"
         volumes: 
-            - ./sources/database/qr.sql:/docker-entrypoint-initdb.d/dump.sql
+            - ./sources/database/sql_qr2.sql:/docker-entrypoint-initdb.d/dump.sql
