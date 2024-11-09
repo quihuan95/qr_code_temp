@@ -1,11 +1,11 @@
 <?php
 if ($_SESSION["username_tmp"] == 'customer') {
-    header("Location: http://qr.websitehoinghi.com/ilist/mess");
+    header("Location: https://qr.websitehoinghi.com/ilist/mess");
     exit;
 }
 ?>
 <!--
-<script type="text/javascript" src="http://qr.websitehoinghi.com/public/js/qrcode.min.js"></script>
+<script type="text/javascript" src="https://qr.websitehoinghi.com/public/js/qrcode.min.js"></script>
 -->
 <script type="text/javascript">
     /*
@@ -108,7 +108,8 @@ if ($_SESSION["username_tmp"] == 'customer') {
     <div class="container-fluid bg-header">
         <div class="row" style="margin-top: 10px;">
             <div class="col-md-1 col-sm-1 col-xs-1">
-                <p style="text-align: left;"><a style="color:#fff;text-decoration: none;" href="/"><i class="fa fa-chevron-left" aria-hidden="true"></i> Main</a></p>
+                <p style="text-align: left;"><a style="color:#fff;text-decoration: none;" href="/"><i
+                            class="fa fa-chevron-left" aria-hidden="true"></i> Main</a></p>
             </div>
             <div class="col-md-10 col-sm-10 col-xs-10">
                 <p style="text-align: center;">New Registration</p>
@@ -128,7 +129,8 @@ if ($_SESSION["username_tmp"] == 'customer') {
 
 </div>
 <p>&nbsp;</p>
-<form id="edititem" method="post" action="http://qr.websitehoinghi.com/ilist/create2" enctype="multipart/form-data" class="validate-form">
+<form id="edititem" method="post" action="https://qr.websitehoinghi.com/ilist/create2" enctype="multipart/form-data"
+    class="validate-form">
     <div class="row">
         <div class="col-md-3 col-sm-3 col-xs-12">
             <p>&nbsp;</p>
@@ -139,50 +141,60 @@ if ($_SESSION["username_tmp"] == 'customer') {
                 <legend>Thông tin cơ bản(*):</legend>
                 <table style="width:100%;">
                     <tr>
-                        <td style="width: 30%;"><label for="txtTensukien" style="font-weight:bold;">Chức danh <!--(<span class="red">*</span>)-->:</label></td>
+                        <td style="width: 30%;"><label for="txtTensukien" style="font-weight:bold;">Chức danh
+                                <!--(<span class="red">*</span>)-->:</label></td>
                         <td>
-                            <select onchange="fnTitle('1')" id="ddlChucdanh" name="ddlChucdanh" class="form-control" style="width: 99%;">
+                            <select onchange="fnTitle('1')" id="ddlChucdanh" name="ddlChucdanh" class="form-control"
+                                style="width: 99%;">
                                 <option value="">Lựa chọn</option>
                                 <?php if (count($this->title) > 0) { ?>
                                     <?php
                                     foreach ($this->title as $val):
-                                    ?>
+                                        ?>
                                         <option value="<?php echo $val['name']; ?>"><?php echo $val['name']; ?></option>
-                                <?php endforeach;
+                                    <?php endforeach;
                                 } ?>
                             </select>
                             <input type="hidden" name="txtTitle" id="txtTitle" value="">
                         </td>
                     </tr>
                     <tr>
-                        <td style="width: 30%;"><label for="txtCoupon" style="font-weight:bold;">ID No. (<span class="red">*</span>):</label></td>
+                        <td style="width: 30%;"><label for="txtCoupon" style="font-weight:bold;">ID No. (<span
+                                    class="red">*</span>):</label></td>
                         <td>
-                            <input type="text" style="width: 99%;margin-top: 10px;" class="form-control" required id="txtQr" name="txtQr" value="<?php echo $this->total_inv ?>" />
+                            <input type="text" style="width: 99%;margin-top: 10px;" class="form-control" required
+                                id="txtQr" name="txtQr" value="<?php echo $this->total_inv ?>" />
                         </td>
                     </tr>
                     <tr>
                         <td style="width: 30%;"><label for="txtHo" style="font-weight:bold;">Họ & tên:</label></td>
-                        <td><input style="width: 99%;margin-top: 10px;" class="form-control" name="txtHoten" value="" maxlength="255" type="text"></td>
+                        <td><input style="width: 99%;margin-top: 10px;" class="form-control" name="txtHoten" value=""
+                                maxlength="255" type="text"></td>
                     </tr>
                     <tr>
                         <td style="width: 30%;"><label for="txtHo" style="font-weight:bold;">Chức vụ:</label></td>
-                        <td><input style="width: 99%;margin-top: 10px;" class="form-control" name="txtChucvu" value="" maxlength="255" type="text"></td>
+                        <td><input style="width: 99%;margin-top: 10px;" class="form-control" name="txtChucvu" value=""
+                                maxlength="255" type="text"></td>
                     </tr>
                     <tr>
                         <td style="width: 30%;"><label for="txtTochuc" style="font-weight:bold;">Tổ chức:</label></td>
-                        <td><input style="width: 99%;margin-top: 10px;" class="form-control" name="txtTochuc" value="" maxlength="255" type="text"></td>
+                        <td><input style="width: 99%;margin-top: 10px;" class="form-control" name="txtTochuc" value=""
+                                maxlength="255" type="text"></td>
                     </tr>
                     <tr>
                         <td style="width: 30%;"><label for="txtQuocgia" style="font-weight:bold;">Quốc gia:</label></td>
-                        <td><input style="width: 99%;margin-top: 10px;" class="form-control" name="txtQuocgia" value="" maxlength="255" type="text"></td>
+                        <td><input style="width: 99%;margin-top: 10px;" class="form-control" name="txtQuocgia" value=""
+                                maxlength="255" type="text"></td>
                     </tr>
                     <tr>
                         <td style="width: 30%;"><label for="txtDidong" style="font-weight:bold;">Di động:</label></td>
-                        <td><input style="width: 99%;margin:10px 0 0 0;" class="form-control" name="txtDidong" value="" maxlength="255" type="text"></td>
+                        <td><input style="width: 99%;margin:10px 0 0 0;" class="form-control" name="txtDidong" value=""
+                                maxlength="255" type="text"></td>
                     </tr>
                     <tr>
                         <td style="width: 30%;"><label for="txtEmail" style="font-weight:bold;">Email:</label></td>
-                        <td><input style="width: 99%;margin:10px 0 0 0;" class="form-control" name="txtEmail" value="" maxlength="255" type="text"></td>
+                        <td><input style="width: 99%;margin:10px 0 0 0;" class="form-control" name="txtEmail" value=""
+                                maxlength="255" type="text"></td>
                     </tr>
                 </table>
             </fieldset>
@@ -203,35 +215,42 @@ if ($_SESSION["username_tmp"] == 'customer') {
                 <table style="width:100%;">
                     <tr>
                         <td style="width: 30%;"><label for="ddlSukien" style="font-weight:bold;">Sự kiện:</label></td>
-                        <td><input style="width: 99%;margin-top: 10px;" class="form-control" readonly name="ddlSukien" value="<?php echo $this->valEvents ?>" maxlength="255" type="text"></td>
+                        <td><input style="width: 99%;margin-top: 10px;" class="form-control" readonly name="ddlSukien"
+                                value="<?php echo $this->valEvents ?>" maxlength="255" type="text"></td>
                     </tr>
 
                     <tr>
-                        <td style="width: 30%;"><label for="ddlLoaiKhachmoi" style="font-weight:bold;">Loại đại biểu (<span class="red">*</span>):</label></td>
+                        <td style="width: 30%;"><label for="ddlLoaiKhachmoi" style="font-weight:bold;">Loại đại biểu
+                                (<span class="red">*</span>):</label></td>
                         <td>
-                            <select required style="width: 200px;margin-top: 10px;" class="form-control" id="ddlLoaiKhachmoi" name="ddlLoaiKhachmoi">
+                            <select required style="width: 200px;margin-top: 10px;" class="form-control"
+                                id="ddlLoaiKhachmoi" name="ddlLoaiKhachmoi">
                                 <option value="">== Vui lòng lựa chọn loại đại biểu ==</option>
                                 <option value="Delegate">Mặc định</option>
                                 <?php if (count($this->invitee_type) > 0) { ?>
                                     <?php
                                     foreach ($this->invitee_type as $val):
-                                    ?>
+                                        ?>
                                         <option value="<?php echo $val['name']; ?>"><?php echo $val['name']; ?></option>
-                                <?php endforeach;
+                                    <?php endforeach;
                                 } ?>
                             </select>
                             <input type="hidden" name="txtLoaiKhachmoi" id="txtLoaiKhachmoi" value="Delegate">
                         </td>
                     </tr>
                     <tr>
-                        <td style="width: 30%;"><label for="txtPhithamdu" style="font-weight:bold;">Phí tham dự:</label></td>
-                        <td><input style="width: 200px;margin-top: 10px;" class="form-control" name="txtPhithamdu" value="" maxlength="255" type="text"></td>
+                        <td style="width: 30%;"><label for="txtPhithamdu" style="font-weight:bold;">Phí tham dự:</label>
+                        </td>
+                        <td><input style="width: 200px;margin-top: 10px;" class="form-control" name="txtPhithamdu"
+                                value="" maxlength="255" type="text"></td>
                     </tr>
 
                     <tr>
-                        <td style="width: 30%;"><label for="ddlTinhtrangdongphi" style="font-weight:bold;">Tình trạng đóng phí:</label></td>
+                        <td style="width: 30%;"><label for="ddlTinhtrangdongphi" style="font-weight:bold;">Tình trạng
+                                đóng phí:</label></td>
                         <td>
-                            <select style="width: 200px;margin-top: 10px;" id="ddlTinhtrangdongphi" name="ddlTinhtrangdongphi" class="form-control">
+                            <select style="width: 200px;margin-top: 10px;" id="ddlTinhtrangdongphi"
+                                name="ddlTinhtrangdongphi" class="form-control">
                                 <option value="1">Chưa thanh toán</option>
                                 <option value="0">Đã thanh toán</option>
                             </select>
@@ -240,20 +259,25 @@ if ($_SESSION["username_tmp"] == 'customer') {
                     </tr>
 
                     <tr>
-                        <td style="width: 30%;"><label for="txtNgaydk" style="font-weight:bold;">Ngày đăng ký:</label></td>
+                        <td style="width: 30%;"><label for="txtNgaydk" style="font-weight:bold;">Ngày đăng ký:</label>
+                        </td>
                         <td>
                             <!--<input style="width: 99%;margin-top: 10px;" class="form-control" name="txtNgaydk" value="" maxlength="255" type="text">-->
                             <div class="input-group" style="width: 200px;margin:10px 0 0 0;">
-                                <input id="id-date-picker-1" class="form-control date-picker" required name="date" type="text" data-date-format="dd/mm/yyyy" placeholder="Chọn thời gian" value="<?= date("d/m/Y") ?>">
+                                <input id="id-date-picker-1" class="form-control date-picker" required name="date"
+                                    type="text" data-date-format="dd/mm/yyyy" placeholder="Chọn thời gian"
+                                    value="<?= date("d/m/Y") ?>">
                                 <span class="input-group-addon"><i class="fa fa-calendar bigger-110"></i></span>
                             </div>
                         </td>
                     </tr>
 
                     <tr>
-                        <td style="width: 30%;vertical-align: top;"><label for="txtGhichu" style="font-weight:bold;">Ghi chú:</label></td>
+                        <td style="width: 30%;vertical-align: top;"><label for="txtGhichu" style="font-weight:bold;">Ghi
+                                chú:</label></td>
                         <td>
-                            <textarea style="width: 99%;margin-top: 10px;" rows="5" class="form-control" name="txtGhichu"></textarea>
+                            <textarea style="width: 99%;margin-top: 10px;" rows="5" class="form-control"
+                                name="txtGhichu"></textarea>
                         </td>
                     </tr>
 
@@ -271,7 +295,10 @@ if ($_SESSION["username_tmp"] == 'customer') {
         </div>
         <div class="col-md-6 col-sm-6 col-xs-12">
             <div class="submit-buttons">
-                <p style="text-align:right;margin-right:10px;"><button style="cursor: pointer !important;padding: 10px 20px;" class="btn btn-primary" id="submit" name="update" type="submit"><i class="fa fa-paper-plane" aria-hidden="true"></i>&nbsp;&nbsp;Thêm mới</button>
+                <p style="text-align:right;margin-right:10px;"><button
+                        style="cursor: pointer !important;padding: 10px 20px;" class="btn btn-primary" id="submit"
+                        name="update" type="submit"><i class="fa fa-paper-plane" aria-hidden="true"></i>&nbsp;&nbsp;Thêm
+                        mới</button>
                     <input value="Insert" name="submit" type="hidden">
                 </p>
             </div>

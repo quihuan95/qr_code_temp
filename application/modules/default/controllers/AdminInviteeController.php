@@ -54,7 +54,7 @@ class AdminInviteeController extends Louis_Controller_Action
                 die();
             }
         } catch (Exception $e) {
-            echo 'Caught exception: ',  $e->getMessage(), "\n";
+            echo 'Caught exception: ', $e->getMessage(), "\n";
         }
     }
 
@@ -274,24 +274,24 @@ class AdminInviteeController extends Louis_Controller_Action
         $rand = $invitee->generateRandomString();
 
         $data = array(
-            'title' =>  $params['ddlChucdanh'],
-            'fullname' =>  $params['txtHoten'],
-            'country' =>  $params['txtQuocgia'], //country is nature
-            'organization' =>  $params['txtTochuc'],
-            'phone' =>  $params['txtDidong'],
-            'email' =>  $params['txtEmail'],
-            'address' =>  $params['txtDiachi'],
-            'code' =>  $params['txtQr'],
-            'qrcode' =>  $params['txtQr'], //$events_id.'-'.$rand,
-            'fee' =>  $params['txtPhithamdu'],
-            'paid' =>  $params['ddlTinhtrangdongphi'],
-            'notes' =>  $params['txtGhichu'],
-            'delegate' =>  $params['ddlLoaiKhachmoi'],
-            'fk_inviteetype' =>  1,
+            'title' => $params['ddlChucdanh'],
+            'fullname' => $params['txtHoten'],
+            'country' => $params['txtQuocgia'], //country is nature
+            'organization' => $params['txtTochuc'],
+            'phone' => $params['txtDidong'],
+            'email' => $params['txtEmail'],
+            'address' => $params['txtDiachi'],
+            'code' => $params['txtQr'],
+            'qrcode' => $params['txtQr'], //$events_id.'-'.$rand,
+            'fee' => $params['txtPhithamdu'],
+            'paid' => $params['ddlTinhtrangdongphi'],
+            'notes' => $params['txtGhichu'],
+            'delegate' => $params['ddlLoaiKhachmoi'],
+            'fk_inviteetype' => 1,
             'fk_event' => $events_id,
             'create_date' => $params['date'], //strtotime(date("d/m/Y H:i:s")),
-            'deleted' =>  0,
-            'status' =>  0
+            'deleted' => 0,
+            'status' => 0
         );
 
         // $url    = 'https://web.websitehoinghi.com/chart?chl=' . $row['qrcode'] . '&chs=160x160&chld=L|0';
@@ -299,7 +299,7 @@ class AdminInviteeController extends Louis_Controller_Action
         // $file   = file($url);
         // $result = file_put_contents($img, $file);
 
-        $id =  $invitee->save($data);
+        $id = $invitee->save($data);
         //Zend_Debug::dump($id);
         //die;
         if ($id) {
@@ -320,30 +320,30 @@ class AdminInviteeController extends Louis_Controller_Action
         $rand = $invitee->generateRandomString();
 
         $data = array(
-            'title' =>  $params['ddlChucdanh'],
-            'fullname' =>  $params['txtHoten'],
-            'country' =>  $params['txtQuocgia'],
-            'organization' =>  $params['txtTochuc'],
-            'phone' =>  $params['txtDidong'],
-            'email' =>  $params['txtEmail'],
-            'address' =>  $params['txtDiachi'],
-            'code' =>  $params['txtQr'],
+            'title' => $params['ddlChucdanh'],
+            'fullname' => $params['txtHoten'],
+            'country' => $params['txtQuocgia'],
+            'organization' => $params['txtTochuc'],
+            'phone' => $params['txtDidong'],
+            'email' => $params['txtEmail'],
+            'address' => $params['txtDiachi'],
+            'code' => $params['txtQr'],
             'qrcode' => $params['txtQr'], // $events_id.'-'.$rand,
-            'fee' =>  $params['txtPhithamdu'],
-            'paid' =>  $params['ddlTinhtrangdongphi'],
-            'notes' =>  $params['txtGhichu'],
-            'fk_inviteetype' =>  $params['ddlLoaiKhachmoi'],
+            'fee' => $params['txtPhithamdu'],
+            'paid' => $params['ddlTinhtrangdongphi'],
+            'notes' => $params['txtGhichu'],
+            'fk_inviteetype' => $params['ddlLoaiKhachmoi'],
             'fk_event' => $events_id,
             'create_date' => $params['date'], //strtotime(date("d/m/Y H:i:s")),
-            'deleted' =>  0,
-            'status' =>  0
+            'deleted' => 0,
+            'status' => 0
         );
 
-        $id =  $invitee->save($data);
+        $id = $invitee->save($data);
         //Zend_Debug::dump($id);
         //die;
         if ($id) {
-            echo "<script>alert('Thêm mới thành công');location.href = 'http://qr.websitehoinghi.com/register';</script>"; //
+            echo "<script>alert('Thêm mới thành công');location.href = 'https://qr.websitehoinghi.com/register';</script>"; //
             return;
         }
     }
@@ -358,10 +358,10 @@ class AdminInviteeController extends Louis_Controller_Action
         //die;
         $data = array(
             'title' => $params['txtChucDanh'],
-            'code' =>  $params['txtQr'],
-            'fullname' =>  $params['txtHoten'],
+            'code' => $params['txtQr'],
+            'fullname' => $params['txtHoten'],
             //'country' => $params['txtQuocgia'],
-            'country' =>  $params['txtQuocgia'], //country is nature
+            'country' => $params['txtQuocgia'], //country is nature
             'organization' => $params['txtTochuc'],
             'position' => $params['txtChucvu'],
             'phone' => $params['txtDidong'],
@@ -370,9 +370,9 @@ class AdminInviteeController extends Louis_Controller_Action
             'qrcode' => $params['txtQr'],
             'address' => $params['txtDiachi'],
             'fee' => $params['txtPhithamdu'],
-            'paid' =>  $params['ddlTinhtrangdongphi'],
+            'paid' => $params['ddlTinhtrangdongphi'],
             'notes' => $params['txtGhichu'],
-            'fk_inviteetype' =>  $params['hdLoaiKhachmoi']
+            'fk_inviteetype' => $params['hdLoaiKhachmoi']
         );
         /*$url    = 'https://web.websitehoinghi.com/chart?chl='.$row['qrcode'].'&chs=160x160&chld=L|0';
             $img    = 'qr/'.$params['txtQr'].'.png';
@@ -632,10 +632,10 @@ class AdminInviteeController extends Louis_Controller_Action
 
                     $louismail->send($u_esmtp, $u_essl, $u_esend, $u_epass, $u_eport, $from, $from_name, $i_email, $subject, $result, array('bcc' => 'webmaster@hoabinh-group.com')); //array('bcc' => $bcc )
                     $data_e_h = array(
-                        'fk_program' =>  $email->id,
-                        'fk_invitee' =>  $invitee->id,
-                        'create_date' =>  strtotime(date("m/d/Y H:i:s")),
-                        'status' =>  'A'
+                        'fk_program' => $email->id,
+                        'fk_invitee' => $invitee->id,
+                        'create_date' => strtotime(date("m/d/Y H:i:s")),
+                        'status' => 'A'
                     );
                     $mdlemailhisttory->save($data_e_h);
                 }

@@ -6,15 +6,15 @@
     @media print {
 
         /*body {
-		   margin: 0;
-		 }*/
+           margin: 0;
+         }*/
         #print {
             page-break-before: always;
         }
     }
 </style>
 <script type="text/javascript">
-    window.onload = function() {
+    window.onload = function () {
         $("#txtMatheEdit").focus();
         //setInterval(function(){ fnAutoCheckin(); }, 100);
         //setInterval(fnAutoCheckin, 1000);
@@ -23,7 +23,7 @@
     /*function fnAutoCheckin(){
         $.ajax({
             type: "POST",
-            url: "http://qr.websitehoinghi.com/manual/checkinauto",
+            url: "https://qr.websitehoinghi.com/manual/checkinauto",
             data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
             dataType: "html",
             success: function(html){
@@ -39,7 +39,7 @@
             url: "/manual/checkinauto",
             data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
             dataType: "html",
-            success: function(html) {
+            success: function (html) {
                 console.log({
                     html
                 });
@@ -60,14 +60,14 @@
 
     function fnPrint2() {
         //
-        $(document).ready(function() {
+        $(document).ready(function () {
             $("#print_card").print();
 
         });
     }
 
     function fnPrint333() {
-        $(document).ready(function() {
+        $(document).ready(function () {
             $("#print_card").print();
 
         });
@@ -80,7 +80,7 @@
 
     function fnPrint() {
         //
-        $(document).ready(function() {
+        $(document).ready(function () {
             $("#print_card").print();
         });
     }
@@ -91,7 +91,7 @@
             url: "/manual/updatecheckin",
             data: "id=" + id1,
             dataType: "html",
-            success: function(html) {
+            success: function (html) {
                 if (html != '0') {
                     $('#ctn_chin_res').html(html);
                 }
@@ -126,7 +126,7 @@
 
     function Search() {
         //alert($('#checkin').val());
-        $.getJSON("http://qr.websitehoinghi.com/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function(msg) {
+        $.getJSON("https://qr.websitehoinghi.com/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function (msg) {
             if (msg.errCode == "0") {
                 $('#myModal').modal('show');
                 //alert(msg.contactMsg);
@@ -139,7 +139,8 @@
     <div class="container-fluid bg-header">
         <div class="row" style="margin-top: 10px;">
             <div class="col-md-1 col-sm-1 col-xs-1">
-                <p style="text-align: left;"><a style="color:#fff;text-decoration: none;" href="/"><i class="fa fa-chevron-left" aria-hidden="true"></i> Main</a></p>
+                <p style="text-align: left;"><a style="color:#fff;text-decoration: none;" href="/"><i
+                            class="fa fa-chevron-left" aria-hidden="true"></i> Main</a></p>
             </div>
             <div class="col-md-10 col-sm-10 col-xs-10">
                 <p style="text-align: center;">Search & Check-in Manual</p>
@@ -153,10 +154,13 @@
         <div class="form-group">
             <div class="row" style="margin-top: 10px;">
                 <div class="col-md-10 col-sm-10 col-xs-12">
-                    <input type="text" onkeypress="return KeyPressSearchHome(event);" class="form-control manual-cm" required="" id="txtMatheEdit" name="txtMatheEdit" placeholder="Enter Ticket No." /><!-- onkeypress="return KeyPressSearchHome(event);"-->
+                    <input type="text" onkeypress="return KeyPressSearchHome(event);" class="form-control manual-cm"
+                        required="" id="txtMatheEdit" name="txtMatheEdit"
+                        placeholder="Enter Ticket No." /><!-- onkeypress="return KeyPressSearchHome(event);"-->
                 </div>
                 <div class="col-md-2 col-sm-2 col-xs-12" style="text-align: center;">
-                    <input onclick="fnAutoCheckin();" type="button" class="btn btn-primary manual-btnsearch" value="SEARCH" id="btnsearch" name="btnsearch">
+                    <input onclick="fnAutoCheckin();" type="button" class="btn btn-primary manual-btnsearch"
+                        value="SEARCH" id="btnsearch" name="btnsearch">
                 </div>
             </div>
         </div>

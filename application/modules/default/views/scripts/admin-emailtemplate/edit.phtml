@@ -1,6 +1,6 @@
 <?php
 if ($_SESSION["username_tmp"] == 'customer') {
-    // header("Location: http://qr.websitehoinghi.com/admin/pages/index");
+    // header("Location: https://qr.websitehoinghi.com/admin/pages/index");
     // exit;
     $this->_helper->redirector('index', 'pages', 'admin');
 }
@@ -81,22 +81,27 @@ if ($_SESSION["username_tmp"] == 'customer') {
     }
 </style>
 
-<h2 style="font-size: 16px;font-weight: bold;"><a href="javascript:void(0);">Quản lý sự kiện</a> » <a href="/admin/emailtemplate">Thiết lập mẫu thư mời sự kiện</a> » <a href="/admin/emailtemplate/edit/<?php $this->id ?>">Chỉnh/Sửa Email Template</a></h2>
+<h2 style="font-size: 16px;font-weight: bold;"><a href="javascript:void(0);">Quản lý sự kiện</a> » <a
+        href="/admin/emailtemplate">Thiết lập mẫu thư mời sự kiện</a> » <a
+        href="/admin/emailtemplate/edit/<?php $this->id ?>">Chỉnh/Sửa Email Template</a></h2>
 <hr style="width:100%;clear:both;" />
 
-<form id="edititem" method="post" action="/admin/emailtemplate/save" enctype="multipart/form-data" class="validate-form">
+<form id="edititem" method="post" action="/admin/emailtemplate/save" enctype="multipart/form-data"
+    class="validate-form">
     <div class="col-md-12 col-sm-12 col-xs-12">
         <fieldset>
             <legend>Thông tin cơ bản(*):</legend>
             <table style="width:100%;">
                 <tr>
                     <td style="width: 3%;"><label for="txtTieude" style="font-weight:bold;">Tiêu đề(*):</label></td>
-                    <td><input style="width: 99%;" class="form-control" required name="txtTieude" value="<?php echo $this->title ?>" type="text">
+                    <td><input style="width: 99%;" class="form-control" required name="txtTieude"
+                            value="<?php echo $this->title ?>" type="text">
                         <input name="txtID" value="<?php echo $this->id ?>" type="hidden">
                     </td>
                 </tr>
                 <tr>
-                    <td colspan="2" style="width: 30%;padding: 5px 0;"><label style="font-weight:bold;">Nội dung:</label></td>
+                    <td colspan="2" style="width: 30%;padding: 5px 0;"><label style="font-weight:bold;">Nội
+                            dung:</label></td>
                 </tr>
                 <tr>
                     <td colspan="2" style="padding: 5px 0;">
@@ -116,7 +121,8 @@ if ($_SESSION["username_tmp"] == 'customer') {
     </div>
 
     <div class="submit-buttons">
-        <p style="text-align:right;margin-right:10px;"><input style="cursor: pointer !important;" class="btn btn-primary" id="submit" name="update" value="Chấp nhận" type="submit">
+        <p style="text-align:right;margin-right:10px;"><input style="cursor: pointer !important;"
+                class="btn btn-primary" id="submit" name="update" value="Chấp nhận" type="submit">
             <input value="Insert" name="submit" type="hidden">
         </p>
     </div>

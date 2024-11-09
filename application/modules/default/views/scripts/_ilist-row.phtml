@@ -11,7 +11,8 @@ $orderid = $this->id - 7900;
     <!--<td style="text-align:center;vertical-align: middle;"><?php echo $orderid; ?></td>-->
     <td style="text-align:center;vertical-align: middle;">
         <?php if ($this->fk_event == '45') { ?>
-            <span><img style="width:20px;margin-right:3px;" alt="" src="http://qr.websitehoinghi.com/public/qr/<?php echo $this->code; ?>.png" /></span>
+            <span><img style="width:20px;margin-right:3px;" alt=""
+                    src="https://qr.websitehoinghi.com/public/qr/<?php echo $this->code; ?>.png" /></span>
         <?php } ?>
         <?php echo $this->code; ?>
     </td>
@@ -25,8 +26,12 @@ $orderid = $this->id - 7900;
     <td style="text-align:left;vertical-align: middle;"><?php echo $this->email; ?></td>
     <td style="text-align: center;vertical-align: middle;"><?php echo $_checkin; ?></td>
     <td style="text-align: center;vertical-align: middle;">
-        <a title="Print" onclick="fnAutoCheckin(<?php echo $this->id; ?>)" href="javascript:void(0);"><i style="font-size: large;margin: 0 5px;" style="font-size: large;" class="fa fa-print" aria-hidden="true"></i></a>
-        <a data-toggle="modal" data-target="#defaultModal" onclick="fnViewQR(<?php echo $this->id; ?>)" title="Xem Mã QR Code" href="javascript:void(0);"><i style="font-size: large;" class="fa fa-eye" aria-hidden="true"></i></a>
+        <a title="Print" onclick="fnAutoCheckin(<?php echo $this->id; ?>)" href="javascript:void(0);"><i
+                style="font-size: large;margin: 0 5px;" style="font-size: large;" class="fa fa-print"
+                aria-hidden="true"></i></a>
+        <a data-toggle="modal" data-target="#defaultModal" onclick="fnViewQR(<?php echo $this->id; ?>)"
+            title="Xem Mã QR Code" href="javascript:void(0);"><i style="font-size: large;" class="fa fa-eye"
+                aria-hidden="true"></i></a>
 
     </td>
 </tr>

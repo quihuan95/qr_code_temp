@@ -9,12 +9,12 @@ class IlistController extends Louis_Controller_Action
         /*
          *  $this->_helper->layout->setLayout('new');
 
-			$this->view->headLink()->setStylesheet(TEMPLATE_URL. '/default/css/news.css');
+            $this->view->headLink()->setStylesheet(TEMPLATE_URL. '/default/css/news.css');
 
-			$this->view->headScript()->appendFile('/public/templates/news2017/default/js/custom-rec.js');
-			$this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/uploadifive/uploadifive.css');
+            $this->view->headScript()->appendFile('/public/templates/news2017/default/js/custom-rec.js');
+            $this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/uploadifive/uploadifive.css');
 
-				*/
+                */
     }
 
     public function indexAction()
@@ -53,10 +53,12 @@ class IlistController extends Louis_Controller_Action
                 die();
             }
         } catch (Exception $e) {
-            echo 'Caught exception: ',  $e->getMessage(), "\n";
+            echo 'Caught exception: ', $e->getMessage(), "\n";
         }
     }
-    public function messAction() {}
+    public function messAction()
+    {
+    }
     public function ilistviewdetailAction()
     {
         $this->_helper->viewRenderer->setNoRender(true);
@@ -182,9 +184,13 @@ class IlistController extends Louis_Controller_Action
         }
     }
 
-    public function viewAction() {}
+    public function viewAction()
+    {
+    }
 
-    public function responseAction() {}
+    public function responseAction()
+    {
+    }
     public function createAction()
     {
         $this->view->headTitle('New Registration');
@@ -234,39 +240,39 @@ class IlistController extends Louis_Controller_Action
 
         if ($events_id == '45') {
             //Tạo mã QR
-            $url    = 'https://web.websitehoinghi.com/chart?chl=' . $params['txtQr'] . '&chs=160x160&chld=L|0';
-            $img    = PUBLIC_PATH . '/qr/' . $params['txtQr'] . '.png';
-            $file   = file($url);
+            $url = 'https://web.websitehoinghi.com/chart?chl=' . $params['txtQr'] . '&chs=160x160&chld=L|0';
+            $img = PUBLIC_PATH . '/qr/' . $params['txtQr'] . '.png';
+            $file = file($url);
             $result = file_put_contents($img, $file);
         }
 
         $data = array(
-            'title' =>  $params['ddlChucdanh'],
-            'fullname' =>  strtoupper($params['txtHoten']),
-            'country' =>  $params['txtQuocgia'], //country is nature
-            'organization' =>  strtoupper($params['txtTochuc']),
-            'position' =>  strtoupper($params['txtChucvu']),
-            'phone' =>  $params['txtDidong'],
-            'email' =>  $params['txtEmail'],
-            'address' =>  $params['txtDiachi'],
-            'code' =>  $params['txtQr'],
+            'title' => $params['ddlChucdanh'],
+            'fullname' => strtoupper($params['txtHoten']),
+            'country' => $params['txtQuocgia'], //country is nature
+            'organization' => strtoupper($params['txtTochuc']),
+            'position' => strtoupper($params['txtChucvu']),
+            'phone' => $params['txtDidong'],
+            'email' => $params['txtEmail'],
+            'address' => $params['txtDiachi'],
+            'code' => $params['txtQr'],
             'qrcode' => $params['txtQr'], //  $events_id.'-'.$rand,
-            'fee' =>  $params['txtPhithamdu'],
-            'paid' =>  $params['ddlTinhtrangdongphi'],
-            'notes' =>  $params['txtGhichu'],
-            'delegate' =>  $params['ddlLoaiKhachmoi'],
-            'fk_inviteetype' =>  1,
+            'fee' => $params['txtPhithamdu'],
+            'paid' => $params['ddlTinhtrangdongphi'],
+            'notes' => $params['txtGhichu'],
+            'delegate' => $params['ddlLoaiKhachmoi'],
+            'fk_inviteetype' => 1,
             'fk_event' => $events_id,
             'create_date' => $params['date'], //strtotime(date("d/m/Y H:i:s")),
-            'deleted' =>  0,
-            'status' =>  0
+            'deleted' => 0,
+            'status' => 0
         );
 
-        $id =  $invitee->save($data);
+        $id = $invitee->save($data);
         //Zend_Debug::dump($id);
         //die;
         if ($id) {
-            // $this->_redirect("http://qr.websitehoinghi.com/ilist");
+            // $this->_redirect("https://qr.websitehoinghi.com/ilist");
             $this->_helper->redirector->gotoSimple(
                 'index',
                 'ilist',
@@ -329,11 +335,11 @@ class IlistController extends Louis_Controller_Action
                 $files = 'public/files/' . $filename;
                 $at = new Zend_Mime_Part(file_get_contents($files));
                 // $at->type        = mime_content_type($file);
-                $at->type        = $filetype;
+                $at->type = $filetype;
                 // $at->type        = 'application/pdf';
                 $at->disposition = Zend_Mime::DISPOSITION_ATTACHMENT;
-                $at->encoding    = Zend_Mime::ENCODING_BASE64;
-                $at->filename    = basename($files);
+                $at->encoding = Zend_Mime::ENCODING_BASE64;
+                $at->filename = basename($files);
                 // $at->filename    = 'tuan';
                 $mail->addAttachment($at);
             }
@@ -371,9 +377,9 @@ class IlistController extends Louis_Controller_Action
         $verifyToken = md5('unique_salt' . $_POST['timestamp']);
 
         if (!empty($_FILES) && $_POST['token'] == $verifyToken) {
-            $tempFile   = $_FILES['Filedata']['tmp_name'];
+            $tempFile = $_FILES['Filedata']['tmp_name'];
 
-            $uploadDir  = $_SERVER['DOCUMENT_ROOT'] . $uploadDir;
+            $uploadDir = $_SERVER['DOCUMENT_ROOT'] . $uploadDir;
             $targetFile = $uploadDir . $_FILES['Filedata']['name'];
 
 

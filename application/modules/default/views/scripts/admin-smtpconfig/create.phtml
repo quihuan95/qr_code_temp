@@ -1,6 +1,6 @@
 <?php
 if ($_SESSION["username_tmp"] == 'customer') {
-    header("Location: http://qr.websitehoinghi.com/admin/pages/index");
+    header("Location: https://qr.websitehoinghi.com/admin/pages/index");
     exit;
 }
 ?>
@@ -80,47 +80,62 @@ if ($_SESSION["username_tmp"] == 'customer') {
     }
 </style>
 
-<h2 style="font-size: 16px;font-weight: bold;"><a href="javascript:void(0);">Quản lý hệ thống</a> » <a href="/admin/smtpconfig">Cấu hình thông tin gửi email</a> » <a href="/admin/smtpconfig/create">Thêm mới</a></h2>
+<h2 style="font-size: 16px;font-weight: bold;"><a href="javascript:void(0);">Quản lý hệ thống</a> » <a
+        href="/admin/smtpconfig">Cấu hình thông tin gửi email</a> » <a href="/admin/smtpconfig/create">Thêm mới</a></h2>
 <hr style="width:100%;clear:both;" />
 
-<form id="edititem" method="post" action="/admin/smtpconfig/create2" enctype="multipart/form-data" class="validate-form">
+<form id="edititem" method="post" action="/admin/smtpconfig/create2" enctype="multipart/form-data"
+    class="validate-form">
     <div class="col-md-6 col-sm-6 col-xs-12">
         <fieldset>
             <legend>Thông tin cơ bản(*):</legend>
             <table style="width:100%;">
                 <tr>
-                    <td style="width: 30%;"><label for="txtSmtpHost" style="font-weight:bold;">SmtpHost (*):</label></td>
-                    <td><input style="width: 99%;" class="form-control" required name="txtSmtpHost" value="" maxlength="255" type="text"></td>
+                    <td style="width: 30%;"><label for="txtSmtpHost" style="font-weight:bold;">SmtpHost (*):</label>
+                    </td>
+                    <td><input style="width: 99%;" class="form-control" required name="txtSmtpHost" value=""
+                            maxlength="255" type="text"></td>
                 </tr>
 
                 <tr>
-                    <td style="width: 30%;"><label for="txtSmtpUsername" style="font-weight:bold;">SmtpUsername (*):</label></td>
-                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSmtpUsername" value="" maxlength="255" type="text"></td>
+                    <td style="width: 30%;"><label for="txtSmtpUsername" style="font-weight:bold;">SmtpUsername
+                            (*):</label></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control"
+                            name="txtSmtpUsername" value="" maxlength="255" type="text"></td>
                 </tr>
                 <tr>
-                    <td style="width: 30%;"><label for="txtSmtpPassword" style="font-weight:bold;">SmtpPassword (*):</label></td>
-                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSmtpPassword" value="" maxlength="255" type="text"></td>
+                    <td style="width: 30%;"><label for="txtSmtpPassword" style="font-weight:bold;">SmtpPassword
+                            (*):</label></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control"
+                            name="txtSmtpPassword" value="" maxlength="255" type="text"></td>
                 </tr>
                 <tr>
-                    <td style="width: 30%;"><label for="txtSendName" style="font-weight:bold;">SendName (*):</label></td>
-                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSendName" value="" maxlength="255" type="text"></td>
+                    <td style="width: 30%;"><label for="txtSendName" style="font-weight:bold;">SendName (*):</label>
+                    </td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSendName"
+                            value="" maxlength="255" type="text"></td>
                 </tr>
                 <tr>
-                    <td style="width: 30%;"><label for="txtDisplayName" style="font-weight:bold;">DisplayName (*):</label></td>
-                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtDisplayName" value="" maxlength="255" type="text"></td>
+                    <td style="width: 30%;"><label for="txtDisplayName" style="font-weight:bold;">DisplayName
+                            (*):</label></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtDisplayName"
+                            value="" maxlength="255" type="text"></td>
                 </tr>
                 <tr>
                     <td style="width: 30%;"><label for="txtDisplayName" style="font-weight:bold;">SSL (*):</label></td>
-                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSSL" value="" maxlength="255" type="text"></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSSL"
+                            value="" maxlength="255" type="text"></td>
                 </tr>
                 <tr>
                     <td style="width: 30%;"><label for="txtPort" style="font-weight:bold;">Port (*):</label></td>
-                    <td><input style="width: 29%;margin:10px 0 0 0;" required class="form-control" name="txtPort" value="" maxlength="255" type="number"></td>
+                    <td><input style="width: 29%;margin:10px 0 0 0;" required class="form-control" name="txtPort"
+                            value="" maxlength="255" type="number"></td>
                 </tr>
                 <tr>
                     <td colspan="2" style="text-align: right;">
                         <div style="margin-top: 10px;" class="submit-buttons">
-                            <p style="text-align:right;margin-right:10px;"><input style="cursor: pointer !important;" class="btn btn-primary" id="submit" name="update" value="Thêm mới" type="submit">
+                            <p style="text-align:right;margin-right:10px;"><input style="cursor: pointer !important;"
+                                    class="btn btn-primary" id="submit" name="update" value="Thêm mới" type="submit">
                                 <input value="Insert" name="submit" type="hidden">
                             </p>
                         </div>
@@ -137,32 +152,43 @@ if ($_SESSION["username_tmp"] == 'customer') {
             <table style="width:100%;margin-bottom: 32px;">
                 <tr>
                     <td style="width: 30%;"><label for="txtSmtpHost2" style="font-weight:bold;">SmtpHost:</label></td>
-                    <td><input style="width: 99%;" class="form-control" required name="txtSmtpHost2" disabled value="smtp.gmail.com" maxlength="255" type="text"></td>
+                    <td><input style="width: 99%;" class="form-control" required name="txtSmtpHost2" disabled
+                            value="smtp.gmail.com" maxlength="255" type="text"></td>
                 </tr>
 
                 <tr>
-                    <td style="width: 30%;"><label for="txtSmtpUsername2" style="font-weight:bold;">SmtpUsername:</label></td>
-                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSmtpUsername2" disabled value="mediahoabinh10@gmail.com" maxlength="255" type="text"></td>
+                    <td style="width: 30%;"><label for="txtSmtpUsername2"
+                            style="font-weight:bold;">SmtpUsername:</label></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control"
+                            name="txtSmtpUsername2" disabled value="mediahoabinh10@gmail.com" maxlength="255"
+                            type="text"></td>
                 </tr>
                 <tr>
-                    <td style="width: 30%;"><label for="txtSmtpPassword2" style="font-weight:bold;">SmtpPassword:</label></td>
-                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSmtpPassword2" disabled value="Thethanhvie10" maxlength="255" type="text"></td>
+                    <td style="width: 30%;"><label for="txtSmtpPassword2"
+                            style="font-weight:bold;">SmtpPassword:</label></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control"
+                            name="txtSmtpPassword2" disabled value="Thethanhvie10" maxlength="255" type="text"></td>
                 </tr>
                 <tr>
                     <td style="width: 30%;"><label for="txtSendName2" style="font-weight:bold;">SendName:</label></td>
-                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSendName2" disabled value="mediahoabinh10@gmail.com" maxlength="255" type="text"></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSendName2"
+                            disabled value="mediahoabinh10@gmail.com" maxlength="255" type="text"></td>
                 </tr>
                 <tr>
-                    <td style="width: 30%;"><label for="txtDisplayName2" style="font-weight:bold;">DisplayName:</label></td>
-                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtDisplayName2" disabled value="Hoabinh-Group.com" maxlength="255" type="text"></td>
+                    <td style="width: 30%;"><label for="txtDisplayName2" style="font-weight:bold;">DisplayName:</label>
+                    </td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control"
+                            name="txtDisplayName2" disabled value="Hoabinh-Group.com" maxlength="255" type="text"></td>
                 </tr>
                 <tr>
                     <td style="width: 30%;"><label for="txtSSLEx" style="font-weight:bold;">SSL:</label></td>
-                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSSLEx" disabled value="tls" maxlength="255" type="text"></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtSSLEx"
+                            disabled value="tls" maxlength="255" type="text"></td>
                 </tr>
                 <tr>
                     <td style="width: 30%;"><label for="txtPort2" style="font-weight:bold;">Port:</label></td>
-                    <td><input style="width: 29%;margin:10px 0 0 0;" required class="form-control" name="txtPort2" disabled value="587" maxlength="255" type="number"></td>
+                    <td><input style="width: 29%;margin:10px 0 0 0;" required class="form-control" name="txtPort2"
+                            disabled value="587" maxlength="255" type="number"></td>
                 </tr>
                 <tr>
                     <td colspan="2" style="text-align: right;">
