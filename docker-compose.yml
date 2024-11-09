@@ -5,13 +5,13 @@ services:
             context: ./php-apache2
             dockerfile: Dockerfile
         depends_on:
-          - db
+            - db
         volumes:
             - ./:/var/www/html/
         ports:
             - 8000:80
             - 8443:443
-            
+
     db:
         container_name: db
         image: mysql
@@ -23,5 +23,5 @@ services:
             MYSQL_PASSWORD: mysql12345
         ports:
             - "9906:3306"
-        volumes: 
+        volumes:
             - ./sources/database/sql_qr2.sql:/docker-entrypoint-initdb.d/dump.sql
