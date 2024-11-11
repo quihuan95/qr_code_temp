@@ -12,15 +12,6 @@ class AdminInviteeController extends Louis_Controller_Action
     public function indexAction()
     {
 
-        // $this->_helper->qr()->toImgTag('louis.standbyme@gmail.com', 'qr code', [
-        //     'size' => 160
-        // ]);
-
-
-
-
-        //https://web.websitehoinghi.com/chart?chl=" . $invitee->email . "&chs=160x160&chld=L|0
-        // die();
         try {
             if (isset($_SESSION["eventid"])) {
                 $emailtemp = new Model_Emailtemplate();
