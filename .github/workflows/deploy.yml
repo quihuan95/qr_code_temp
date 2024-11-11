@@ -10,35 +10,47 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v3
 
-    - name: Install SSH key
-      uses: webfactory/ssh-agent@v0.6.0
-      with:
-        ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+      - name: Install SSH key
+        uses: webfactory/ssh-agent@v0.6.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
 
-    # Copy code to Vultr server by Louis
-    - name: Copy files to Vultr server
-      run: |
-        ssh -o StrictHostKeyChecking=no root@139.180.147.225 << 'EOF'
-          cd /www/wwwroot/qr.websitehoinghi.com
+      # Copy code to Vultr server by Louis
+      - name: Copy files to Vultr server
+        run: |
+          ssh -o StrictHostKeyChecking=no root@139.180.147.225 << 'EOF'
+            cd /www/wwwroot/qr.websitehoinghi.com
 
-          export COMPOSER_ALLOW_SUPERUSER=1
-          
-          if [ ! -d ".git" ]; then
-            git init
-            git config --global --add safe.directory /www/wwwroot/qr.websitehoinghi.com
-            git remote add origin git@github.com:hoabinhgroup/qr2024.git
-            git pull origin main
-          else
-            git pull origin main
-          fi
-          if [ ! -d "vendor" ]; then
-            php74 /usr/bin/composer install --ignore-platform-reqs --no-dev --optimize-autoloader
-          fi
-            curl -s -X POST https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage \
-            -d chat_id=${{ secrets.TELEGRAM_CHAT_ID }} \
-            -d text="📢 Dự án: ${{ github.repository }} - Code đã được deploy lên nhánh main bởi ${{ github.actor }}. Commit message: ${{ github.event.head_commit.message }}"
-        EOF
-        
+            export COMPOSER_ALLOW_SUPERUSER=1
+            
+            if [ ! -d ".git" ]; then
+              git init
+              git config --global --add safe.directory /www/wwwroot/qr.websitehoinghi.com
+              git remote add origin git@github.com:hoabinhgroup/qr2024.git
+              git pull origin main
+            else
+              git pull origin main
+            fi
+
+            # Attempt git pull and capture output
+            PULL_OUTPUT=$(git pull origin main 2>&1)
+            PULL_EXIT_CODE=$?
+            
+            if [ $PULL_EXIT_CODE -ne 0 ]; then
+              # Send error message to Telegram if pull fails
+              curl -s -X POST https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage \
+                -d chat_id=${{ secrets.TELEGRAM_CHAT_ID }} \
+                -d text="🚨 Error during deployment on branch main by ${{ github.actor }}. Git pull failed with error: \`$PULL_OUTPUT\`"
+              exit $PULL_EXIT_CODE
+            fi
+            
+            if [ ! -d "vendor" ]; then
+              php74 /usr/bin/composer install --ignore-platform-reqs --no-dev --optimize-autoloader
+            fi
+              curl -s -X POST https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage \
+              -d chat_id=${{ secrets.TELEGRAM_CHAT_ID }} \
+              -d text="📢 Dự án: ${{ github.repository }} - Code đã được deploy lên nhánh main bởi ${{ github.actor }}. Commit message: ${{ github.event.head_commit.message }}"
+          EOF
