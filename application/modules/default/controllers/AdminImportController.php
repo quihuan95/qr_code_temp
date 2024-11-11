@@ -11,7 +11,7 @@ class AdminImportController extends Louis_Controller_Action
     public function indexAction()
     {
         /*$result = $this->_rec->get_details();
-			$this->view->products = $result;*/
+			$this->view->products = $result; ...*/
     }
 
     public function uploadfileAction()
