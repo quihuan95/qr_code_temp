@@ -32,7 +32,6 @@ jobs:
               git remote add origin git@github.com:hoabinhgroup/qr2024.git
               git pull origin main
             else
-              git reset --hard
               git pull origin main
             fi
 
