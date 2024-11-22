@@ -269,8 +269,8 @@ class ApiController extends Louis_Controller_Action
 			->setAlt('Qr code')
 			->setSize(160)
 			->setMargin(0)
-			->render();
+			->renderViaAjax();
 
-		return $qrcodeImg;
+		echo $qrcodeImg;
 	}
 }
