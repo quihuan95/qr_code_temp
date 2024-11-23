@@ -624,7 +624,7 @@ class AdminInviteeController extends Louis_Controller_Action
 
                     // Lấy tên miền và giao thức chính xác
                     $domain = $scheme . '://' . $host;
-                    $i_qrcode_tag = '<img alt="Qrcode" src="' . $domain . '/api/qr-invitee/?data=' . $invitee->qrcode ?? $i_email . '">';
+                    $i_qrcode_tag = '<img alt="Qrcode" src="' . $domain . '/api/qr-invitee/?data=' . trim($invitee->qrcode ?? $i_email) . '">';
 
 
                     $i_orderid = $invitee->qrcode;
