@@ -4,12 +4,20 @@ use Endroid\QrCode\QrCode;
 use Endroid\QrCode\Encoding\Encoding;
 use Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelHigh;
 use Endroid\QrCode\Writer\PngWriter;
+use Endroid\QrCode\Writer\SvgWriter;
+use Endroid\QrCode\Writer\EpsWriter;
+use Endroid\QrCode\Writer\PdfWriter;
 use Endroid\QrCode\Color\Color;
+use Endroid\QrCode\Builder\Builder;
+use Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelLow;
+
 
 class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abstract
 {
     protected $src;
     protected $alt = '';
+    protected $ext = 'png';
+    protected $labelText = 'HBG';
     protected $margin = 0;
     protected $size = 160;
     protected $fgColor = [0, 0, 0];
@@ -111,6 +119,29 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
         return $this;
     }
 
+    public function setExtension($extension)
+    {
+        if ($extension) {
+            switch ($extension) {
+                case 'png':
+                    $this->ext = new PngWriter();
+                    break;
+                case 'svg':
+                    $this->ext = new SvgWriter();
+                    break;
+                case 'eps':
+                    $this->ext = new EpsWriter();
+                    break;
+                case 'pdf':
+                    $this->ext = new PdfWriter();
+                    break;
+                default:
+                    throw new InvalidArgumentException('Invalid format. Supported formats: png, svg, eps, pdf');
+            }
+        }
+        return $this;
+    }
+
     public function setMargin($margin)
     {
         $this->margin = $margin;
@@ -147,9 +178,35 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
         return $this->buildImageTag();
     }
 
-    public function renderViaEmail(): string
+    public function build(): string
     {
-        return $this->getBase64QrCode($this->data, $this->attributes);
+        try {
+            // Tạo QR Code
+            $result = Builder::create()
+                ->data($this->data) // Nội dung QR Code (ví dụ: email)
+                ->size($this->size) // Kích thước (px)
+                ->margin($this->margin) // Khoảng cách viền
+                ->errorCorrectionLevel(new ErrorCorrectionLevelLow()); // Mức độ sửa lỗi
+
+            if ($this->ext) {
+
+                $result = $result->writer($this->ext);
+            }
+
+            if ($this->labelText !== 'HBG') {
+                $result = $result->labelText($this->labelText);
+            }
+
+            $result = $result->build();
+
+            // Thiết lập header để trả về ảnh PNG
+            header('Content-Type: ' . $result->getMimeType());
+            echo $result->getString(); // Xuất hình ảnh QR Code
+        } catch (Exception $e) {
+            echo 'Lỗi: ' . $e->getMessage();
+        }
+
+        return '';
     }
 
     public function renderViaAjax(): string
@@ -176,4 +233,6 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
             $attrString
         );
     }
+
+
 }

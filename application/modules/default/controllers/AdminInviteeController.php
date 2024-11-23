@@ -636,15 +636,8 @@ class AdminInviteeController extends Louis_Controller_Action
                     //$invitee->paid==0?"Transaction Successful":"Unpaid";
                     // $i_qrcode = $invitee->qrcode==""?"<img alt='' src='https://chart.googleapis.com/chart?cht=qr&chl=".$i_email."&chs=160x160&chld=L|0' />":"<img alt='' src='https://chart.googleapis.com/chart?cht=qr&chl=".$i_email."&chs=160x160&chld=L|0' />";
                     //$i_qrcode = $invitee->qrcode == "" ? "<img alt='' src='https://web.websitehoinghi.com/chart?chl=" . $i_email . "&chs=160x160&chld=L|0' />" : "<img alt='' src='https://web.websitehoinghi.com/chart?chl=" . $i_email . "&chs=160x160&chld=L|0' />";
-
-                    $i_qrcode = $this->_helper->qr()
-                        ->setData($i_email)
-                        ->setAlt('Qr code')
-                        ->setSize(160)
-                        ->setMargin(0)
-                        ->renderViaEmail();
-
-                    $i_qrcode_tag = '<img alt="qrcode" src="' . $this->base64ToBlob($i_qrcode)['path'] . '">';
+                    $domain = $this->getRequest()->getScheme() . '://' . $this->getRequest()->getHttpHost();
+                    $i_qrcode_tag = '<img alt="Qrcode" src="' . $domain . '/api/qr-invitee/?data=' . $i_email . '">';
 
 
                     $i_orderid = $invitee->qrcode;
@@ -655,10 +648,16 @@ class AdminInviteeController extends Louis_Controller_Action
                         $i_subject
                     );
 
+                    if (APPLICATION_ENV == 'production') {
+                        $louismail->send($u_esmtp, $u_essl, $u_esend, $u_epass, $u_eport, $from, $from_name, $i_email, $subject, $result, array('bcc' => 'webmaster@hoabinh-group.com')); //array('bcc' => $bcc )
+                    } else {
+                        echo '<pre>';
+                        print_r($result);
+                        echo '</pre>';
+                        die();
+                        $louismail->send_test($i_email, $subject, $result);
+                    }
 
-
-
-                    $louismail->send($u_esmtp, $u_essl, $u_esend, $u_epass, $u_eport, $from, $from_name, $i_email, $subject, $result, array('bcc' => 'webmaster@hoabinh-group.com')); //array('bcc' => $bcc )
                     $data_e_h = array(
                         'fk_program' => $email->id,
                         'fk_invitee' => $invitee->id,
@@ -683,5 +682,28 @@ class AdminInviteeController extends Louis_Controller_Action
         } else {
             return false;
         }
+    }
+
+    public function testAction()
+    {
+        $louismail = new Louis_Mail();
+        $louismail->send_test('louis.standbyme@gmail.com', 'test thuw moif qr', '123');
+        die();
+        $data = isset($_GET['data']) ? $_GET['data'] : 'Empty';
+        if ($data != 'Empty') {
+
+            $i_qrcode = $this->_helper->qr()
+                ->setData($data)
+                ->setAlt('Qr code')
+                ->setSize(160)
+                ->setMargin(0)
+                ->build();
+
+
+            echo '<pre>';
+            print_r($i_qrcode);
+            echo '</pre>';
+        }
+        die();
     }
 }
