@@ -636,7 +636,11 @@ class AdminInviteeController extends Louis_Controller_Action
                     //$invitee->paid==0?"Transaction Successful":"Unpaid";
                     // $i_qrcode = $invitee->qrcode==""?"<img alt='' src='https://chart.googleapis.com/chart?cht=qr&chl=".$i_email."&chs=160x160&chld=L|0' />":"<img alt='' src='https://chart.googleapis.com/chart?cht=qr&chl=".$i_email."&chs=160x160&chld=L|0' />";
                     //$i_qrcode = $invitee->qrcode == "" ? "<img alt='' src='https://web.websitehoinghi.com/chart?chl=" . $i_email . "&chs=160x160&chld=L|0' />" : "<img alt='' src='https://web.websitehoinghi.com/chart?chl=" . $i_email . "&chs=160x160&chld=L|0' />";
-                    $domain = $this->getRequest()->getScheme() . '://' . $this->getRequest()->getHttpHost();
+                    $scheme = isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ? $_SERVER['HTTP_X_FORWARDED_PROTO'] : $this->getRequest()->getScheme();
+                    $host = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? $_SERVER['HTTP_X_FORWARDED_HOST'] : $this->getRequest()->getHttpHost();
+
+                    // Lấy tên miền và giao thức chính xác
+                    $domain = $scheme . '://' . $host;
                     $i_qrcode_tag = '<img alt="Qrcode" src="' . $domain . '/api/qr-invitee/?data=' . $i_email . '">';
 
 
@@ -648,15 +652,17 @@ class AdminInviteeController extends Louis_Controller_Action
                         $i_subject
                     );
 
-                    if (APPLICATION_ENV == 'production') {
-                        $louismail->send($u_esmtp, $u_essl, $u_esend, $u_epass, $u_eport, $from, $from_name, $i_email, $subject, $result, array('bcc' => 'webmaster@hoabinh-group.com')); //array('bcc' => $bcc )
-                    } else {
-                        echo '<pre>';
-                        print_r($result);
-                        echo '</pre>';
-                        die();
-                        $louismail->send_test($i_email, $subject, $result);
-                    }
+                    $louismail->send($u_esmtp, $u_essl, $u_esend, $u_epass, $u_eport, $from, $from_name, $i_email, $subject, $result, array('bcc' => 'webmaster@hoabinh-group.com')); //array('bcc' => $bcc )
+
+                    // if (APPLICATION_ENV == 'production') {
+
+                    // } else {
+                    //     echo '<pre>';
+                    //     print_r($result);
+                    //     echo '</pre>';
+                    //     die();
+                    //     $louismail->send_test($i_email, $subject, $result);
+                    // }
 
                     $data_e_h = array(
                         'fk_program' => $email->id,
