@@ -31,6 +31,7 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
         return $this;
     }
 
+
     public function generateQrCodeUrl($data, array $options = [])
     {
         try {
@@ -45,6 +46,7 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
         }
         exit();
     }
+
 
     public function getBase64QrCode($data, array $options = [])
     {
@@ -145,6 +147,11 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
         return $this->buildImageTag();
     }
 
+    public function renderViaEmail(): string
+    {
+        return $this->getBase64QrCode($this->data, $this->attributes);
+    }
+
     public function renderViaAjax(): string
     {
         if ($this->data) {
@@ -152,6 +159,8 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
         }
         return $this->buildImageTag();
     }
+
+
 
     private function buildImageTag(): string
     {

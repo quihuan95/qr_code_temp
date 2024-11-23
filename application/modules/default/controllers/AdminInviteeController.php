@@ -505,6 +505,37 @@ class AdminInviteeController extends Louis_Controller_Action
         }
     }
 
+    public function getFullDomain()
+    {
+        $request = Zend_Controller_Front::getInstance()->getRequest();
+
+        // Lấy tên miền đầy đủ (bao gồm giao thức http:// hoặc https://)
+        $scheme = $request->getScheme(); // http hoặc https
+        $host = $request->getHttpHost(); // tenmien.com
+
+        // Kết hợp lại để tạo thành tên miền đầy đủ
+        $fullDomain = $scheme . '://' . $host;
+        return $fullDomain;
+    }
+
+    public function base64ToBlob($base64String, $outputFile = 'output_image.png')
+    {
+        // Tách định dạng MIME và dữ liệu Base64
+        list($type, $base64Data) = explode(';', $base64String);
+        list(, $base64Data) = explode(',', $base64Data);
+
+        // Decode chuỗi Base64
+        $binaryData = base64_decode($base64Data);
+
+        // Lưu dữ liệu vào file
+        file_put_contents($outputFile, $binaryData);
+
+        return [
+            'path' => $this->getFullDomain() . '/' . $outputFile,
+            'type' => $type
+        ];
+    }
+
     function sendmailAction()
     {
         //require_once(APPLICATION_PATH . '/../library/class.onepay.php');
@@ -611,15 +642,21 @@ class AdminInviteeController extends Louis_Controller_Action
                         ->setAlt('Qr code')
                         ->setSize(160)
                         ->setMargin(0)
-                        ->render();
+                        ->renderViaEmail();
+
+                    $i_qrcode_tag = '<img alt="qrcode" src="' . $this->base64ToBlob($i_qrcode)['path'] . '">';
+
 
                     $i_orderid = $invitee->qrcode;
 
                     $result = str_replace(
                         array('{title}', '{fullname}', '{phone}', '{email}', '{fee}', '{payment_status}', '{organization}', '{country}', '{qrcode}', '{order_id}', '{conference_type}', '{notes}'),
-                        array($i_title, $i_fullname, $i_phone, $i_email, $i_fee, $i_paid, $i_organization, $i_country, $i_qrcode, $i_orderid, $i_conferencetype, $i_notes),
+                        array($i_title, $i_fullname, $i_phone, $i_email, $i_fee, $i_paid, $i_organization, $i_country, $i_qrcode_tag, $i_orderid, $i_conferencetype, $i_notes),
                         $i_subject
                     );
+
+
+
 
                     $louismail->send($u_esmtp, $u_essl, $u_esend, $u_epass, $u_eport, $from, $from_name, $i_email, $subject, $result, array('bcc' => 'webmaster@hoabinh-group.com')); //array('bcc' => $bcc )
                     $data_e_h = array(
