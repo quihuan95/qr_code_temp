@@ -21,6 +21,7 @@ services:
             MYSQL_DATABASE: qrcode2024_local
             MYSQL_USER: cmt
             MYSQL_PASSWORD: mysql12345
+        command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
         ports:
             - "9906:3306"
         volumes:

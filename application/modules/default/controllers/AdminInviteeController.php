@@ -173,7 +173,7 @@ class AdminInviteeController extends Louis_Controller_Action
             ->setAlt('Qr code')
             ->setSize(160)
             ->setMargin(0)
-            ->render();
+            ->renderViaAjax();
 
         $_qrcode = $invitee->qrcode . '<br/>' . $qrcodeImg;
         echo $_qrcode;
