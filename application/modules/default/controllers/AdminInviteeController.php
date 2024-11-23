@@ -518,23 +518,6 @@ class AdminInviteeController extends Louis_Controller_Action
         return $fullDomain;
     }
 
-    public function base64ToBlob($base64String, $outputFile = 'output_image.png')
-    {
-        // Tách định dạng MIME và dữ liệu Base64
-        list($type, $base64Data) = explode(';', $base64String);
-        list(, $base64Data) = explode(',', $base64Data);
-
-        // Decode chuỗi Base64
-        $binaryData = base64_decode($base64Data);
-
-        // Lưu dữ liệu vào file
-        file_put_contents($outputFile, $binaryData);
-
-        return [
-            'path' => $this->getFullDomain() . '/' . $outputFile,
-            'type' => $type
-        ];
-    }
 
     function sendmailAction()
     {
@@ -641,7 +624,7 @@ class AdminInviteeController extends Louis_Controller_Action
 
                     // Lấy tên miền và giao thức chính xác
                     $domain = $scheme . '://' . $host;
-                    $i_qrcode_tag = '<img alt="Qrcode" src="' . $domain . '/api/qr-invitee/?data=' . $i_email . '">';
+                    $i_qrcode_tag = '<img alt="Qrcode" src="' . $domain . '/api/qr-invitee/?data=' . $invitee->qrcode ?? $i_email . '">';
 
 
                     $i_orderid = $invitee->qrcode;
@@ -692,9 +675,11 @@ class AdminInviteeController extends Louis_Controller_Action
 
     public function testAction()
     {
+        // echo 1 + 1 ?? 3;
+        die();
         $louismail = new Louis_Mail();
         $louismail->send_test('louis.standbyme@gmail.com', 'test thuw moif qr', '123');
-        die();
+
         $data = isset($_GET['data']) ? $_GET['data'] : 'Empty';
         if ($data != 'Empty') {
 
