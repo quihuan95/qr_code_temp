@@ -552,34 +552,30 @@ class AdminInviteeController extends Louis_Controller_Action
 
                 // Send email
                 $louismail = new Louis_Mail();
-                $louismail->send(
-                    $smtpConfig->SmtpHost,
-                    $smtpConfig->ssl,
-                    $smtpConfig->SmtpUsername,
-                    $smtpConfig->SmtpPassword,
-                    $smtpConfig->Port,
-                    $mailParams['from'],
-                    $mailParams['from_name'],
-                    trim($invitee->email),
-                    $mailParams['subject'],
-                    $emailContent,
-                    ['bcc' => 'webmaster@hoabinh-group.com']
-                );
 
-                // if (APPLICATION_ENV == 'production') {
 
-                // } else {
-                //     echo '<pre>';
-                //     print_r($result);
-                //     echo '</pre>';
-                //     die();
-                //     $louismail->send_test($i_email, $subject, $result);
-                // }
+                if (APPLICATION_ENV == 'production') {
+                    $success =  $louismail->send(
+                        $smtpConfig->SmtpHost,
+                        $smtpConfig->ssl,
+                        $smtpConfig->SmtpUsername,
+                        $smtpConfig->SmtpPassword,
+                        $smtpConfig->Port,
+                        $mailParams['from'],
+                        $mailParams['from_name'],
+                        trim($invitee->email),
+                        $mailParams['subject'],
+                        $emailContent,
+                        ['bcc' => 'webmaster@hoabinh-group.com']
+                    );
+                } else {
+                    $success =  $louismail->send_test(trim($invitee->email), $mailParams['subject'], $emailContent);
+                }
 
                 // Log email history
                 $this->logEmailHistory($emailTemplate->id, $invitee->id);
             }
-            $this->_helper->json(array('success' => $success));
+            $this->_helper->json(array('success' => $success, 'payload' => $invitee->qrcode));
         } catch (Exception $ex) {
             $this->_helper->json(array('error' => $ex));
         }

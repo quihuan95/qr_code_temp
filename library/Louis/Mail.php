@@ -67,12 +67,12 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 	{
 
 		$config = [
-			'port' => 2525,
+			'port' => 1025,
 			'host' => 'mailpit',
 			'auth' => null,  // Mailpit không yêu cầu xác thực
 		];
 
-		$transport = new Zend_Mail_Transport_Smtp('mailpit', $config);
+		$transport = new Zend_Mail_Transport_Smtp($config['host'], $config);
 		Zend_Mail::setDefaultTransport($transport);
 
 		// Gửi email
@@ -83,10 +83,38 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		$mail->setSubject($subject);
 		try {
 			$mail->send();
-			echo "Mail sent successfully!";
+			return true;
 		} catch (Exception $e) {
-			echo "Error sending mail: " . $e->getMessage();
+			// "Error sending mail: " . $e->getMessage();
+			return false;
 		}
+	}
+
+	function send_test2($to, $subject, $template)
+	{
+
+		ini_set('SMTP', 'localhost');
+
+		ini_set('smtp_port', '1026');
+
+		// Dữ liệu cho template
+		$data = [
+			'name' => 'Tuấn Louis'
+		];
+
+		// Render nội dung từ Blade template
+
+		// Gửi email sử dụng mail() thông thường
+		$headers = "MIME-Version: 1.0" . "\r\n";
+		$headers .= "Content-Type:text/html;charset=UTF-8" . "\r\n";
+
+		// Additional headers (optional)
+		$headers .= 'From: webmaster@example.com' . "\r\n";
+
+		// Sử dụng hàm mail() để gửi email
+		mail($to, $subject, $template, $headers);
+
+		return 'Email sent!';
 	}
 
 	public function get_array_value(array $array, $key)

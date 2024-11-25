@@ -15,8 +15,8 @@ services:
     mailpit:
         image: axllent/mailpit:latest
         ports:
-            - "8026:8025" # Cổng giao diện Web MailPit
-            - "2525:1025" # SMTP server MailPit
+            - "8027:8025" # Cổng giao diện Web MailPit
+            - "1026:1025" # SMTP server MailPit
 
     db:
         container_name: db
