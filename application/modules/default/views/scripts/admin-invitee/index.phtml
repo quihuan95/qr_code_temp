@@ -10,6 +10,32 @@
         font-weight: normal;
     }
 
+    #sendemails {
+        padding: 10px 0px;
+    }
+
+    .scrollable-list {
+        margin-top: 10px;
+        max-height: 500px;
+        overflow-y: auto;
+        line-height: 1.6;
+        border: 1px solid #ddd;
+        padding: 10px;
+    }
+
+    .send-mail-container {
+        display: grid;
+        grid-template-columns: 80% 20%;
+        column-gap: 8px;
+    }
+
+    #log-send-mail {
+        background-color: #f7f7f7;
+        min-height: auto;
+        margin: 0px;
+        padding: 10px;
+    }
+
     .dataTables_filter {
         padding: 10px;
         background-color: #EFF3F8;
@@ -77,6 +103,10 @@
 
     }
 
+    function formatEmailListWithScroll(ids) {
+        return ids.map(id => `<li>- ${id}</li>`).join('');
+    }
+
 
     function submitDetailsForm() {
         $("#formId").submit();
@@ -95,7 +125,7 @@
             });
             const emailTemplate = $("#emailtmp").val(); // Mẫu email
             let sentEmails = []; // Lưu danh sách email đã gửi thành công
-
+            let failedEmails = []; // Lưu danh sách email gửi thất bại
             // Cập nhật giao diện để hiển thị trạng thái "loading"
             $('#sendemails').html(
                 `<span>Đang chuẩn bị gửi email... <i class="fa fa-spinner fa-spin"></i></span>`
@@ -147,11 +177,15 @@
 
                     // Cập nhật giao diện trong quá trình gửi
                     $('#sendemails').html(`
-                    <span>Đang gửi cho ID: ${result}... <i class="fa fa-spinner fa-spin"></i></span>
-                    <br/>
-                    Đã gửi thành công đến: ${sentEmails.join(', ')}
+                    <span>Đang gửi cho ID: ${result}... <i class="fa fa-spinner fa-spin"></i></span>     
                 `);
+                    $('#log-send-mail').html(`<span style="color:darkgreen;">Đã gửi đến ID:</span> <br/> 
+                    <div class="scrollable-list">
+                            ${formatEmailListWithScroll(sentEmails, failedEmails)}
+                    </div>`);
                 } catch (error) {
+                    const result = await sendEmail(currentId);
+                    failedEmails.push(result);
                     console.error(error.message);
                     $('#sendemails').append(
                         `<br/><span style="color:red;">${error.message}</span>`
@@ -167,41 +201,16 @@
                 <i class="fa fa-paper-plane" aria-hidden="true"></i> Send
             </button>
             <br/>
-            <span style="color:darkgreen;">Quá trình gửi hoàn tất. Đã gửi đến: ${sentEmails.join(', ')}</span>
         `);
+            $('#log-send-mail').html(`<span style="color:darkgreen;">Quá trình gửi hoàn tất.<br/>Đã gửi đến:
+            </span> <br/> 
+             <div class="scrollable-list">
+                    ${formatEmailListWithScroll(sentEmails)}
+             </div>`);
         } else {
             alert("Vui lòng kiểm tra danh sách email trước khi gửi!");
         }
     }
-
-
-    // function fnSendMail() {
-    //     if (CheckKH_EMAIL_All()) {
-    //         console.log('$("#hdIDInvitee").val()', $("#hdIDInvitee").val());
-
-    //         $('#sendemails').html("Đang trong quá trình gửi. Vui lòng chờ trong giây lát...");
-    //         $.ajax({
-    //             type: "POST",
-    //             url: "/admin/invitee/sendmail",
-    //             data: "txtIDs=" + $("#hdIDInvitee").val() + "&tmp_email=" + $("#emailtmp").val(),
-    //             dataType: "html",
-    //             success: function(html) {
-    //                 console.log({
-    //                     html
-    //                 });
-    //                 if (html != '0') {
-    //                     $('#sendemails').html('<button onclick="fnSendMail()" style="float: right;margin: 10px 0;" class="btn btn-primary" id="btnGui" name="btnGui"><i class="fa fa-paper-plane" aria-hidden="true"></i> Send</button><br/><span style="color:darkgreen;">Gửi thành công</span>');
-    //                     //$('#sendemails').html(html);
-    //                 } else {
-    //                     $('#sendemails').html('<button onclick="fnSendMail()" style="float: right;margin: 10px 0;" class="btn btn-primary" id="btnGui" name="btnGui"><i class="fa fa-paper-plane" aria-hidden="true"></i> Send</button><br/><span style="color:red;">Đã xảy ra lỗi trong quá trình gửi. Vui lòng thử lại</span>');
-    //                 }
-    //             },
-    //             error: function(e) {
-    //                 console.log('error', e);
-    //             }
-    //         });
-    //     }
-    // }
 
     function fnCheckinCustom(v, id) {
         hoabinh_loading(1);
@@ -584,23 +593,28 @@
             </div>
             <!--Body-->
             <div class="modal-body">
-                <select onchange="fnLoadContentEmail()" id="emailtmp" name="emailtmp" class="form-control">
-                    <option value="0">Lựa chọn mẫu thư mời</option>
-                    <?php if (count($this->items_email) > 0) { ?>
-                        <?php
-                        foreach ($this->items_email as $val):
-                        ?>
-                            <option value="<?php echo $val['id']; ?>"><?php echo $val['title']; ?></option>
-                    <?php endforeach;
-                    } ?>
-                </select>
-                <div id="sendemails">
-                    <button onclick="fnSendMail()" style="float: right;margin: 10px 0;" class="btn btn-primary"
-                        id="btnGui" name="btnGui"><i class="fa fa-paper-plane" aria-hidden="true"></i> Send</button>
-                </div>
+                <div class="send-mail-container">
+                    <div id="send-mail-section">
+                        <select onchange="fnLoadContentEmail()" id="emailtmp" name="emailtmp" class="form-control">
+                            <option value="0">Lựa chọn mẫu thư mời</option>
+                            <?php if (count($this->items_email) > 0) { ?>
+                                <?php
+                                foreach ($this->items_email as $val):
+                                ?>
+                                    <option value="<?php echo $val['id']; ?>"><?php echo $val['title']; ?></option>
+                            <?php endforeach;
+                            } ?>
+                        </select>
+                        <div id="sendemails">
+                            <button onclick="fnSendMail()" style="float: right;margin: 10px 0;" class="btn btn-primary"
+                                id="btnGui" name="btnGui"><i class="fa fa-paper-plane" aria-hidden="true"></i> Send</button>
+                        </div>
 
-                <div style="width: 100%;height:auto;max-height: 500px;overflow: auto;" id="content_email">
+                        <div style="width: 100%;height:auto;max-height: 500px;overflow: auto;" id="content_email">
 
+                        </div>
+                    </div>
+                    <ul id="log-send-mail"></ul>
                 </div>
 
             </div>
