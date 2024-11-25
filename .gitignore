@@ -16,6 +16,7 @@ tests/Zend/Paginator/_files/test-write-tmp.sqlite
 vendor/*
 application/configs/application.ini
 public/index.php
+public/file_excel/*
 backup/*
 composer.lock
 bin/dbunit
@@ -25,3 +26,4 @@ bin/parallel-lint
 .php_cs.cache
 .idea
 .vscode
+docker-compose.yml

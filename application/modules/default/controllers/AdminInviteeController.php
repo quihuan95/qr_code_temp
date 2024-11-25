@@ -641,9 +641,8 @@ class AdminInviteeController extends Louis_Controller_Action
     public function testAction()
     {
         // echo 1 + 1 ?? 3;
-        echo '<pre>';
-        print_r($this->_helper->domain()->fullUrl('/images/logo.png'));
-        echo '</pre>';
+        $louis = new Louis_Mail();
+        $louis->send_test('louis.standbyme@gmail.com', 'test thuw moif qr', '123');
         die();
         die();
         echo $this->_helper->qr()

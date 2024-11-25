@@ -66,28 +66,27 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 	public function send_test($to, $subject, $template)
 	{
 
-		ini_set('SMTP', 'localhost');
-
-		ini_set('smtp_port', '1025');
-
-		// Dữ liệu cho template
-		$data = [
-			'name' => 'Tuấn Louis'
+		$config = [
+			'port' => 2525,
+			'host' => 'mailpit',
+			'auth' => null,  // Mailpit không yêu cầu xác thực
 		];
 
-		// Render nội dung từ Blade template
-		// Gửi email sử dụng mail() thông thường
-		$headers = "MIME-Version: 1.0" . "\r\n";
-		$headers .= "Content-Type:text/html;charset=UTF-8" . "\r\n";
+		$transport = new Zend_Mail_Transport_Smtp('mailpit', $config);
+		Zend_Mail::setDefaultTransport($transport);
 
-		// Additional headers (optional)
-		$headers .= 'From: webmaster@example.com' . "\r\n";
-
-		// Sử dụng hàm mail() để gửi email
-		mail($to, $subject, $template, $headers);
-
-		return 'Email sent!';
-
+		// Gửi email
+		$mail = new Zend_Mail('UTF-8');
+		$mail->setBodyHtml($template);
+		$mail->setFrom('no-reply@yourapp.com', 'Admin');
+		$mail->addTo($to);
+		$mail->setSubject($subject);
+		try {
+			$mail->send();
+			echo "Mail sent successfully!";
+		} catch (Exception $e) {
+			echo "Error sending mail: " . $e->getMessage();
+		}
 	}
 
 	public function get_array_value(array $array, $key)

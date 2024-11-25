@@ -314,12 +314,12 @@ class AdminImportController extends Louis_Controller_Action
         $this->_helper->layout->disableLayout();
         require_once(APPLICATION_PATH . '/../library/PHPExcel.php');
 
-        $path = 'public/file_excel/';
+        $path = 'file_excel/';
         $filename = rand(0, 100000);
         $events_id = $_SESSION["eventid"];
         if ($_FILES['file']['name'] != NULL) { // Đã chọn file
-            //print_r($_FILES);
-            //die;
+            // print_r($_FILES);
+            // die;
             if ($_FILES['file']['size'] > 10485760) {
                 echo "The maximum file size allowed is 10MB";
                 return;
@@ -337,6 +337,7 @@ class AdminImportController extends Louis_Controller_Action
                     $type = $_FILES['file']['type'];
                     $size = $_FILES['file']['size'];
 
+
                     // Upload file
                     move_uploaded_file($tmp_name, $path . $name);
                     // echo "File uploaded! <br />";
@@ -346,9 +347,10 @@ class AdminImportController extends Louis_Controller_Action
 
                     // Import Excel
 
-                    $objPHPExcel = PHPExcel_IOFactory::load(APPLICATION_PATH . '/../' . $path . $name);
+                    $objPHPExcel = PHPExcel_IOFactory::load(PUBLIC_PATH . '/' . $path . $name);
                     $provinceSheet = $objPHPExcel->setActiveSheetIndex(0);
                     $worksheet = $objPHPExcel->getActiveSheet();
+
                     $rows = [];
                     foreach ($worksheet->getRowIterator() as $row) {
                         $cellIterator = $row->getCellIterator();
@@ -360,9 +362,6 @@ class AdminImportController extends Louis_Controller_Action
                         $rows[] = $cells;
                         unset($rows[0]);
                     }
-                    //echo "<pre>";
-                    // print_r($rows);
-                    //echo "</pre>";
                     //Import tu file Exel gia tri duoc tinh bat dau tu 0
                     try {
                         $dem = 0;
@@ -417,7 +416,7 @@ class AdminImportController extends Louis_Controller_Action
                         }
                         echo "<script>alert('Import thành công');location.href = '/admin/import/';</script>"; //
                         return;
-                    } catch (Zend_Exception $e) {
+                    } catch (Exception $e) {
                         echo "Message: " . $e->getMessage() . "<br/>";
                     }
 

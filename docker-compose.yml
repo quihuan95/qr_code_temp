@@ -12,6 +12,12 @@ services:
             - 8000:80
             - 8443:443
 
+    mailpit:
+        image: axllent/mailpit:latest
+        ports:
+            - "8026:8025" # Cổng giao diện Web MailPit
+            - "2525:1025" # SMTP server MailPit
+
     db:
         container_name: db
         image: mysql
