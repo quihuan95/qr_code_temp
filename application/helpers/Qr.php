@@ -209,6 +209,7 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
         return '';
     }
 
+
     public function renderViaAjax(): string
     {
         if ($this->data) {
@@ -233,6 +234,4 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
             $attrString
         );
     }
-
-
 }

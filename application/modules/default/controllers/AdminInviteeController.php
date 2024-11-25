@@ -505,162 +505,127 @@ class AdminInviteeController extends Louis_Controller_Action
         }
     }
 
-    public function getFullDomain()
-    {
-        $request = Zend_Controller_Front::getInstance()->getRequest();
-
-        // Lấy tên miền đầy đủ (bao gồm giao thức http:// hoặc https://)
-        $scheme = $request->getScheme(); // http hoặc https
-        $host = $request->getHttpHost(); // tenmien.com
-
-        // Kết hợp lại để tạo thành tên miền đầy đủ
-        $fullDomain = $scheme . '://' . $host;
-        return $fullDomain;
-    }
-
-
     function sendmailAction()
     {
-        //require_once(APPLICATION_PATH . '/../library/class.onepay.php');
         $this->_helper->viewRenderer->setNoRender(true);
         $this->_helper->layout->disableLayout();
-        //if($this->getRequest()->isXmlHttpRequest())
-        // {
 
         $params = $this->_request->getParams();
-
-
-        $options = array();
-        $emailtemp = new Model_Emailtemplate();
-        $options = array(
-            'id' => $params["tmp_email"]
-        );
-
-        $options23 = array();
-        $email_send = new Model_Smtpconfig();
-        $options23 = array(
-            'status' => 1
-        );
-
-        $objemailsend = $email_send->get_one_where($options23);
-        // echo "<pre>";
-        // print_r($objemailsend);
-        // echo "</pre>"; die();
-        $u_esmtp = $objemailsend->SmtpHost;
-        $u_esend = $objemailsend->SmtpUsername;
-        $u_epass = $objemailsend->SmtpPassword;
-        $u_eport = $objemailsend->Port;
-        $u_essl = $objemailsend->ssl;
-
-        /*Zend_Debug::dump($u_esend);
-        die();*/
-
-        $email = $emailtemp->get_one_where($options);
-        $title_mail = $email->title;
-
-        $html = new Zend_View();
-        $louismail = new Louis_Mail();
-        $data = array();
-        $amount = "";
-        $payment_type = "";
-        //$title = $this->_request->getParam("title", 0);
-        //$email = $this->_request->getParam("lethanh376@gmail.com", 0);
-        $now = time();
-        // $expired = strtotime("2018/10/30");
         $success = true;
 
+        // Get email template
+        $emailTemplate = $this->getEmailTemplate($params["tmp_email"]);
 
-        //send mail
-        $html->setScriptPath(APPLICATION_PATH . '/modules/default/views/emails/');
+        // Get SMTP config
+        $smtpConfig = $this->getSmtpConfig();
 
-
-        $template = htmlspecialchars_decode("bodyText", ENT_QUOTES); //$bodyText
-        // $template = preg_replace_callback("#{([a-z_]+)}#i", function($data) use ($array){return isset($array[$data[1]])?$array[$data[1]]:$data[1];}, $template);
-
-        $from = "mkt@hoabinh-group.com";
-        $from_name = 'VSEM HNSEMCCM 2024';
-        $bcc = array('hoabinhwebmaster@gmail.com');
-        $subject = $title_mail;
-        $i_subject = $email->contents;
+        // Set up mail parameters
+        $mailParams = [
+            'from' => "mkt@hoabinh-group.com",
+            'from_name' => 'VSEM HNSEMCCM 2024',
+            'subject' => $emailTemplate->title,
+            'bcc' => ['hoabinhwebmaster@gmail.com']
+        ];
         try {
             $mdlEvent = new Model_Events();
             $mdlInvitee = new Model_Invitee();
-            $mdlemailhisttory = new Model_Emailhistory();
-            $new_chuoi = '';
-            $mang = explode(',', $params["txtIDs"]);
-            $j = 0;
-            foreach ($mang as $k => $v) {
-                if ($v != '') {
-                    $options22 = array();
-                    $options22 = array(
-                        'id' => $v
-                    );
-                    $invitee = $mdlInvitee->get_one_where($options22);
 
-                    //$i_email = $invitee->email;
+            $inviteeIds = explode(',', $params["txtIDs"]);
 
+            foreach ($inviteeIds  as $inviteeId) {
+                if (empty($inviteeId)) continue;
 
-                    $i_title = $invitee->title;
-                    $i_fullname = trim($invitee->fullname);
-                    $i_phone = $invitee->phone;
-                    $i_email = trim($invitee->email);
-                    $i_fee = $invitee->fee ? number_format($invitee->fee) : 0;
-                    $i_country = $invitee->country;
-                    $i_organization = trim($invitee->organization);
-                    $i_conferencetype = trim($invitee->delegate);
-                    $i_notes = trim($invitee->notes);
-                    $i_paid = $invitee->status;
+                $invitee = $mdlInvitee->get_one_where(['id' => $inviteeId]);
 
-                    $fk_event = $invitee->fk_event;
-                    $event = $mdlEvent->get_one($fk_event);
-                    if ($event) {
-                        $from_name = $event->eventname;
-                    }
-                    //$invitee->paid==0?"Transaction Successful":"Unpaid";
-                    // $i_qrcode = $invitee->qrcode==""?"<img alt='' src='https://chart.googleapis.com/chart?cht=qr&chl=".$i_email."&chs=160x160&chld=L|0' />":"<img alt='' src='https://chart.googleapis.com/chart?cht=qr&chl=".$i_email."&chs=160x160&chld=L|0' />";
-                    //$i_qrcode = $invitee->qrcode == "" ? "<img alt='' src='https://web.websitehoinghi.com/chart?chl=" . $i_email . "&chs=160x160&chld=L|0' />" : "<img alt='' src='https://web.websitehoinghi.com/chart?chl=" . $i_email . "&chs=160x160&chld=L|0' />";
-                    $scheme = isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ? $_SERVER['HTTP_X_FORWARDED_PROTO'] : $this->getRequest()->getScheme();
-                    $host = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? $_SERVER['HTTP_X_FORWARDED_HOST'] : $this->getRequest()->getHttpHost();
-
-                    // Lấy tên miền và giao thức chính xác
-                    $domain = $scheme . '://' . $host;
-                    $i_qrcode_tag = '<img alt="Qrcode" src="' . $domain . '/api/qr-invitee/?data=' . trim($invitee->qrcode ?? $i_email) . '">';
-
-
-                    $i_orderid = $invitee->qrcode;
-
-                    $result = str_replace(
-                        array('{title}', '{fullname}', '{phone}', '{email}', '{fee}', '{payment_status}', '{organization}', '{country}', '{qrcode}', '{order_id}', '{conference_type}', '{notes}'),
-                        array($i_title, $i_fullname, $i_phone, $i_email, $i_fee, $i_paid, $i_organization, $i_country, $i_qrcode_tag, $i_orderid, $i_conferencetype, $i_notes),
-                        $i_subject
-                    );
-
-                    $louismail->send($u_esmtp, $u_essl, $u_esend, $u_epass, $u_eport, $from, $from_name, $i_email, $subject, $result, array('bcc' => 'webmaster@hoabinh-group.com')); //array('bcc' => $bcc )
-
-                    // if (APPLICATION_ENV == 'production') {
-
-                    // } else {
-                    //     echo '<pre>';
-                    //     print_r($result);
-                    //     echo '</pre>';
-                    //     die();
-                    //     $louismail->send_test($i_email, $subject, $result);
-                    // }
-
-                    $data_e_h = array(
-                        'fk_program' => $email->id,
-                        'fk_invitee' => $invitee->id,
-                        'create_date' => strtotime(date("m/d/Y H:i:s")),
-                        'status' => 'A'
-                    );
-                    $mdlemailhisttory->save($data_e_h);
+                // Update from_name if event exists
+                $event = $mdlEvent->get_one($invitee->fk_event);
+                if ($event) {
+                    $mailParams['from_name'] = $event->eventname;
                 }
+
+                // Generate QR code
+                $qrData = trim($invitee->qrcode ?? $invitee->email);
+                $qrCodeUrl = $this->_helper->domain()->fullUrl('api/qr-invitee/?data=' . $qrData);
+
+                // Prepare email content
+                $emailContent = $this->prepareEmailContent($emailTemplate, $invitee, $qrCodeUrl);
+
+                // Send email
+                $louismail = new Louis_Mail();
+                $louismail->send(
+                    $smtpConfig->SmtpHost,
+                    $smtpConfig->ssl,
+                    $smtpConfig->SmtpUsername,
+                    $smtpConfig->SmtpPassword,
+                    $smtpConfig->Port,
+                    $mailParams['from'],
+                    $mailParams['from_name'],
+                    trim($invitee->email),
+                    $mailParams['subject'],
+                    $emailContent,
+                    ['bcc' => 'webmaster@hoabinh-group.com']
+                );
+
+                // if (APPLICATION_ENV == 'production') {
+
+                // } else {
+                //     echo '<pre>';
+                //     print_r($result);
+                //     echo '</pre>';
+                //     die();
+                //     $louismail->send_test($i_email, $subject, $result);
+                // }
+
+                // Log email history
+                $this->logEmailHistory($emailTemplate->id, $invitee->id);
             }
             $this->_helper->json(array('success' => $success));
         } catch (Exception $ex) {
             $this->_helper->json(array('error' => $ex));
         }
         // }
+    }
+
+
+    private function getEmailTemplate($templateId)
+    {
+        $emailtemp = new Model_Emailtemplate();
+        return $emailtemp->get_one_where(['id' => $templateId]);
+    }
+
+    private function getSmtpConfig()
+    {
+        $email_send = new Model_Smtpconfig();
+        return $email_send->get_one_where(['status' => 1]);
+    }
+
+    private function prepareEmailContent($template, $invitee, $qrCodeUrl)
+    {
+        return $this->_helper->Email()->renderTemplate($template->contents, [
+            'title' => $invitee->title,
+            'fullname' => trim($invitee->fullname),
+            'phone' => $invitee->phone,
+            'email' => trim($invitee->email),
+            'fee' => $invitee->fee ? number_format($invitee->fee) : 0,
+            'payment_status' => $invitee->status,
+            'organization' => trim($invitee->organization),
+            'country' => $invitee->country,
+            'qrcode' => '<img alt="Qrcode" src="' . $qrCodeUrl . '">',
+            'order_id' => $invitee->qrcode,
+            'conference_type' => trim($invitee->delegate),
+            'notes' => trim($invitee->notes),
+        ]);
+    }
+
+    private function logEmailHistory($templateId, $inviteeId)
+    {
+        $mdlEmailHistory = new Model_Emailhistory();
+        $mdlEmailHistory->save([
+            'fk_program' => $templateId,
+            'fk_invitee' => $inviteeId,
+            'create_date' => strtotime(date("m/d/Y H:i:s")),
+            'status' => 'A'
+        ]);
     }
 
     public function getProductById($id)
@@ -676,6 +641,17 @@ class AdminInviteeController extends Louis_Controller_Action
     public function testAction()
     {
         // echo 1 + 1 ?? 3;
+        echo '<pre>';
+        print_r($this->_helper->domain()->fullUrl('/images/logo.png'));
+        echo '</pre>';
+        die();
+        die();
+        echo $this->_helper->qr()
+            ->setData('louis.standbyme@gmail.com')
+            ->setAlt('Qr code')
+            ->setSize(160)
+            ->setMargin(0)
+            ->renderViaApi();
         die();
         $louismail = new Louis_Mail();
         $louismail->send_test('louis.standbyme@gmail.com', 'test thuw moif qr', '123');
