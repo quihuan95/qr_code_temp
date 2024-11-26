@@ -695,10 +695,7 @@ class AdminInviteeController extends Louis_Controller_Action
 
     public function testAction()
     {
-        // echo 1 + 1 ?? 3;
-        $louis = new Louis_Mail();
-        $louis->send_test('louis.standbyme@gmail.com', 'test thuw moif qr', '123');
-        die();
+        // echo 1 + 1 ?? 3
         die();
         echo $this->_helper->qr()
             ->setData('louis.standbyme@gmail.com')
