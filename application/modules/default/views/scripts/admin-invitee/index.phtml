@@ -184,8 +184,6 @@
                             ${formatEmailListWithScroll(sentEmails, failedEmails)}
                     </div>`);
                 } catch (error) {
-                    const result = await sendEmail(currentId);
-                    failedEmails.push(result);
                     console.error(error.message);
                     $('#sendemails').append(
                         `<br/><span style="color:red;">${error.message}</span>`
