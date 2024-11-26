@@ -71,6 +71,9 @@
         fnViewCheckinnum();
     };
 
+
+
+
     function toggle(source) {
         var strv3 = '';
         checkboxes = document.getElementsByName('chkXoa');
@@ -114,6 +117,9 @@
 
     async function fnSendMail() {
         if (CheckKH_EMAIL_All()) {
+            let smtp = $("#smtp").val();
+
+            console.log(smtp);
             // Lấy danh sách ID và mẫu email
             let idInviteeList = $("#hdIDInvitee").val().trim(); // Danh sách ID
             if (idInviteeList.endsWith(",")) {
@@ -132,14 +138,24 @@
 
             // Hàm gửi email
             async function sendEmail(id) {
+
+                let params = {
+                    txtIDs: id,
+                    tmp_email: emailTemplate,
+                    smtp,
+                    emailCC: $("#emailCC").val(),
+                    emailBCC: $("#emailBCC").val(),
+                };
+
+                console.log({
+                    params
+                });
+
                 try {
                     const response = await $.ajax({
                         type: "POST",
                         url: "/admin/invitee/sendmail",
-                        data: {
-                            txtIDs: id,
-                            tmp_email: emailTemplate
-                        },
+                        data: params,
                         dataType: "json",
                     });
 
@@ -330,6 +346,12 @@
             }
         });
         return false;
+    }
+
+    function fnSmtpChange(o) {
+        console.log('o.value: ' + o.value);
+        smtp = o.value;
+
     }
 
     function fnLoadContentEmail() {
@@ -592,16 +614,38 @@
             <div class="modal-body">
                 <div class="send-mail-container">
                     <div id="send-mail-section">
-                        <select onchange="fnLoadContentEmail()" id="emailtmp" name="emailtmp" class="form-control">
-                            <option value="0">Lựa chọn mẫu thư mời</option>
-                            <?php if (count($this->items_email) > 0) { ?>
-                                <?php
-                                foreach ($this->items_email as $val):
-                                ?>
-                                    <option value="<?php echo $val['id']; ?>"><?php echo $val['title']; ?></option>
-                            <?php endforeach;
-                            } ?>
-                        </select>
+                        <div class="form-group">
+                            <label for="smtp">Chọn tài khoản gửi:</label>
+                            <select onchange="fnSmtpChange(this)" id="smtp" name="smtp" class="form-control">
+                                <?php if (!empty($this->smtp_config)) { ?>
+                                    <?php
+                                    foreach ($this->smtp_config as $smtp):
+                                    ?>
+                                        <option value="<?php echo $smtp['id']; ?>" <?php echo ($smtp['status']) ? ' selected' : '';  ?>><?php echo $smtp['SmtpUsername']; ?></option>
+                                <?php endforeach;
+                                } ?>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="emailCC">Email CC:</label>
+                            <input type="text" class="form-control" id="emailCC" name="emailCC" placeholder="Nhập các email cần CC cách nhau bởi dấu (,) không có thì để trống">
+                        </div>
+                        <div class="form-group">
+                            <label for="emailCC">Email BCC:</label>
+                            <input type="text" class="form-control" id="emailBCC" name="emailBCC" placeholder="Nhập các email cần BCC, cách nhau bởi dấu (,) không có thì để trống">
+                        </div>
+                        <div class="form-group">
+                            <select onchange="fnLoadContentEmail()" id="emailtmp" name="emailtmp" class="form-control">
+                                <option value="0">Chọn mẫu thư mời</option>
+                                <?php if (count($this->items_email) > 0) { ?>
+                                    <?php
+                                    foreach ($this->items_email as $val):
+                                    ?>
+                                        <option value="<?php echo $val['id']; ?>"><?php echo $val['title']; ?></option>
+                                <?php endforeach;
+                                } ?>
+                            </select>
+                        </div>
                         <div id="sendemails">
                             <button onclick="fnSendMail()" style="float: right;margin: 10px 0;" class="btn btn-primary"
                                 id="btnGui" name="btnGui"><i class="fa fa-paper-plane" aria-hidden="true"></i> Send</button>

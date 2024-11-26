@@ -16,6 +16,7 @@ class AdminInviteeController extends Louis_Controller_Action
             if (isset($_SESSION["eventid"])) {
                 $emailtemp = new Model_Emailtemplate();
                 $mdlinvitee_type = new Model_Inviteetype();
+                $modelSmtpConfig = new Model_Smtpconfig();
 
                 //$keywords = $this->_request->getParam('txtSearch');
 
@@ -29,16 +30,14 @@ class AdminInviteeController extends Louis_Controller_Action
                 $result = $this->_rec->get_details($options);
 
                 $this->view->products = $result;
-                /*
-                     $mdlinvitee = new Model_Invitee();
-                    $paginator = Zend_Paginator::factory($mdlinvitee->get_details($options));
-                    $paginator->setItemCountPerPage(100);
-                    $paginator->setPageRange(3);
-                    $currentPage = $this->_request->getParam('page',1);
-                    $paginator->setCurrentPageNumber($currentPage);
-                    $this->view->data=$paginator;
-                    $this->view->invitee_type=$invitee_type = $mdlinvitee_type->get_details();
-                    */
+
+                $this->view->smtp_config = $modelSmtpConfig->get_details(
+                    [
+                        'columns' => ['id', 'SmtpUsername', 'status']
+
+                    ]
+                );
+
                 $this->view->items_email = $items_email = $emailtemp->get_details();
             } else {
                 echo 'Vui lòng đăng nhập lại để tiếp tục sử dụng chức năng này của hệ thống';
@@ -513,73 +512,99 @@ class AdminInviteeController extends Louis_Controller_Action
         $params = $this->_request->getParams();
         $success = true;
 
-        // Get email template
-        $emailTemplate = $this->getEmailTemplate($params["tmp_email"]);
-
-        // Get SMTP config
-        $smtpConfig = $this->getSmtpConfig();
-
-        // Set up mail parameters
-        $mailParams = [
-            'from' => "mkt@hoabinh-group.com",
-            'from_name' => 'VSEM HNSEMCCM 2024',
-            'subject' => $emailTemplate->title,
-            'bcc' => ['hoabinhwebmaster@gmail.com']
-        ];
         try {
-            $mdlEvent = new Model_Events();
-            $mdlInvitee = new Model_Invitee();
+            // Get email template
+            $emailTemplate = $this->getEmailTemplate($params["tmp_email"]);
+
+            // Get SMTP config
+            $smtpConfig = $this->getSmtpConfig($params['smtp']);
+
+            // Set up mail parameters
+            $mailParams = $this->getMailParameters($emailTemplate->title);
 
             $inviteeIds = explode(',', $params["txtIDs"]);
 
             foreach ($inviteeIds  as $inviteeId) {
                 if (empty($inviteeId)) continue;
 
-                $invitee = $mdlInvitee->get_one_where(['id' => $inviteeId]);
-
-                // Update from_name if event exists
-                $event = $mdlEvent->get_one($invitee->fk_event);
-                if ($event) {
-                    $mailParams['from_name'] = $event->eventname;
-                }
-
-                // Generate QR code
-                $qrData = trim($invitee->qrcode ?? $invitee->email);
-                $qrCodeUrl = $this->_helper->domain()->fullUrl('api/qr-invitee/?data=' . $qrData);
-
-                // Prepare email content
-                $emailContent = $this->prepareEmailContent($emailTemplate, $invitee, $qrCodeUrl);
-
-                // Send email
-                $louismail = new Louis_Mail();
-
-
-                if (APPLICATION_ENV == 'production') {
-                    $success =  $louismail->send(
-                        $smtpConfig->SmtpHost,
-                        $smtpConfig->ssl,
-                        $smtpConfig->SmtpUsername,
-                        $smtpConfig->SmtpPassword,
-                        $smtpConfig->Port,
-                        $mailParams['from'],
-                        $mailParams['from_name'],
-                        trim($invitee->email),
-                        $mailParams['subject'],
-                        $emailContent,
-                        ['cc' => 'vlf.logistics.gov@gmail.com']
-                    );
-                } else {
-                    $success =  $louismail->send_test(trim($invitee->email), $mailParams['subject'], $emailContent);
-                }
-
-                // Log email history
-                $this->logEmailHistory($emailTemplate->id, $invitee->id);
+                $success = $this->processInviteeEmail(
+                    $inviteeId,
+                    $emailTemplate,
+                    $smtpConfig,
+                    $mailParams,
+                    $params
+                );
             }
-            $this->_helper->json(array('success' => $success, 'payload' => $invitee->qrcode));
+            $this->_helper->json(array('success' => $success, 'payload' => $this->getInviteeCode($inviteeId)));
         } catch (Exception $ex) {
             $this->_helper->json(array('error' => $ex));
         }
-        // }
+    }
+
+    private function getMailParameters($subject)
+    {
+        return [
+            'from' => "mkt@hoabinh-group.com",
+            'from_name' => 'QRcode',
+            'subject' => $subject,
+        ];
+    }
+
+    private function processInviteeEmail($inviteeId, $emailTemplate, $smtpConfig, $mailParams, $params)
+    {
+        $invitee = $this->getIntiteeByid($inviteeId);
+
+        // Update from name if event exists
+        $mailParams['from_name'] = $this->getEventName($invitee->fk_event) ?? $mailParams['from_name'];
+
+        // Generate QR code and prepare email
+        $qrCodeUrl = $this->generateQrCodeUrl($invitee);
+        $emailContent = $this->prepareEmailContent($emailTemplate, $invitee, $qrCodeUrl);
+
+        // Send email
+        $success = $this->sendEmail($smtpConfig, $mailParams, $invitee->email, $emailContent, $params);
+
+        // Log email history
+        $this->logEmailHistory($emailTemplate->id, $invitee->id);
+
+        return $success;
+    }
+
+    private function getIntiteeByid($inviteeId)
+    {
+        $mdlInvitee = new Model_Invitee();
+        $invitee = $mdlInvitee->get_one_where(['id' => $inviteeId]);
+        return $invitee;
+    }
+
+    private function getInviteeCode($inviteeId)
+    {
+        return $this->getIntiteeByid($inviteeId)->qrcode;
+    }
+
+    private function getEventName($eventId)
+    {
+        $mdlEvent = new Model_Events();
+        $event = $mdlEvent->get_one($eventId);
+        return $event ? $event->eventname : null;
+    }
+
+    private function generateQrCodeUrl($invitee)
+    {
+        $qrData = trim($invitee->qrcode ?? $invitee->email);
+        return $this->_helper->domain()->fullUrl('api/qr-invitee/?data=' . $qrData);
+    }
+
+    private function getEmailOptions($params)
+    {
+        $options = [];
+        if ($params['emailCC']) {
+            $options['cc'] = explode(',', $params['emailCC']);
+        }
+        if ($params['emailBCC']) {
+            $options['bcc'] = explode(',', $params['emailBCC']);
+        }
+        return $options;
     }
 
 
@@ -589,10 +614,16 @@ class AdminInviteeController extends Louis_Controller_Action
         return $emailtemp->get_one_where(['id' => $templateId]);
     }
 
-    private function getSmtpConfig()
+    private function getSmtpConfig($smtpSelect)
     {
         $email_send = new Model_Smtpconfig();
-        return $email_send->get_one_where(['status' => 1]);
+        $smtpDefault = $email_send->get_one_where(['status' => 1]);
+        if ($smtpSelect) {
+            $smtpConfig = $email_send->get_one_where(['id' => $smtpSelect]);
+        } else {
+            $smtpConfig = $smtpDefault;
+        }
+        return $smtpConfig;
     }
 
     private function prepareEmailContent($template, $invitee, $qrCodeUrl)
@@ -611,6 +642,34 @@ class AdminInviteeController extends Louis_Controller_Action
             'conference_type' => trim($invitee->delegate),
             'notes' => trim($invitee->notes),
         ]);
+    }
+
+    private function sendEmail($smtpConfig, $mailParams, $recipientEmail, $content, $params)
+    {
+        $louismail = new Louis_Mail();
+
+        if (APPLICATION_ENV == 'production') {
+            return $louismail->send(
+                $smtpConfig->SmtpHost,
+                $smtpConfig->ssl,
+                $smtpConfig->SmtpUsername,
+                $smtpConfig->SmtpPassword,
+                $smtpConfig->Port,
+                $mailParams['from'],
+                $mailParams['from_name'],
+                trim($recipientEmail),
+                $mailParams['subject'],
+                $content,
+                $this->getEmailOptions($params)
+            );
+        }
+
+        return $louismail->send_test(
+            trim($recipientEmail),
+            $mailParams['subject'],
+            $content,
+            $this->getEmailOptions($params)
+        );
     }
 
     private function logEmailHistory($templateId, $inviteeId)

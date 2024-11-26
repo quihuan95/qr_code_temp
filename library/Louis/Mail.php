@@ -1,8 +1,7 @@
 <?php
 class Louis_Mail extends Zend_Controller_Plugin_Abstract
 {
-	//protected $_username = 'mediahoabinhtourist@gmail.com';
-	//protected $_password = '111019872005';
+
 	public function __construct()
 	{
 		return $this;
@@ -37,12 +36,16 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		//check cc
 		$cc = $this->get_array_value($options, "cc");
 		if ($cc) {
-			$mail->addCc($cc);
+			foreach ($cc as $emailCC) {
+				$mail->addCc(trim($emailCC));
+			}
 		}
 
 		$bcc = $this->get_array_value($options, "bcc");
 		if ($bcc) {
-			$mail->addBcc($bcc);
+			foreach ($bcc as $emailBCC) {
+				$mail->addBcc(trim($emailBCC));
+			}
 		}
 
 		$reply = $this->get_array_value($options, "reply");
@@ -63,7 +66,7 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		return $sent;
 	}
 
-	public function send_test($to, $subject, $template)
+	public function send_test($to, $subject, $template, $options)
 	{
 
 		$config = [
@@ -81,6 +84,25 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		$mail->setFrom('no-reply@yourapp.com', 'Admin');
 		$mail->addTo($to);
 		$mail->setSubject($subject);
+
+		$cc = $this->get_array_value($options, "cc");
+		if ($cc) {
+			foreach ($cc as $emailCC) {
+				$mail->addCc(trim($emailCC));
+			}
+		}
+
+		$bcc = $this->get_array_value($options, "bcc");
+		if ($bcc) {
+			foreach ($bcc as $emailBCC) {
+				$mail->addBcc(trim($emailBCC));
+			}
+		}
+
+		$reply = $this->get_array_value($options, "reply");
+		if ($reply) {
+			$mail->setReplyTo($reply);
+		}
 		try {
 			$mail->send();
 			return true;
