@@ -566,8 +566,7 @@ class AdminInviteeController extends Louis_Controller_Action
                         trim($invitee->email),
                         $mailParams['subject'],
                         $emailContent,
-                        []
-                        // ['bcc' => 'webmaster@hoabinh-group.com']
+                        ['cc' => 'vlf.logistics.gov@gmail.com']
                     );
                 } else {
                     $success =  $louismail->send_test(trim($invitee->email), $mailParams['subject'], $emailContent);
