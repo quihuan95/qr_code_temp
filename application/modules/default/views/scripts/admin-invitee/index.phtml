@@ -125,7 +125,6 @@
             });
             const emailTemplate = $("#emailtmp").val(); // Mẫu email
             let sentEmails = []; // Lưu danh sách email đã gửi thành công
-            let failedEmails = []; // Lưu danh sách email gửi thất bại
             // Cập nhật giao diện để hiển thị trạng thái "loading"
             $('#sendemails').html(
                 `<span>Đang chuẩn bị gửi email... <i class="fa fa-spinner fa-spin"></i></span>`
@@ -181,7 +180,7 @@
                 `);
                     $('#log-send-mail').html(`<span style="color:darkgreen;">Đã gửi đến ID:</span> <br/> 
                     <div class="scrollable-list">
-                            ${formatEmailListWithScroll(sentEmails, failedEmails)}
+                            ${formatEmailListWithScroll(sentEmails)}
                     </div>`);
                 } catch (error) {
                     console.error(error.message);
