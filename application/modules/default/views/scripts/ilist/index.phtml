@@ -77,7 +77,7 @@
     }
 </style>
 <script type="text/javascript">
-    window.onload = function () {
+    window.onload = function() {
         $("#txtMatheEdit").focus();
         //setInterval(function(){ fnAutoCheckin(); }, 100);
         //setInterval(fnAutoCheckin, 1000);
@@ -86,7 +86,7 @@
     /*function fnAutoCheckin(){
         $.ajax({
             type: "POST",
-            url: "https://qr.websitehoinghi.com/manual/checkinauto",
+            url: "/manual/checkinauto",
             data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
             dataType: "html",
             success: function(html){
@@ -102,7 +102,7 @@
             url: "/manual/prinbyid",
             data: "id=" + val,
             dataType: "html",
-            success: function (html) {
+            success: function(html) {
                 if (html != '0') {
                     $('#print').html(html);
                     fnPrint2();
@@ -115,7 +115,7 @@
     }
 
     function fnPrint2() {
-        $(document).ready(function () {
+        $(document).ready(function() {
             $("#print_card").print();
         });
     }
@@ -124,7 +124,7 @@
 
     function fnPrint() {
         //
-        $(document).ready(function () {
+        $(document).ready(function() {
             $("#print_card").print();
         });
     }
@@ -134,7 +134,7 @@
             type: "POST", // phương thức gởi đi
             url: "/admin/invitee/viewqr", // nơi mà dữ liệu sẽ chuyển đến khi submit
             data: "id=" + id, // giá trị post
-            success: function (answer) { // if everything goes well
+            success: function(answer) { // if everything goes well
                 if (answer == "1") {
                     $('div.error_message').html('<div id="message_pop_box" class="error_box" style="display: block;">Process Error !</div>');
                 } else {
@@ -152,7 +152,7 @@
             url: "/manual/updatecheckin",
             data: "id=" + id1,
             dataType: "html",
-            success: function (html) {
+            success: function(html) {
                 if (html != '0') {
                     $('#ctn_chin_res').html(html);
                 }
@@ -169,7 +169,7 @@
             type: "POST", // phương thức gởi đi
             url: "/ilist/ilistviewdetail", // nơi mà dữ liệu sẽ chuyển đến khi submit
             data: "id=" + id, // giá trị post
-            success: function (answer) { // if everything goes well
+            success: function(answer) { // if everything goes well
                 if (answer == "1") {
                     $('div.error_message').html('<div id="message_pop_box" class="error_box" style="display: block;">Process Error !</div>');
                 } else {
@@ -182,7 +182,7 @@
     }
 
     function fnCheckinCustom(v, id) {
-        $.getJSON("/admin/invitee/checkincustom", "txtIDs=" + v + "," + id, function (data) {
+        $.getJSON("/admin/invitee/checkincustom", "txtIDs=" + v + "," + id, function(data) {
             //alert(data);
             //console.log(data['data']['txtIDs']);
             //console.log(data['data'][0]);
@@ -220,7 +220,7 @@
     };
 
     function Search() {
-        $.getJSON("/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function (msg) {
+        $.getJSON("/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function(msg) {
             if (msg.errCode == "0") {
                 $('#myModal').modal('show');
             }
@@ -274,7 +274,7 @@
 
 <?php
 if ($this->products != null) {
-    ?>
+?>
     <div class="table-responsive">
         <table id="table_events222" class="table table-striped table-bordered table-hover">
             <thead>
@@ -362,7 +362,7 @@ if ($this->products != null) {
 
 <script type="text/javascript" src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
 <script type="text/javascript">
-    $(document).ready(function () {
+    $(document).ready(function() {
         $('#table_events222').DataTable();
     });
 </script>
