@@ -7,8 +7,10 @@ class Model_Smtpconfig extends Louis_Db_Table_Abstract
    function get_details($options = array())
    {
 
-      $columns = $this->get_array_value($options, "columns", "*");
-
+      $columns = $this->get_array_value($options, "columns");
+      if ($columns === null) {
+         $columns = "*";
+      }
       $select = $this->_db->select()
          ->from(array('p' => $this->_name), $columns);
 

@@ -40,6 +40,7 @@ class AdminInviteeController extends Louis_Controller_Action
                 );
 
                 $this->view->items_email = $items_email = $emailtemp->get_details();
+                $this->view->total_invitee = $this->getCheckinTotalAction();
             } else {
                 echo 'Vui lòng đăng nhập lại để tiếp tục sử dụng chức năng này của hệ thống';
                 die();
@@ -73,6 +74,29 @@ class AdminInviteeController extends Louis_Controller_Action
         }
 
         die();
+    }
+
+    public function getCheckinTotalAction()
+    {
+
+        $mdlInvitee = new Model_Invitee();
+        $eventid = $_SESSION["eventid"];
+
+        $inviteeCheckedInTotal = $mdlInvitee->getInviteeCheckedInTotal($eventid);
+
+        $inviteeTotal = $mdlInvitee->getInviteeTotal($eventid);
+
+        $result = [
+            'inviteeCheckedInTotal' => $inviteeCheckedInTotal,
+            'inviteeTotal' => $inviteeTotal,
+        ];
+
+        // if ($this->getRequest()->isXmlHttpRequest() || $this->getRequest()->getParam('format') === 'json') {
+        //     return $this->_helper->json($result);
+        // }
+
+        return $result;
+
     }
 
     public function checkinnum3Action()
@@ -525,8 +549,9 @@ class AdminInviteeController extends Louis_Controller_Action
 
             $inviteeIds = explode(',', $params["txtIDs"]);
 
-            foreach ($inviteeIds  as $inviteeId) {
-                if (empty($inviteeId)) continue;
+            foreach ($inviteeIds as $inviteeId) {
+                if (empty($inviteeId))
+                    continue;
 
                 $success = $this->processInviteeEmail(
                     $inviteeId,
