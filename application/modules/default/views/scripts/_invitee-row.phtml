@@ -8,7 +8,7 @@ if ($this->checkedIn != '0') {
 
 
 ?>
-<tr>
+<tr data-invitee-id="<?php echo $this->qrcode; ?>">
     <td style="text-align:center;vertical-align: middle;">
         <div style="display:flex;justify-content: center;align-items: center;">
             <?php if ($this->fk_event == '45') { ?>

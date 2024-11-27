@@ -1,4 +1,5 @@
 <?php
+
 class ManualController extends Louis_Controller_Action
 {
 	public function init()
@@ -17,6 +18,21 @@ class ManualController extends Louis_Controller_Action
 
 	public function indexAction()
 	{
+		// Gửi sự kiện qua Pusher
+		// try {
+		// 	//code...
+
+		// 	$this->_helper->Pusher()->trigger('checkin-channel', 'CheckinUpdated', [
+		// 		'id' => 336,
+		// 		'name' => 'Tuan Louis',
+		// 		'checked_in' => true
+		// 	]);
+		// } catch (\Exception $e) {
+		// 	echo '<pre>';
+		// 	print_r($e->getMessage());
+		// 	echo '</pre>';
+		// 	die();
+		// }
 		$this->view->headTitle('Search & Check-in');
 	}
 	public function index3Action()
@@ -212,6 +228,7 @@ class ManualController extends Louis_Controller_Action
 		// Zend_Debug::dump($options);
 		// die;
 		$invitee = $mdlInvitee->get_one_where($options);
+
 		// Zend_Debug::dump($invitee);
 		// die;
 		if ($invitee != null) {
@@ -230,6 +247,18 @@ class ManualController extends Louis_Controller_Action
 					$data,
 					array('id' => $v['id'])
 				);
+
+				//push realtime
+				try {
+					//code...
+					$this->_helper->Pusher()->trigger('checkin-channel', 'CheckinUpdated', [
+						'id' => $invitee->qrcode,
+						'name' => $_SESSION["eventid"],
+						'checked_in' => true
+					]);
+				} catch (\Exception $e) {
+					echo $e->getMessage();
+				}
 
 				$phone_address = '';
 				if ($v['phone'] != '') {
@@ -642,13 +671,9 @@ class ManualController extends Louis_Controller_Action
 		}
 	}
 
-	public function viewAction()
-	{
-	}
+	public function viewAction() {}
 
-	public function responseAction()
-	{
-	}
+	public function responseAction() {}
 
 
 	public function submitAction()
