@@ -1,10 +1,7 @@
 <?php
-$_checkin = '';
-if ($this->checkedIn != '0') {
-    $_checkin = '<div id="lbl_' . $this->id . '"><label><input onclick="fnCheckinCustom(1,' . $this->id . ')" checked type="checkbox" class="ace" /><span class="lbl"></span></label></div>';
-} else {
-    $_checkin = '<div id="lbl_' . $this->id . '"><label><input onclick="fnCheckinCustom(0,' . $this->id . ')" type="checkbox" class="ace" /><span class="lbl"></span></label></div>';
-}
+
+$_checkin = '<div id="lbl_' . $this->id . '"><label><input onclick="fnCheckin(this)" data-invitee_id="' . $this->id . '" ' . (($this->checkedIn != "0") ? " checked" : "") . ' type="checkbox" class="ace" /><span class="lbl"></span></label></div>';
+
 
 
 ?>

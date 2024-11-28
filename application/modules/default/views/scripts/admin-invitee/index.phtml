@@ -289,25 +289,45 @@
         }
     }
 
-    function fnCheckinCustom(v, id) {
-        hoabinh_loading(1);
+    function fnCheckin(o) {
 
-        $.getJSON("/admin/invitee/checkincustom", "txtIDs=" + v + "," + id, function(data) {
-            if (data['data'].length != 0) {
-                if (data['data'][0] == 0) {
-                    $('#lbl_' + data['data'][1]).html('<label><input onclick="fnCheckinCustom(1,' + data['data'][1] + ')" checked="" type="checkbox" class="ace"><span class="lbl"></span></label>');
-                } else {
-                    $('#lbl_' + data['data'][1]).html('<label><input onclick="fnCheckinCustom(0,' + data['data'][1] + ')" type="checkbox" class="ace"><span class="lbl"></span></label>');
-                }
-                fnViewCheckinnum();
-            } else {
-                alert('Bạn không có quyền sử dụng chức năng này của hệ thống!');
-                location.reload();
+        let inviteeId = o.dataset.invitee_id;
+        let checked = o.checked;
+
+        $.ajax({
+            type: "POST",
+            url: "/admin/invitee/checkin-invitee",
+            data: {
+                inviteeId,
+                checked
+            },
+            dataType: "json", // giá trị post
+            success: function(data) {
+                console.log('checkinInvitee', data);
             }
-
         });
-        hoabinh_loading(0);
+        return false;
     }
+
+    // function fnCheckinCustom(v, id) {
+    //     hoabinh_loading(1);
+
+    //     $.getJSON("/admin/invitee/checkincustom", "txtIDs=" + v + "," + id, function(data) {
+    //         if (data['data'].length != 0) {
+    //             if (data['data'][0] == 0) {
+    //                 $('#lbl_' + data['data'][1]).html('<label><input onclick="fnCheckinCustom(1,' + data['data'][1] + ')" checked="" type="checkbox" class="ace"><span class="lbl"></span></label>');
+    //             } else {
+    //                 $('#lbl_' + data['data'][1]).html('<label><input onclick="fnCheckinCustom(0,' + data['data'][1] + ')" type="checkbox" class="ace"><span class="lbl"></span></label>');
+    //             }
+    //             fnViewCheckinnum();
+    //         } else {
+    //             alert('Bạn không có quyền sử dụng chức năng này của hệ thống!');
+    //             location.reload();
+    //         }
+
+    //     });
+    //     hoabinh_loading(0);
+    // }
 
     function DelAll() {
         if (CheckKHDelAll()) {

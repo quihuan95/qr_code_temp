@@ -703,6 +703,21 @@ class AdminInviteeController extends Louis_Controller_Action
         }
     }
 
+    public function checkinInviteeAction()
+    {
+        $params = $this->_request->getParams();
+
+        $inviteeId = $params["inviteeId"];
+        $checked = $params["checked"] == "true" ? 1 : 0;
+
+        $this->invitee->save(['checkedIn' => $checked], $inviteeId);
+
+        $this->_helper->json(array("success" => true, "message" => "Successfully!", "payload" => [
+            "inviteeId" => $inviteeId,
+            "checked" => $params["checked"]
+        ]));
+    }
+
     public function testAction()
     {
         // echo 1 + 1 ?? 3
