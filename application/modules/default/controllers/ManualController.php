@@ -241,6 +241,7 @@ class ManualController extends Louis_Controller_Action
 			);
 			$invitee_list = $mdlInvitee->get_details($options_list);
 
+
 			foreach ($invitee_list as $k => $v) {
 				//echo $v['fullname'].'<br/>';
 				$data = array(
@@ -251,17 +252,7 @@ class ManualController extends Louis_Controller_Action
 					array('id' => $v['id'])
 				);
 
-				//push realtime
-				try {
-					//code...
-					$this->_helper->Pusher()->trigger('checkin-channel', 'CheckinUpdated', [
-						'id' => $invitee->qrcode,
-						'name' => $_SESSION["eventid"],
-						'checked_in' => true
-					]);
-				} catch (\Exception $e) {
-					echo $e->getMessage();
-				}
+
 
 				$phone_address = '';
 				if ($v['phone'] != '') {
@@ -393,6 +384,26 @@ class ManualController extends Louis_Controller_Action
 
 
 				echo $html;
+			}
+
+
+			$inviteeCheckedInTotal = $mdlInvitee->getInviteeCheckedInTotal($_SESSION["eventid"]);
+			$inviteeTotal = $mdlInvitee->getInviteeTotal($_SESSION["eventid"]);
+			$checkedInStatByDelegate = $mdlInvitee->getCheckedInStatByDelegate($_SESSION["eventid"]);
+
+			//push realtime
+			try {
+				//code...
+				$this->_helper->Pusher()->trigger('checkin-channel', 'CheckinUpdated', [
+					'id' => $invitee->qrcode,
+					'name' => $_SESSION["eventid"],
+					'inviteeCheckedInTotal' => $inviteeCheckedInTotal,
+					'inviteeTotal' => $inviteeTotal,
+					'checkedInStatByDelegate' => $checkedInStatByDelegate,
+					'checked_in' => true
+				]);
+			} catch (\Exception $e) {
+				echo $e->getMessage();
 			}
 		} else {
 			echo '0';
@@ -674,13 +685,9 @@ class ManualController extends Louis_Controller_Action
 		}
 	}
 
-	public function viewAction()
-	{
-	}
+	public function viewAction() {}
 
-	public function responseAction()
-	{
-	}
+	public function responseAction() {}
 
 
 	public function submitAction()

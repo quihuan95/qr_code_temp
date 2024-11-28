@@ -1,12 +1,16 @@
 <?php
 class AdminInviteeController extends Louis_Controller_Action
 {
+    protected $invitee;
+
     public function init()
     {
         parent::init();
-        $this->_rec = new Model_Invitee();
+        $this->invitee = new Model_Invitee();
         $this->view->headScript()->appendFile('https://code.jquery.com/jquery-1.9.1.js');
         $this->view->headScript()->appendFile('https://js.pusher.com/8.2.0/pusher.min.js');
+        $this->view->headScript()->appendFile('https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js');
+        $this->view->headLink()->appendStylesheet('https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css');
     }
 
     //https://github.com/endroid/qr-code?tab=readme-ov-file
@@ -21,14 +25,14 @@ class AdminInviteeController extends Louis_Controller_Action
 
                 //$keywords = $this->_request->getParam('txtSearch');
 
-                $evid = $_SESSION["eventid"];
+                $eventId = $_SESSION["eventid"];
                 $options = array(
-                    'fk_event' => $evid
+                    'fk_event' => $eventId
                     // 'fullname' => $keywords
                 );
                 // Zend_Debug::dump($_SESSION["eventid"]);
                 // die;
-                $result = $this->_rec->get_details($options);
+                $result = $this->invitee->get_details($options);
 
                 $this->view->products = $result;
 
@@ -40,7 +44,9 @@ class AdminInviteeController extends Louis_Controller_Action
                 );
 
                 $this->view->items_email = $items_email = $emailtemp->get_details();
-                $this->view->total_invitee = $this->getCheckinTotalAction();
+                $this->view->inviteeCheckedInTotal = $this->invitee->getInviteeCheckedInTotal($eventId);
+                $this->view->inviteeTotal = $this->invitee->getInviteeTotal($eventId);
+                $this->view->checkedInByDelegate =  $this->invitee->getCheckedInStatByDelegate($eventId);
             } else {
                 echo 'Vui lòng đăng nhập lại để tiếp tục sử dụng chức năng này của hệ thống';
                 die();
@@ -76,28 +82,6 @@ class AdminInviteeController extends Louis_Controller_Action
         die();
     }
 
-    public function getCheckinTotalAction()
-    {
-
-        $mdlInvitee = new Model_Invitee();
-        $eventid = $_SESSION["eventid"];
-
-        $inviteeCheckedInTotal = $mdlInvitee->getInviteeCheckedInTotal($eventid);
-
-        $inviteeTotal = $mdlInvitee->getInviteeTotal($eventid);
-
-        $result = [
-            'inviteeCheckedInTotal' => $inviteeCheckedInTotal,
-            'inviteeTotal' => $inviteeTotal,
-        ];
-
-        // if ($this->getRequest()->isXmlHttpRequest() || $this->getRequest()->getParam('format') === 'json') {
-        //     return $this->_helper->json($result);
-        // }
-
-        return $result;
-
-    }
 
     public function checkinnum3Action()
     {
@@ -411,7 +395,7 @@ class AdminInviteeController extends Louis_Controller_Action
         $this->_helper->layout->disableLayout();
         $id = $this->_request->getParam('id');
 
-        $this->_rec->delete_where(array('id' => $id));
+        $this->invitee->delete_where(array('id' => $id));
         return $this->_redirect('/admin/invitee');
     }
 
@@ -426,13 +410,13 @@ class AdminInviteeController extends Louis_Controller_Action
         $j = 0;
         foreach ($mang as $k => $v) {
             if ($v != '') {
-                $this->_rec->delete_where(array('id' => $v));
+                $this->invitee->delete_where(array('id' => $v));
             }
         }
 
         return $this->_redirect('/admin/invitee');
         //$id = $this->_request->getParam('id');
-        //$this->_rec->delete_where(array('id' => $id));
+        //$this->invitee->delete_where(array('id' => $id));
         //return $this->_redirect('/admin/invitee');
     }
 

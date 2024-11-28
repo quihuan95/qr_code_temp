@@ -82,6 +82,30 @@ class Model_Invitee extends Louis_Db_Table_Abstract
         );
     }
 
+    public function getCheckedInStatByDelegate($eventid)
+    {
+        $statByDelegate = [];
+        $mdlInviteeType = new Model_Inviteetype();
+        $inviteeType = $mdlInviteeType->get_details(['fk_event' => $eventid]);
+        if (!empty($inviteeType)) {
+            foreach ($inviteeType as $inviteeTypeItem) {
+                $options = array(
+                    'sum' => true,
+                    'fk_event' => $eventid,
+                    'delegate' => $inviteeTypeItem['name'],
+                    'checkedIn' => 1
+                );
+                $checkinNumber = $this->get_details($options);
+
+                $statByDelegate[] = [
+                    'delegate' => $inviteeTypeItem['name'],
+                    'value' => $checkinNumber
+                ];
+            }
+        }
+        return  $statByDelegate;
+    }
+
     function get_arrIds($options = array())
     {
         $select = $this->_db->select()
@@ -208,8 +232,6 @@ class Model_Invitee extends Louis_Db_Table_Abstract
         }
         $checkin_update = "update " . $this->_name . " set checkedIn=$_checkin where id = $id";
         $this->_db->query($checkin_update);
-
-
     }
     public function update_checkin_all($event_id)
     {
