@@ -29,11 +29,8 @@ class AdminSmtpconfigController extends Louis_Controller_Action
 		$options = array();
 		$mdlSmtp = new Model_Smtpconfig();
 		//$mdlAccommodation = new Model_Events();
-		$options = array(
-			'id' => $id
-		);
 
-		$smtp = $mdlSmtp->get_one_where($options);
+		$smtp = $mdlSmtp->get_one($id);
 
 
 		$this->view->id = $smtp->id;
