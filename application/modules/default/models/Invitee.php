@@ -106,6 +106,15 @@ class Model_Invitee extends Louis_Db_Table_Abstract
         return  $statByDelegate;
     }
 
+    function getInviteeStats($eventId)
+    {
+        return [
+            'inviteeCheckedInTotal' => $this->getInviteeCheckedInTotal($eventId),
+            'inviteeTotal' => $this->getInviteeTotal($eventId),
+            'checkedInStatByDelegate' => $this->getCheckedInStatByDelegate($eventId)
+        ];
+    }
+
     function get_arrIds($options = array())
     {
         $select = $this->_db->select()

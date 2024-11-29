@@ -65,429 +65,6 @@
         cursor: pointer;
     }
 </style>
-
-
-<script language="javascript" type="text/javascript">
-    window.onload = function() {
-        // fnViewCheckinnum();
-    };
-
-    let listCheckedInByDelegateItem = '';
-
-    Pusher.logToConsole = true;
-
-    var pusher = new Pusher('d75e93f0b4304d5ebe5b', {
-        cluster: 'ap1'
-    });
-
-    function updateCheckedInChannel() {
-
-        let channel = pusher.subscribe('checkin-channel');
-        channel.bind('CheckinUpdated', function(data) {
-            // console.log('data', data);
-            let inviteeId = data.id;
-            let checkInStatus = data.checked_in;
-            if (data.id) {
-
-                var tableRow = document.querySelector(`tr[data-invitee-id="${inviteeId}"]`);
-                if (tableRow) {
-                    // Update status cell
-                    let statusCell = tableRow.querySelector('input[type="checkbox"]');
-                    statusCell.setAttribute('checked', checkInStatus);
-
-                    //update total
-                    listCheckedInByDelegateItem = '';
-                    let inviteeCheckedInTotal = data.inviteeCheckedInTotal;
-                    let inviteeTotal = data.inviteeTotal;
-                    console.log('inviteeCheckedInTotal', document.getElementById('inviteeCheckedInTotal'));
-
-
-                    document.getElementById('inviteeCheckedInTotal').textContent = inviteeCheckedInTotal;
-                    document.getElementById('inviteeTotal').textContent = inviteeTotal;
-
-                    let checkedInStatByDelegate = data.checkedInStatByDelegate;
-
-
-                    checkedInStatByDelegate.map(function(item) {
-                        console.log(item.delegate + ' ' + item.value);
-                        listCheckedInByDelegateItem +=
-                            `<li class="list-group-item list-checkedInByDelegateItem">
-                            <span class="checkedInNumber">${item.value}</span>
-                            <span class="delegateName">
-                                <i class="fa fa-check-circle"></i> ${item.delegate}:
-                            </span>
-                         </li>`
-
-                    });
-
-                    listCheckedInByDelegateItem = `<ul class="list-group list-checkedInByDelegate"> ${listCheckedInByDelegateItem} </ul`;
-
-                    console.log('afterShow', listCheckedInByDelegateItem);
-                    document.getElementById('dialog-checkin-stat-wrapper').innerHTML = listCheckedInByDelegateItem;
-                    // Add visual feedback
-                    tableRow.style.backgroundColor = '#d2f7e6';
-                    setTimeout(() => {
-                        tableRow.style.backgroundColor = '';
-                    }, 1000);
-
-                }
-            }
-
-        });
-    }
-
-    updateCheckedInChannel()
-
-    function toggle(source) {
-        var strv3 = '';
-        checkboxes = document.getElementsByName('chkXoa');
-        for (var i = 0, n = checkboxes.length; i < n; i++) {
-            checkboxes[i].checked = source.checked;
-            if (source.checked == true) {
-                strv3 = strv3 + checkboxes[i].value + ',';
-            } else {
-                strv3 = '';
-            }
-
-        }
-        document.getElementById('hdIDInvitee').value = strv3;
-    }
-
-    function MaKHDel() {
-        var strv3 = '';
-        try {
-            for (var i = 0; i < document.getElementsByName('chkXoa').length; i++) {
-                if (document.getElementsByName('chkXoa')[i].checked == true) {
-                    strvalue = document.getElementsByName('chkXoa')[i].value;
-                    strv3 = strv3 + strvalue + ',';
-                }
-            }
-        } catch (e) {
-            strv3 = e.Message;
-        }
-
-        document.getElementById('hdIDInvitee').value = strv3;
-
-    }
-
-    function formatEmailListWithScroll(ids) {
-        return ids.map(id => `<li>- ${id}</li>`).join('');
-    }
-
-
-    function submitDetailsForm() {
-        $("#formId").submit();
-    }
-
-    async function fnSendMail() {
-        if (CheckKH_EMAIL_All()) {
-            let smtp = $("#smtp").val();
-
-            console.log(smtp);
-            // Lấy danh sách ID và mẫu email
-            let idInviteeList = $("#hdIDInvitee").val().trim(); // Danh sách ID
-            if (idInviteeList.endsWith(",")) {
-                idInviteeList = idInviteeList.slice(0, -1);
-            }
-            idInviteeList = idInviteeList.split(",");
-            console.log({
-                idInviteeList
-            });
-            const emailTemplate = $("#emailtmp").val(); // Mẫu email
-            let sentEmails = []; // Lưu danh sách email đã gửi thành công
-            // Cập nhật giao diện để hiển thị trạng thái "loading"
-            $('#sendemails').html(
-                `<span>Đang chuẩn bị gửi email... <i class="fa fa-spinner fa-spin"></i></span>`
-            );
-
-            // Hàm gửi email
-            async function sendEmail(id) {
-
-                let params = {
-                    txtIDs: id,
-                    tmp_email: emailTemplate,
-                    smtp,
-                    emailCC: $("#emailCC").val(),
-                    emailBCC: $("#emailBCC").val(),
-                };
-
-                console.log({
-                    params
-                });
-
-                try {
-                    const response = await $.ajax({
-                        type: "POST",
-                        url: "/admin/invitee/sendmail",
-                        data: params,
-                        dataType: "json",
-                    });
-
-                    // console.log({
-                    //     response
-                    // });
-
-                    //console.log(response.payload);
-
-
-                    if (response !== '0') {
-                        return `${response.payload}`;
-                    } else {
-                        throw new Error(`Lỗi gửi email cho ID: ${id}`);
-                    }
-                } catch (error) {
-                    console.log({
-                        error
-                    });
-
-                    throw new Error(`Lỗi mạng khi gửi email ID: ${id}`);
-                }
-            }
-
-            // Gửi email lần lượt
-            for (let i = 0; i < idInviteeList.length; i++) {
-                const currentId = idInviteeList[i];
-                try {
-                    const result = await sendEmail(currentId);
-                    console.log('result', result);
-
-                    // Lưu ID đã gửi thành công
-                    sentEmails.push(result);
-
-                    // Cập nhật giao diện trong quá trình gửi
-                    $('#sendemails').html(`
-                    <span>Đang gửi cho ID: ${result}... <i class="fa fa-spinner fa-spin"></i></span>     
-                `);
-                    $('#log-send-mail').html(`<span style="color:darkgreen;">Đã gửi đến ID:</span> <br/> 
-                    <div class="scrollable-list">
-                            ${formatEmailListWithScroll(sentEmails)}
-                    </div>`);
-                } catch (error) {
-                    console.error(error.message);
-                    $('#sendemails').append(
-                        `<br/><span style="color:red;">${error.message}</span>`
-                    );
-                }
-
-                await new Promise((resolve) => setTimeout(resolve, 3000));
-            }
-
-            // Kết thúc: Cập nhật giao diện khi hoàn tất
-            $('#sendemails').html(`
-            <button onclick="fnSendMail()" style="float: right; margin: 10px 0;" class="btn btn-primary" id="btnGui" name="btnGui">
-                <i class="fa fa-paper-plane" aria-hidden="true"></i> Send
-            </button>
-            <br/>
-        `);
-            $('#log-send-mail').html(`<span style="color:darkgreen;">Quá trình gửi hoàn tất.<br/>Đã gửi đến:
-            </span> <br/> 
-             <div class="scrollable-list">
-                    ${formatEmailListWithScroll(sentEmails)}
-             </div>`);
-        } else {
-            alert("Vui lòng kiểm tra danh sách email trước khi gửi!");
-        }
-    }
-
-    function fnCheckin(o) {
-
-        let inviteeId = o.dataset.invitee_id;
-        let checked = o.checked;
-
-        $.ajax({
-            type: "POST",
-            url: "/admin/invitee/checkin-invitee",
-            data: {
-                inviteeId,
-                checked
-            },
-            dataType: "json", // giá trị post
-            success: function(data) {
-                console.log('checkinInvitee', data);
-            }
-        });
-        return false;
-    }
-
-    // function fnCheckinCustom(v, id) {
-    //     hoabinh_loading(1);
-
-    //     $.getJSON("/admin/invitee/checkincustom", "txtIDs=" + v + "," + id, function(data) {
-    //         if (data['data'].length != 0) {
-    //             if (data['data'][0] == 0) {
-    //                 $('#lbl_' + data['data'][1]).html('<label><input onclick="fnCheckinCustom(1,' + data['data'][1] + ')" checked="" type="checkbox" class="ace"><span class="lbl"></span></label>');
-    //             } else {
-    //                 $('#lbl_' + data['data'][1]).html('<label><input onclick="fnCheckinCustom(0,' + data['data'][1] + ')" type="checkbox" class="ace"><span class="lbl"></span></label>');
-    //             }
-    //             fnViewCheckinnum();
-    //         } else {
-    //             alert('Bạn không có quyền sử dụng chức năng này của hệ thống!');
-    //             location.reload();
-    //         }
-
-    //     });
-    //     hoabinh_loading(0);
-    // }
-
-    function DelAll() {
-        if (CheckKHDelAll()) {
-            var answer = confirm("Bạn có thật sự muốn xóa toàn bộ khách hàng đã chọn?");
-            if (!answer)
-                return;
-
-            hoabinh_loading(1);
-
-            $.getJSON("/admin/invitee/deleteall", "txtIDs=" + $("#hdIDInvitee").val(), function(msg) {
-                if (msg.errCode == "0") {
-                    //Search();
-                    $("#hdIDInvitee").val("");
-                }
-            });
-            hoabinh_loading(0);
-        } else {
-            return;
-        }
-
-
-    }
-
-    function CheckKH_EMAIL_All() {
-        if ($("#hdIDInvitee").val() == "") {
-            alert("Bạn phải chọn ít nhất một khách mời để gửi Email");
-            return false;
-        }
-        return true
-    };
-
-    function CheckKHDelAll() {
-        if ($("#hdIDInvitee").val() == "") {
-            alert("Bạn phải chọn ít nhất một khách mời để xóa");
-            return false;
-        }
-        return true
-    };
-
-    function fnViewCheckinnum() {
-        console.log(222);
-        $.ajax({
-            type: "POST", // phương thức gởi đi
-            url: "/admin/invitee/checkinnum2", // nơi mà dữ liệu sẽ chuyển đến khi submit
-            data: "id=0", // giá trị post
-            success: function(answer) { // if everything goes well
-
-                $('#num_checkin').fadeIn(); // hiển thị thẻ div success
-                $('#num_checkin').html(answer); // đặt kết quả trả về từ test.php vào thẻ div success
-                fnViewCheckinnum3();
-            }
-        });
-        return false;
-    }
-
-    function fnViewCheckinnum3() {
-        $.ajax({
-            type: "POST", // phương thức gởi đi
-            url: "/admin/invitee/checkinnum3", // nơi mà dữ liệu sẽ chuyển đến khi submit
-            data: "id=0", // giá trị post
-            success: function(answer) { // if everything goes well
-
-                $('#num_checkin3').fadeIn(); // hiển thị thẻ div success
-                $('#num_checkin3').html(answer); // đặt kết quả trả về từ test.php vào thẻ div success
-
-            }
-        });
-        return false;
-    }
-
-    function fnResetCheckin() {
-        if (window.confirm("Bạn có thật sự muốn thiết lập check-in của đại biểu về trạng thái ban đầu?")) {
-            $.ajax({
-                type: "POST", // phương thức gởi đi
-                url: "/admin/invitee/resetcheckin", // nơi mà dữ liệu sẽ chuyển đến khi submit
-                data: "id=0", // giá trị post
-                success: function(answer) { // if everything goes well
-                    alert('Danh sách đại biểu check-in đã được thiết lập về vị trí ban đầu');
-                    location.reload();
-                }
-            });
-            return false;
-        }
-    }
-
-    function fnViewQR(id) {
-        $.ajax({
-            type: "POST", // phương thức gởi đi
-            url: "/admin/invitee/viewqr", // nơi mà dữ liệu sẽ chuyển đến khi submit
-            data: "id=" + id, // giá trị post
-            success: function(answer) { // if everything goes well
-                if (answer == "1") {
-                    $('div.error_message').html('<div id="message_pop_box" class="error_box" style="display: block;">Process Error !</div>');
-                } else {
-                    $('tbody.success').fadeIn(); // hiển thị thẻ div success
-                    $('tbody.success').html(answer); // đặt kết quả trả về từ test.php vào thẻ div success
-                }
-            }
-        });
-        return false;
-    }
-
-    function fnSmtpChange(o) {
-        console.log('o.value: ' + o.value);
-        smtp = o.value;
-
-    }
-
-    function fnLoadContentEmail() {
-        $.ajax({
-            type: "POST",
-            url: "/admin/invitee/findemailcontent",
-            data: "emailtmp=" + $("#emailtmp").val(),
-            dataType: "html",
-            success: function(html) {
-                if (html != '0') {
-                    $('#content_email').html(html);
-                }
-            }
-        });
-    }
-
-    function hoabinh_loading($show) {
-        if ($show == 1) {
-            $('#loadding_gh').show();
-        }
-        if ($show == 0) {
-            $('#loadding_gh').hide();
-        }
-    }
-
-    function fnAutoCheckin(val) {
-        $.ajax({
-            type: "POST",
-            url: "https://qr.websitehoinghi.com/manual/prinbyid",
-            data: "id=" + val,
-            dataType: "html",
-            success: function(html) {
-                if (html != '0') {
-                    if (html == 'error') {
-                        alert('Bạn không có quyền sử dụng chức năng này của hệ thống!');
-                        location.reload();
-                    } else {
-                        $('#print').html(html);
-                        fnPrint2();
-                        fnViewCheckinnum();
-                    }
-
-                    //$('#table_events222').ajax.reload();
-                }
-            }
-        });
-    }
-
-    function fnPrint2() {
-        $(document).ready(function() {
-            $("#print_card").print();
-        });
-    }
-</script>
 <style type="text/css">
     @media print {
 
@@ -505,6 +82,107 @@
         }
     }
 </style>
+<style type="text/css">
+    .checkin_box {
+        cursor: pointer;
+        position: relative;
+        float: left;
+        width: 100%;
+        height: auto;
+    }
+
+    .checkin_items {
+        position: absolute;
+        float: left;
+        width: 300px;
+        min-height: 50px;
+        height: auto;
+        left: 320px;
+        top: 0px;
+        background-color: darkcyan;
+        color: #fff;
+        border-radius: 5px;
+        padding: 10px 15px;
+        border: solid 1px #fff;
+        display: none;
+    }
+
+    /* .checkin_box:hover .checkin_items {
+                        display: block;
+                    } */
+
+    .checkin_box_reset {
+        position: relative;
+        float: left;
+        width: 100%;
+        height: auto;
+    }
+
+    .resetcheckinbox {
+        position: absolute;
+        float: left;
+        min-height: 30px;
+    }
+
+    .resetcheckinbox1 {
+        width: 100%;
+        clear: both;
+    }
+
+    .resetcheckinbox1 a {
+        background-color: red;
+        padding: 3px;
+        border-radius: 3px;
+        color: #fff;
+    }
+
+    .checkin-button-stat {
+        background: #00a65a !important;
+        padding: 10px;
+        color: #fff;
+        float: left;
+        border-radius: 5px;
+    }
+
+    .checkedInNumber {
+        font-size: 5rem;
+        color: red;
+    }
+
+    .list-checkedInByDelegate {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 30px;
+        row-gap: 30px;
+    }
+
+    .list-checkedInByDelegateItem {
+        display: flex;
+        justify-content: space-between;
+        flex-direction: column;
+        width: calc((100%/3) - 20px);
+
+    }
+
+    .list-checkedInByDelegateItem .delegateName {
+        flex: 2;
+        align-items: start;
+    }
+
+    .list-checkedInByDelegateItem .checkedInNumber {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        color: #00a65a;
+    }
+
+    .delegateName {
+        display: flex;
+        justify-content: start;
+        align-items: center;
+        column-gap: 10px;
+    }
+</style>
 <div id="loadding_gh" style="display:none;">
 </div>
 <input type="hidden" id="hdIDInvitee" name="hdIDInvitee" value="" />
@@ -514,107 +192,7 @@
             Khai báo danh mục » Danh mục khách mời</h3>
         <div class="row">
             <div class="col-md-4 col-sm-4 col-xs-12">
-                <style type="text/css">
-                    .checkin_box {
-                        cursor: pointer;
-                        position: relative;
-                        float: left;
-                        width: 100%;
-                        height: auto;
-                    }
 
-                    .checkin_items {
-                        position: absolute;
-                        float: left;
-                        width: 300px;
-                        min-height: 50px;
-                        height: auto;
-                        left: 320px;
-                        top: 0px;
-                        background-color: darkcyan;
-                        color: #fff;
-                        border-radius: 5px;
-                        padding: 10px 15px;
-                        border: solid 1px #fff;
-                        display: none;
-                    }
-
-                    /* .checkin_box:hover .checkin_items {
-                        display: block;
-                    } */
-
-                    .checkin_box_reset {
-                        position: relative;
-                        float: left;
-                        width: 100%;
-                        height: auto;
-                    }
-
-                    .resetcheckinbox {
-                        position: absolute;
-                        float: left;
-                        min-height: 30px;
-                    }
-
-                    .resetcheckinbox1 {
-                        width: 100%;
-                        clear: both;
-                    }
-
-                    .resetcheckinbox1 a {
-                        background-color: red;
-                        padding: 3px;
-                        border-radius: 3px;
-                        color: #fff;
-                    }
-
-                    .checkin-button-stat {
-                        background: #00a65a !important;
-                        padding: 10px;
-                        color: #fff;
-                        float: left;
-                        border-radius: 5px;
-                    }
-
-                    .checkedInNumber {
-                        font-size: 5rem;
-                        color: red;
-                    }
-
-                    .list-checkedInByDelegate {
-                        display: flex;
-                        flex-wrap: wrap;
-                        column-gap: 30px;
-                        row-gap: 30px;
-                    }
-
-                    .list-checkedInByDelegateItem {
-                        display: flex;
-                        justify-content: space-between;
-                        flex-direction: column;
-                        width: calc((100%/3) - 20px);
-
-                    }
-
-                    .list-checkedInByDelegateItem .delegateName {
-                        flex: 2;
-                        align-items: start;
-                    }
-
-                    .list-checkedInByDelegateItem .checkedInNumber {
-                        flex: 1;
-                        display: flex;
-                        justify-content: center;
-                        color: #00a65a;
-                    }
-
-                    .delegateName {
-                        display: flex;
-                        justify-content: start;
-                        align-items: center;
-                        column-gap: 10px;
-                    }
-                </style>
                 <div class="checkin_box">
                     <h2 class="checkin-button-stat fancy-box" data-fancybox data-src="#dialog-checkin-stat">
                         Checkin: <span id="inviteeCheckedInTotal">
@@ -847,6 +425,378 @@
         </div>
     </div>
 </div>
+
+
+<script type="text/javascript">
+    let listCheckedInByDelegateItem = '';
+    var inviteeCheckedInTotal = document.getElementById('inviteeCheckedInTotal');
+    var inviteeTotal = document.getElementById('inviteeTotal');
+
+    Pusher.logToConsole = true;
+
+    var pusher = new Pusher('d75e93f0b4304d5ebe5b', {
+        cluster: 'ap1'
+    });
+
+    function updateCheckedInChannel() {
+
+        let channel = pusher.subscribe('checkin-channel');
+        channel.bind('CheckinUpdated', function(data) {
+            // console.log('data', data);
+            updateTotals(data);
+            updateCheckedInByDelegate(data.checkedInStatByDelegate);
+            highlightUpdatedRow(data.id, data.checked_in);
+
+        });
+    }
+
+    updateCheckedInChannel()
+
+    function updateTotals(data) {
+        inviteeCheckedInTotal.textContent = data.inviteeCheckedInTotal;
+        inviteeTotal.textContent = data.inviteeTotal;
+    }
+
+    function updateCheckedInByDelegate(checkedInStatByDelegate) {
+        listCheckedInByDelegateItem = '';
+
+        checkedInStatByDelegate.map(function(item) {
+            listCheckedInByDelegateItem +=
+                `<li class="list-group-item list-checkedInByDelegateItem">
+                    <span class="checkedInNumber">${item.value}</span>
+                    <span class="delegateName">
+                        <i class="fa fa-check-circle"></i> ${item.delegate}:
+                    </span>
+                 </li>`
+        });
+
+        listCheckedInByDelegateItem = `<ul class="list-group list-checkedInByDelegate"> ${listCheckedInByDelegateItem} </ul`;
+
+        document.getElementById('dialog-checkin-stat-wrapper').innerHTML = listCheckedInByDelegateItem;
+    }
+
+    function highlightUpdatedRow(inviteeId, checkInStatus) {
+        if (!inviteeId) return;
+
+        const tableRow = document.querySelector(`tr[data-invitee-id="${inviteeId}"]`);
+        if (!tableRow) return;
+
+        const statusCell = tableRow.querySelector('input[type="checkbox"]');
+        statusCell.setAttribute('checked', checkInStatus);
+
+        // Visual feedback
+        tableRow.style.backgroundColor = '#d2f7e6';
+        setTimeout(() => {
+            tableRow.style.backgroundColor = '';
+        }, 1000);
+    }
+
+    function toggle(source) {
+        var strv3 = '';
+        checkboxes = document.getElementsByName('chkXoa');
+        for (var i = 0, n = checkboxes.length; i < n; i++) {
+            checkboxes[i].checked = source.checked;
+            if (source.checked == true) {
+                strv3 = strv3 + checkboxes[i].value + ',';
+            } else {
+                strv3 = '';
+            }
+
+        }
+        document.getElementById('hdIDInvitee').value = strv3;
+    }
+
+    function MaKHDel() {
+        var strv3 = '';
+        try {
+            for (var i = 0; i < document.getElementsByName('chkXoa').length; i++) {
+                if (document.getElementsByName('chkXoa')[i].checked == true) {
+                    strvalue = document.getElementsByName('chkXoa')[i].value;
+                    strv3 = strv3 + strvalue + ',';
+                }
+            }
+        } catch (e) {
+            strv3 = e.Message;
+        }
+
+        document.getElementById('hdIDInvitee').value = strv3;
+
+    }
+
+    function formatEmailListWithScroll(ids) {
+        return ids.map(id => `<li>- ${id}</li>`).join('');
+    }
+
+
+    function submitDetailsForm() {
+        $("#formId").submit();
+    }
+
+    async function fnSendMail() {
+        if (CheckKH_EMAIL_All()) {
+            let smtp = $("#smtp").val();
+
+            console.log(smtp);
+            // Lấy danh sách ID và mẫu email
+            let idInviteeList = $("#hdIDInvitee").val().trim(); // Danh sách ID
+            if (idInviteeList.endsWith(",")) {
+                idInviteeList = idInviteeList.slice(0, -1);
+            }
+            idInviteeList = idInviteeList.split(",");
+            console.log({
+                idInviteeList
+            });
+            const emailTemplate = $("#emailtmp").val(); // Mẫu email
+            let sentEmails = []; // Lưu danh sách email đã gửi thành công
+            // Cập nhật giao diện để hiển thị trạng thái "loading"
+            $('#sendemails').html(
+                `<span>Đang chuẩn bị gửi email... <i class="fa fa-spinner fa-spin"></i></span>`
+            );
+
+            // Hàm gửi email
+            async function sendEmail(id) {
+
+                let params = {
+                    txtIDs: id,
+                    tmp_email: emailTemplate,
+                    smtp,
+                    emailCC: $("#emailCC").val(),
+                    emailBCC: $("#emailBCC").val(),
+                };
+
+                console.log({
+                    params
+                });
+
+                try {
+                    const response = await $.ajax({
+                        type: "POST",
+                        url: "/admin/invitee/sendmail",
+                        data: params,
+                        dataType: "json",
+                    });
+
+                    // console.log({
+                    //     response
+                    // });
+
+                    //console.log(response.payload);
+
+
+                    if (response !== '0') {
+                        return `${response.payload}`;
+                    } else {
+                        throw new Error(`Lỗi gửi email cho ID: ${id}`);
+                    }
+                } catch (error) {
+                    console.log({
+                        error
+                    });
+
+                    throw new Error(`Lỗi mạng khi gửi email ID: ${id}`);
+                }
+            }
+
+            // Gửi email lần lượt
+            for (let i = 0; i < idInviteeList.length; i++) {
+                const currentId = idInviteeList[i];
+                try {
+                    const result = await sendEmail(currentId);
+                    console.log('result', result);
+
+                    // Lưu ID đã gửi thành công
+                    sentEmails.push(result);
+
+                    // Cập nhật giao diện trong quá trình gửi
+                    $('#sendemails').html(`
+                    <span>Đang gửi cho ID: ${result}... <i class="fa fa-spinner fa-spin"></i></span>     
+                `);
+                    $('#log-send-mail').html(`<span style="color:darkgreen;">Đã gửi đến ID:</span> <br/> 
+                    <div class="scrollable-list">
+                            ${formatEmailListWithScroll(sentEmails)}
+                    </div>`);
+                } catch (error) {
+                    console.error(error.message);
+                    $('#sendemails').append(
+                        `<br/><span style="color:red;">${error.message}</span>`
+                    );
+                }
+
+                await new Promise((resolve) => setTimeout(resolve, 3000));
+            }
+
+            // Kết thúc: Cập nhật giao diện khi hoàn tất
+            $('#sendemails').html(`
+            <button onclick="fnSendMail()" style="float: right; margin: 10px 0;" class="btn btn-primary" id="btnGui" name="btnGui">
+                <i class="fa fa-paper-plane" aria-hidden="true"></i> Send
+            </button>
+            <br/>
+        `);
+            $('#log-send-mail').html(`<span style="color:darkgreen;">Quá trình gửi hoàn tất.<br/>Đã gửi đến:
+            </span> <br/> 
+             <div class="scrollable-list">
+                    ${formatEmailListWithScroll(sentEmails)}
+             </div>`);
+        } else {
+            alert("Vui lòng kiểm tra danh sách email trước khi gửi!");
+        }
+    }
+
+    function fnCheckin(o) {
+
+        let inviteeId = o.dataset.invitee_id;
+        let checked = o.checked;
+
+        $.ajax({
+            type: "POST",
+            url: "/admin/invitee/checkin-invitee",
+            data: {
+                inviteeId,
+                checked
+            },
+            dataType: "json", // giá trị post
+            success: function(data) {
+                let payload = data.payload;
+                let inviteeStats = payload.inviteeStats;
+                inviteeCheckedInTotal.innerHTML = inviteeStats.inviteeCheckedInTotal;
+                inviteeTotal.innerHTML = inviteeStats.inviteeTotal;
+                updateCheckedInByDelegate(inviteeStats.checkedInStatByDelegate)
+
+            }
+        });
+        return false;
+    }
+
+
+    function DelAll() {
+        if (CheckKHDelAll()) {
+            var answer = confirm("Bạn có thật sự muốn xóa toàn bộ khách hàng đã chọn?");
+            if (!answer)
+                return;
+
+            hoabinh_loading(1);
+
+            $.getJSON("/admin/invitee/deleteall", "txtIDs=" + $("#hdIDInvitee").val(), function(msg) {
+                if (msg.errCode == "0") {
+                    //Search();
+                    $("#hdIDInvitee").val("");
+                }
+            });
+            hoabinh_loading(0);
+        } else {
+            return;
+        }
+
+
+    }
+
+    function CheckKH_EMAIL_All() {
+        if ($("#hdIDInvitee").val() == "") {
+            alert("Bạn phải chọn ít nhất một khách mời để gửi Email");
+            return false;
+        }
+        return true
+    };
+
+    function CheckKHDelAll() {
+        if ($("#hdIDInvitee").val() == "") {
+            alert("Bạn phải chọn ít nhất một khách mời để xóa");
+            return false;
+        }
+        return true
+    };
+
+
+    function fnResetCheckin() {
+        if (window.confirm("Bạn có thật sự muốn thiết lập check-in của đại biểu về trạng thái ban đầu?")) {
+            $.ajax({
+                type: "POST", // phương thức gởi đi
+                url: "/admin/invitee/resetcheckin", // nơi mà dữ liệu sẽ chuyển đến khi submit
+                data: "id=0", // giá trị post
+                success: function(answer) { // if everything goes well
+                    alert('Danh sách đại biểu check-in đã được thiết lập về vị trí ban đầu');
+                    location.reload();
+                }
+            });
+            return false;
+        }
+    }
+
+    function fnViewQR(id) {
+        $.ajax({
+            type: "POST", // phương thức gởi đi
+            url: "/admin/invitee/viewqr", // nơi mà dữ liệu sẽ chuyển đến khi submit
+            data: "id=" + id, // giá trị post
+            success: function(answer) { // if everything goes well
+                if (answer == "1") {
+                    $('div.error_message').html('<div id="message_pop_box" class="error_box" style="display: block;">Process Error !</div>');
+                } else {
+                    $('tbody.success').fadeIn(); // hiển thị thẻ div success
+                    $('tbody.success').html(answer); // đặt kết quả trả về từ test.php vào thẻ div success
+                }
+            }
+        });
+        return false;
+    }
+
+    function fnSmtpChange(o) {
+        console.log('o.value: ' + o.value);
+        smtp = o.value;
+
+    }
+
+    function fnLoadContentEmail() {
+        $.ajax({
+            type: "POST",
+            url: "/admin/invitee/findemailcontent",
+            data: "emailtmp=" + $("#emailtmp").val(),
+            dataType: "html",
+            success: function(html) {
+                if (html != '0') {
+                    $('#content_email').html(html);
+                }
+            }
+        });
+    }
+
+    function hoabinh_loading($show) {
+        if ($show == 1) {
+            $('#loadding_gh').show();
+        }
+        if ($show == 0) {
+            $('#loadding_gh').hide();
+        }
+    }
+
+    function fnAutoCheckin(val) {
+        $.ajax({
+            type: "POST",
+            url: "/manual/prinbyid",
+            data: "id=" + val,
+            dataType: "html",
+            success: function(html) {
+                if (html != '0') {
+                    if (html == 'error') {
+                        alert('Bạn không có quyền sử dụng chức năng này của hệ thống!');
+                        location.reload();
+                    } else {
+                        $('#print').html(html);
+                        fnPrint2();
+                        fnViewCheckinnum();
+                    }
+
+                    //$('#table_events222').ajax.reload();
+                }
+            }
+        });
+    }
+
+    function fnPrint2() {
+        $(document).ready(function() {
+            $("#print_card").print();
+        });
+    }
+</script>
 
 
 <script type="text/javascript">
