@@ -124,10 +124,6 @@ class ManualController extends Louis_Controller_Action
 
 	public function prinbyidAction()
 	{
-		if ($_SESSION["username_tmp"] == 'customer') {
-			echo 'error';
-			exit;
-		}
 		$this->_helper->viewRenderer->setNoRender(true);
 		$this->_helper->layout->disableLayout();
 		$params = $this->_request->getParams();
