@@ -2,9 +2,13 @@
 
 class ManualController extends Louis_Controller_Action
 {
+
+	protected $invitee;
+
 	public function init()
 	{
 		parent::init();
+		$this->invitee = new Model_Invitee();
 		/*
 															   *  $this->_helper->layout->setLayout('new');
 
@@ -122,92 +126,92 @@ class ManualController extends Louis_Controller_Action
 		}
 	}
 
-	public function prinbyidAction()
+	public function printByInviteeIdAction()
 	{
-		$this->_helper->viewRenderer->setNoRender(true);
-		$this->_helper->layout->disableLayout();
-		$params = $this->_request->getParams();
-		$id = $params['id'];
+		$this->_disableRendering();
+		$invitee = $this->_getInvitee();
 
-		$options = array();
-		$options = array(
-			'id' => $id
-		);
-		$mdlInvitee = new Model_Invitee();
-		$invitee = $mdlInvitee->get_one_where($options);
-
-
-		// 
-
-
-		if ($invitee != null) {
-			$data = array(
-				'checkedIn' => 1
-			);
-			$id22 = $mdlInvitee->update_where(
-				$data,
-				array('id' => $invitee['id'])
-			);
-
-			$og = strtolower($invitee->organization); //strtolower($mdlInvitee->vn_to_str($invitee->organization));
-			$fullname_low = strtolower($invitee->fullname); //strtolower($mdlInvitee->vn_to_str($invitee->fullname));
-
-			$sokytu_fullname = strlen($fullname_low);
-			$sokytu_og = strlen($og);
-			$fontsize_name = "font-size: 10px;";
-
-			$_delegate = $mdlInvitee->vn_to_title($invitee->delegate);
-			$fullname_u = strtoupper($invitee->fullname); //strtoupper($invitee->title).' '.strtoupper($invitee->fullname);
-
-			$arrfullname = explode(" ", $invitee['fullname']);
-			if (count($arrfullname) > 13) {
-				$fontsize_name = "font-size: 8px;";
-			}
-			$phone_address = '';
-			if ($invitee['phone'] != '') {
-				if ($invitee['address'] != '') {
-					$phone_address = $invitee['phone'] . ' | ' . $invitee['address'];
-				} else {
-					$phone_address = $invitee['phone'];
-				}
-			} else {
-				if ($invitee['address'] != '') {
-					$phone_address = $invitee['address'];
-				}
-			}
-
-			$delegateHTML = '<span style="text-align:center;!important;display: block;margin-top: 5px!important;margin-bottom: 3px!important;font-size: 21px;"><b>' . $invitee['delegate'] . '</b></span>';
-			if ($invitee['delegate'] == 'EMPTY') {
-				$delegateHTML = '';
-			}
-
-			if ($invitee->fk_event == '59') {
-				$html .= '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
-			<div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
-				<div style="padding-left:35px!important;padding-right:35px!important;">  
-				<span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;font-size:150%"><b>' . $invitee['title'] . ' ' . $invitee['fullname'] . '</b></span>
-				<span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">' . $invitee['organization'] . ' ' . $invitee['country'] . '</span>      
-				</div>
-			</div>
-							   </div>';
-			} else {
-
-				$html .= '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
-			<div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
-				<div style="padding-left:35px!important;padding-right:35px!important;">' . $delegateHTML .
-					'<span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;"><b>' . $invitee['title'] . ' ' . $invitee['fullname'] . '</b></span>
-				<span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">' . $invitee['organization'] . ' ' . $invitee['country'] . '</span>
-				<span style="text-align:center;!important;display: block;margin-top: 5px!important;font-size: 13px;"><b>' . $invitee['code'] . '</b></span>         
-				</div>
-			</div>
-							   </div>';
-			}
-
-
-			echo $html;
-		} else {
+		if (!$invitee) {
 			echo '0';
+			return;
 		}
+
+		$this->_updateCheckedInStatus($invitee);
+		$html = $this->_generatePrintHtml($invitee);
+		echo $html;
+	}
+
+	private function _getInvitee()
+	{
+		$id = $this->_request->getParam('id');
+		return $this->invitee->get_one($id);
+	}
+
+	private function _updateCheckedInStatus($invitee)
+	{
+		return $this->invitee->update_where(
+			['checkedIn' => 1],
+			['id' => $invitee['id']]
+		);
+	}
+
+	private function _generatePrintHtml($invitee)
+	{
+		$delegateHTML = $this->_getDelegateHtml($invitee);
+
+		if ($invitee->fk_event == '59') {
+			return $this->_getEvent59Html($invitee);
+		}
+
+		return $this->_getDefaultEventHtml($invitee, $delegateHTML);
+	}
+
+
+	private function _getDelegateHtml($invitee)
+	{
+		if ($invitee['delegate'] == 'EMPTY') {
+			return '';
+		}
+
+		return '<span style="text-align:center;!important;display: block;margin-top: 5px!important;margin-bottom: 3px!important;font-size: 21px;">
+        <b>' . $invitee['delegate'] . '</b>
+    </span>';
+	}
+
+	private function _getEvent59Html($invitee)
+	{
+		return '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
+        <div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
+            <div style="padding-left:35px!important;padding-right:35px!important;">  
+                <span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;font-size:150%">
+                    <b>' . $invitee['title'] . ' ' . $invitee['fullname'] . '</b>
+                </span>
+                <span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">
+                    ' . $invitee['organization'] . ' ' . $invitee['country'] . '
+                </span>      
+            </div>
+        </div>
+    </div>';
+	}
+
+	private function _getDefaultEventHtml($invitee, $delegateHTML)
+	{
+		return '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
+        <div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
+            <div style="padding-left:35px!important;padding-right:35px!important;">' .
+			$delegateHTML .
+			'<span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;">
+                    <b>' . $invitee['title'] . ' ' . $invitee['fullname'] . '</b>
+                </span>
+                <span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">
+                    ' . $invitee['organization'] . ' ' . $invitee['country'] . '
+                </span>
+                <span style="text-align:center;!important;display: block;margin-top: 5px!important;font-size: 13px;">
+                    <b>' . $invitee['code'] . '</b>
+                </span>         
+            </div>
+        </div>
+    </div>';
 	}
 
 	public function checkinautoAction()

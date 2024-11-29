@@ -16,7 +16,6 @@ class AdminInviteeController extends Louis_Controller_Action
     //https://github.com/endroid/qr-code?tab=readme-ov-file
     public function indexAction()
     {
-
         try {
             if (isset($_SESSION["eventid"])) {
                 $emailtemp = new Model_Emailtemplate();

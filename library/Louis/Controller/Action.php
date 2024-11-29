@@ -1,13 +1,14 @@
 <?php
-class Louis_Controller_Action extends Zend_Controller_Action{
-	
+class Louis_Controller_Action extends Zend_Controller_Action
+{
+
 	protected $_lang;
 	protected $_db;
 	protected $_dbAsem;
 	protected $_userID;
 	protected $_currentUrl;
 	protected $_currentPage;
-/*
+	/*
 	public function preDispatch() {
 		  $moduleName = $this->_request->getModuleName();
 		  $controllerName  = $this->_request->getControllerName();
@@ -28,69 +29,74 @@ class Louis_Controller_Action extends Zend_Controller_Action{
    //co the chen template mo rong
    
    */
-   public function init(){
-	   $db = Zend_Db_Table::getDefaultAdapter();
-	   $this->_db = $db;
+	public function init()
+	{
+		$db = Zend_Db_Table::getDefaultAdapter();
+		$this->_db = $db;
 
-	 
-	// aactive multi db
-	//     $session = Zend_Registry::get('session');
-	//    $this->_dbAsem = $session->dbApp;
-	   
-	//    	try {
-    //   $this->_dbAsem->query("SET SQL_MODE = ''");
-    // } catch (Exception $e) {
-	//     echo 'Không thể kết nối CSDL';
-	//     die();
-    // 	}
-	   
-	   $moduleName = $this->_request->getModuleName();
-	   $controllerName = $this->_request->getControllerName();
-	   $actionName = $this->_request->getActionName();
-	   $routerName = $moduleName . '-'.$controllerName.'-'.$actionName;
-	
-	  
-	   	$identity = Zend_Auth::getInstance()->getIdentity();
-	   	if($identity){
-		  $this->_userID = $identity->id;  	
-	   	}
-	   	 
-	   	$this->view->userID = $this->_userID;
-	   	
+
+		// aactive multi db
+		//     $session = Zend_Registry::get('session');
+		//    $this->_dbAsem = $session->dbApp;
+
+		//    	try {
+		//   $this->_dbAsem->query("SET SQL_MODE = ''");
+		// } catch (Exception $e) {
+		//     echo 'Không thể kết nối CSDL';
+		//     die();
+		// 	}
+
+		$moduleName = $this->_request->getModuleName();
+		$controllerName = $this->_request->getControllerName();
+		$actionName = $this->_request->getActionName();
+		$routerName = $moduleName . '-' . $controllerName . '-' . $actionName;
+
+
+		$identity = Zend_Auth::getInstance()->getIdentity();
+		if ($identity) {
+			$this->_userID = $identity->id;
+		}
+
+		$this->view->userID = $this->_userID;
+
 		$lang =  Zend_Registry::get('lang');
-	    $this->view->lang = $lang;
-			 
-		$front = Zend_Controller_Front::getInstance(); 
-	   	$this->_currentUrl = 'http://' .
-	   	$front->getRequest()->getHttpHost() .
-	   	$front->getRequest()->getRequestUri();		
-	$this->view->currentUrl = $this->_currentUrl;
-	$currentUrl = new Zend_Session_Namespace('currentUrl');
-	   	if($actionName != 'filters'){
-	   	$currentUrl->currentUrl = $this->_currentUrl;
-	   	}
-	$this->_currentPage = $front->getRequest()->getRequestUri();
-			 
-	$param_redirect =  $this->_request->getParam('redirect');
-	if($param_redirect != null){
-		echo $this->_redirect($param_redirect);
+		$this->view->lang = $lang;
+
+		$front = Zend_Controller_Front::getInstance();
+		$this->_currentUrl = 'http://' .
+			$front->getRequest()->getHttpHost() .
+			$front->getRequest()->getRequestUri();
+		$this->view->currentUrl = $this->_currentUrl;
+		$currentUrl = new Zend_Session_Namespace('currentUrl');
+		if ($actionName != 'filters') {
+			$currentUrl->currentUrl = $this->_currentUrl;
+		}
+		$this->_currentPage = $front->getRequest()->getRequestUri();
+
+		$param_redirect =  $this->_request->getParam('redirect');
+		if ($param_redirect != null) {
+			echo $this->_redirect($param_redirect);
+		}
+
+
+		$cd = $front->getControllerDirectory();
+		$moduleNames = array_keys($cd);
+		$getModuleErrorName = array_pop($moduleNames);
+		$page = $this->getRequest()->getRequestUri();
+		//echo $routerName;
+
+
 	}
-	
-	 
-		   	$cd = $front->getControllerDirectory();
-		   	$moduleNames = array_keys($cd);
-		   	$getModuleErrorName = array_pop($moduleNames);
-		   	$page = $this->getRequest()->getRequestUri();
-		   //echo $routerName;
-		   
-	   	
-   }
-   
-   public function preDispatch() {
-	  $uri = Zend_Controller_Front::getInstance()->getRequest()->getRequestUri();
-	   Zend_Registry::set('uri', $uri);
 
-	 
-	   }
+	public function preDispatch()
+	{
+		$uri = Zend_Controller_Front::getInstance()->getRequest()->getRequestUri();
+		Zend_Registry::set('uri', $uri);
+	}
 
+	public function _disableRendering()
+	{
+		$this->_helper->viewRenderer->setNoRender(true);
+		$this->_helper->layout->disableLayout();
+	}
 }
