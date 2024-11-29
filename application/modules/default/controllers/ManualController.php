@@ -139,8 +139,7 @@ class ManualController extends Louis_Controller_Action
 
 		// 
 
-		//Zend_Debug::dump($invitee->fk_event);
-		// 		die;
+
 		if ($invitee != null) {
 			$data = array(
 				'checkedIn' => 1

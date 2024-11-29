@@ -444,8 +444,8 @@
         channel.bind('CheckinUpdated', function(data) {
             // console.log('data', data);
             updateTotals(data);
-            updateCheckedInByDelegate(data.checkedInStatByDelegate);
             highlightUpdatedRow(data.id, data.checked_in);
+            updateCheckedInByDelegate(data.checkedInStatByDelegate);
 
         });
     }
@@ -642,29 +642,25 @@
         }
     }
 
-    function fnCheckin(o) {
-
+    async function fnCheckin(o) {
         let inviteeId = o.dataset.invitee_id;
         let checked = o.checked;
 
-        $.ajax({
+        const data = await $.ajax({
             type: "POST",
             url: "/admin/invitee/checkin-invitee",
             data: {
                 inviteeId,
                 checked
             },
-            dataType: "json", // giá trị post
-            success: function(data) {
-                let payload = data.payload;
-                let inviteeStats = payload.inviteeStats;
-                inviteeCheckedInTotal.innerHTML = inviteeStats.inviteeCheckedInTotal;
-                inviteeTotal.innerHTML = inviteeStats.inviteeTotal;
-                updateCheckedInByDelegate(inviteeStats.checkedInStatByDelegate)
-
-            }
+            dataType: "json"
         });
-        return false;
+
+        let payload = data.payload;
+        let inviteeStats = payload.inviteeStats;
+        inviteeCheckedInTotal.innerHTML = inviteeStats.inviteeCheckedInTotal;
+        inviteeTotal.innerHTML = inviteeStats.inviteeTotal;
+        updateCheckedInByDelegate(inviteeStats.checkedInStatByDelegate);
     }
 
 
@@ -768,33 +764,52 @@
         }
     }
 
-    function fnAutoCheckin(val) {
-        $.ajax({
-            type: "POST",
-            url: "/manual/prinbyid",
-            data: "id=" + val,
-            dataType: "html",
-            success: function(html) {
-                if (html != '0') {
-                    if (html == 'error') {
-                        alert('Bạn không có quyền sử dụng chức năng này của hệ thống!');
-                        location.reload();
-                    } else {
-                        $('#print').html(html);
-                        fnPrint2();
-                        fnViewCheckinnum();
-                    }
+    async function fnAutoCheckin(o, inviteeId) {
+        try {
+            const html = await $.ajax({
+                type: "POST",
+                url: "/manual/prinbyid",
+                data: "id=" + inviteeId,
+                dataType: "html",
+            });
 
-                    //$('#table_events222').ajax.reload();
+            if (html != '0') {
+                if (html == 'error') {
+                    alert('Bạn không có quyền sử dụng chức năng này của hệ thống!');
+                    location.reload();
+                } else {
+                    await checkInviteeStatus(inviteeId)
+                    //prepare print
+                    await setDataPrint(html);
+                    await fnPrint();
                 }
             }
-        });
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    async function setDataPrint(html) {
+        await $('#print').html(html);
+    }
+
+    async function checkInviteeStatus(inviteeId) {
+        const checkbox = document.querySelector(`input[data-invitee_id="${inviteeId}"]`);
+        const isChecked = checkbox.checked;
+        if (!isChecked) {
+            checkbox.checked = true;
+            await fnCheckin(checkbox)
+        }
     }
 
     function fnPrint2() {
         $(document).ready(function() {
             $("#print_card").print();
         });
+    }
+
+    async function fnPrint() {
+        await $("#print_card").print();
     }
 </script>
 
