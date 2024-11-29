@@ -10,19 +10,18 @@ class ManualController extends Louis_Controller_Action
 		parent::init();
 		$this->invitee = new Model_Invitee();
 		/*
-															   *  $this->_helper->layout->setLayout('new');
+	*  $this->_helper->layout->setLayout('new');
 
-																  $this->view->headLink()->setStylesheet(TEMPLATE_URL. '/default/css/news.css');
+		$this->view->headLink()->setStylesheet(TEMPLATE_URL. '/default/css/news.css');
 
-																  $this->view->headScript()->appendFile('/public/templates/news2017/default/js/custom-rec.js');
-																  $this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/uploadifive/uploadifive.css');
+		$this->view->headScript()->appendFile('/public/templates/news2017/default/js/custom-rec.js');
+		$this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/uploadifive/uploadifive.css');
 
-																	  */
+			*/
 	}
 
 	public function indexAction()
 	{
-
 		// tôi muốn lấy giá trị trả về từ action của controller AdminInviteeController
 
 		// Gửi sự kiện qua Pusher

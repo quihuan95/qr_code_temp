@@ -24,23 +24,21 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap
     }
 
 
-    // protected function _initLog()
-    // {
-    // // Đường dẫn tới file log
-    // $logFilePath = APPLICATION_PATH . '/logs/application.log';
+    protected function _initLog()
+    {
+        $log = new Zend_Log();
+        $writer = new Zend_Log_Writer_Stream(APPLICATION_PATH . '/../logs/application.log');
+        $log->addWriter($writer);
 
-    // // Kiểm tra xem thư mục logs có tồn tại không, nếu không thì tạo
-    // if (!file_exists(dirname($logFilePath))) {
-    //     mkdir(dirname($logFilePath), 0777, true);
-    // }
+        // Lọc log theo môi trường
+        $environment = APPLICATION_ENV;
+        if ($environment === 'production') {
+            $log->addFilter(new Zend_Log_Filter_Priority(Zend_Log::CRIT));
+        }
 
-    // // Tạo writer và logger
-    // $writer = new Zend_Log_Writer_Stream($logFilePath);
-    // $logger = new Zend_Log($writer);
-
-    // // Lưu logger vào Registry để dùng toàn cục
-    // Zend_Registry::set('log', $logger);
-    // }
+        Zend_Registry::set('log', $log);
+        return $log;
+    }
 
 
     protected function _initSearch()

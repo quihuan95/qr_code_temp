@@ -16,6 +16,8 @@ tests/Zend/Paginator/_files/test-write-tmp.sqlite
 vendor/*
 application/configs/application.ini
 public/index.php
+/public/index.php
+logs/application.log
 public/file_excel/*
 backup/*
 composer.lock
