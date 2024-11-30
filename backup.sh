@@ -36,7 +36,7 @@ aws s3 cp ${FILEPATH} s3://${DIGITALOCEAN_SPACE}/${DB}-${DATESTAMP}.sql.gz --end
 echo "`date +%Y-%m-%d_%H:%M:%S` :: Finish backup"
 
 # Xóa các file backup trên DigitalOcean Spaces đã quá $DAYS_KEEP ngày
-echo "`date +%Y-%m-%d_%H:%M:%S` :: Đang xóa các file backup trên DigitalOcean Spaces quá $DAYS_KEEP ngày"
+echo "`date +%Y-%m-%d_%H:%M:%S` :: Đang xóa các file backup trên DigitalOcean Spaces quá $DAYS_KEEP ngày."
 aws s3 ls s3://${DIGITALOCEAN_SPACE}/ --endpoint-url=${DO_SPACES_ENDPOINT} | while read -r line; do
     # Lấy ngày và tên file
     fileDate=$(echo $line | awk '{print $1}')
