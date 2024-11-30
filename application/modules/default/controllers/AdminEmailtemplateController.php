@@ -118,7 +118,7 @@ class AdminEmailtemplateController extends Louis_Controller_Action
         $data = array(
             'title' =>  $params['txtTieude'],
             'contents' =>  $params['txtNoidung'],
-            'fk_event' =>  $_SESSION["eventid"],
+            'fk_event' =>  $this->session->event['id'],
             'create_date' =>  strtotime(date("m/d/Y H:i:s")),
             'status' =>  0
         );

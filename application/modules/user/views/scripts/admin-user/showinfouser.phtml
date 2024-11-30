@@ -1,14 +1,14 @@
-<?php if($this->identity == null) { ?>
+<?php if ($this->identity == null) { ?>
     <!--<p>To log in <a href='/admin/user/login'>click here</a></p>-->
     <?php //$this->_forward('/admin/user/login'); 
-	 //   $this->_redirector = Zend_Controller_Action_HelperBroker::getStaticHelper('redirector');
- //   $this->_redirector->gotoUrl('/admin/user/login'); 
-	    
-    ?>
-<?php }else{ ?>
-    <span class="">
-									<strong style="font-weight: bold;color: #fff;font-size: large;">Sự kiện: <?php echo $_SESSION['event_name'];?></strong>
+    //   $this->_redirector = Zend_Controller_Action_HelperBroker::getStaticHelper('redirector');
+    //   $this->_redirector->gotoUrl('/admin/user/login'); 
 
-								</span>
-							
-		<?php } ?>					
+    ?>
+<?php } else { ?>
+    <span class="">
+        <strong style="font-weight: bold;color: #fff;font-size: large;">Sự kiện: <?php echo $this->session->event['name']; ?></strong>
+
+    </span>
+
+<?php } ?>

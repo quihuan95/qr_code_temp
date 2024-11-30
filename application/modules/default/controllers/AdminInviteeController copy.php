@@ -13,18 +13,18 @@ class AdminInviteeController extends Louis_Controller_Action
     {
 
         try {
-            if (isset($_SESSION["eventid"])) {
+            if (isset($this->session->event['id'])) {
                 $emailtemp = new Model_Emailtemplate();
                 $mdlinvitee_type = new Model_Inviteetype();
 
                 //$keywords = $this->_request->getParam('txtSearch');
 
-                $evid = $_SESSION["eventid"];
+                $evid = $this->session->event['id'];
                 $options = array(
                     'fk_event' => $evid
                     // 'fullname' => $keywords
                 );
-                // Zend_Debug::dump($_SESSION["eventid"]);
+                // Zend_Debug::dump($this->session->event['id']);
                 // die;
                 $result = $this->_rec->get_details($options);
 
@@ -52,7 +52,7 @@ class AdminInviteeController extends Louis_Controller_Action
     public function checkinnum2Action()
     {
         $mdlinvitee = new Model_Invitee();
-        $evid = $_SESSION["eventid"];
+        $evid = $this->session->event['id'];
         $options = array(
             'fk_event' => $evid,
             'checkedIn' => 1
@@ -80,7 +80,7 @@ class AdminInviteeController extends Louis_Controller_Action
         $_lstDelegate = '<ul>';
         $mdlinvitee = new Model_Invitee();
         $mdlinvitee_type = new Model_Inviteetype();
-        $evid = $_SESSION["eventid"];
+        $evid = $this->session->event['id'];
 
         $options_2 = array(
             'fk_event' => $evid
@@ -120,7 +120,7 @@ class AdminInviteeController extends Louis_Controller_Action
 
     public function resetcheckinAction()
     {
-        $evid = $_SESSION["eventid"];
+        $evid = $this->session->event['id'];
 
         $invitee = new Model_Invitee();
         $invitee->update_checkin_all($evid);
@@ -135,12 +135,12 @@ class AdminInviteeController extends Louis_Controller_Action
         $mdlinvitee = new Model_Invitee();
         //$qrcode=$mdlinvitee->generateRandomString();
 
-        $evid = $_SESSION["eventid"];
+        $evid = $this->session->event['id'];
         $options = array(
             'fk_event' => $evid
         );
 
-        $this->view->valEvents = $_SESSION["event_name"];
+        $this->view->valEvents = $this->session->event['name'];
         $this->view->invitee_type = $invitee_type = $mdlinvitee_type->get_details();
         $this->view->title = $title = $mdltitle->get_details($options);
         //$this->view->qrcode=$qrcode;
@@ -187,8 +187,8 @@ class AdminInviteeController extends Louis_Controller_Action
         $mdlInvitee = new Model_Invitee();
         $mdltitle = new Model_Title();
         $mdlinvitee_type = new Model_Inviteetype();
-        $valEvents = $_SESSION["event_name"];
-        $evid = $_SESSION["eventid"];
+        $valEvents = $this->session->event['name'];
+        $evid = $this->session->event['id'];
         $options = array(
             'id' => $id
         );
@@ -259,7 +259,7 @@ class AdminInviteeController extends Louis_Controller_Action
 
         $params = $this->_request->getParams();
 
-        $events_id = $_SESSION["eventid"];
+        $events_id = $this->session->event['id'];
         $invitee = new Model_Invitee();
 
         $rand = $invitee->generateRandomString();
@@ -305,7 +305,7 @@ class AdminInviteeController extends Louis_Controller_Action
 
         $params = $this->_request->getParams();
 
-        $events_id = $_SESSION["eventid"];
+        $events_id = $this->session->event['id'];
         $invitee = new Model_Invitee();
 
         $rand = $invitee->generateRandomString();
@@ -414,7 +414,7 @@ class AdminInviteeController extends Louis_Controller_Action
 
     public function checkincustomAction()
     {
-        if ($_SESSION["username_tmp"] == 'customer') {
+        if ($this->session->event['lead'] == 'customer') {
             $this->_helper->json(array("error" => true, "message" => "Bạn không có quyền sử dụng chức năng này của hệ thống!", "data" => array()));
         }
         $this->_helper->viewRenderer->setNoRender(true);

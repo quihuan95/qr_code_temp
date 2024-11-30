@@ -65,15 +65,19 @@ class User_AdminUserController extends Louis_Controller_Action
                 $authAdapter->setIdentity($data['username']);
                 $authAdapter->setCredential(md5($data['password']));
                 if ($data['eventlist'] != '17') { //17
-                    $_SESSION["eventid"] = $data['eventlist'];
+                    //  $this->session->event['id'] = $data['eventlist'];
                     $mdlEvn = new Model_Events();
-                    $events_options = array(
-                        'id' => $data['eventlist']
-                    );
-                    $evn = $mdlEvn->get_one_where($events_options);
-                    $_SESSION["event_name"] = $evn->eventname;
-                    $_SESSION["event_address"] = $evn->address;
-                    $_SESSION["username_tmp"] = $data['username'];
+                    $event = $mdlEvn->get_one($data['eventlist']);
+                    //  $this->session->event['name'] = $event->eventname;
+                    // $this->session->event['address'] = $event->address;
+                    // $this->session->event['lead'] = $data['username'];
+                    // save zend session
+                    $this->session->set('event', [
+                        'id' => $data['eventlist'],
+                        'name' => $event->eventname,
+                        'address' => $event->address,
+                        'lead' => $data['username']
+                    ]);
                     $result = $authAdapter->authenticate();
                     //  Zend_Debug::dump($data);
                     //die();
@@ -129,6 +133,10 @@ class User_AdminUserController extends Louis_Controller_Action
 
         $info = new Louis_System_Info();
         $info->destroyInfo();
+
+        if ($this->session->event) {
+            $this->session->clear();
+        }
         $this->_helper->redirector('login', 'user', 'admin');
     }
 

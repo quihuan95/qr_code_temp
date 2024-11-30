@@ -65,7 +65,7 @@ class AdminImportController extends Louis_Controller_Action
         $mdl_invitee = new Model_Invitee();
 
 
-        $events_id = $_SESSION["eventid"];
+        $events_id = $this->session->event['id'];
 
         $options2 = array('fk_event' => $events_id);
         $options = array('id' => $events_id);
@@ -170,7 +170,7 @@ class AdminImportController extends Louis_Controller_Action
 
         $path = 'public/file_excel/';
         $filename = rand(0, 100000);
-        $events_id = $_SESSION["eventid"];
+        $events_id = $this->session->event['id'];
         if ($_FILES['file']['name'] != NULL) { // Đã chọn file
             //print_r($_FILES);
             //die;
@@ -238,8 +238,8 @@ class AdminImportController extends Louis_Controller_Action
                                 $mdlInvitee = new Model_Invitee();
                                 $mdltitle = new Model_Title();
                                 $mdlinvitee_type = new Model_Inviteetype();
-                                $valEvents = $_SESSION["event_name"];
-                                $evid = $_SESSION["eventid"];
+                                $valEvents = $this->session->event['name'];
+                                $evid = $this->session->event['id'];
                                 $options = array(
                                     'code' => $code,
                                     'fk_event' => $evid
@@ -316,7 +316,7 @@ class AdminImportController extends Louis_Controller_Action
 
         $path = 'file_excel/';
         $filename = rand(0, 100000);
-        $events_id = $_SESSION["eventid"];
+        $events_id = $this->session->event['id'];
         if ($_FILES['file']['name'] != NULL) { // Đã chọn file
             // print_r($_FILES);
             // die;

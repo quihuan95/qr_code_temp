@@ -10,7 +10,7 @@ class AdminInviteetypeController extends Louis_Controller_Action
 
 	public function indexAction()
 	{
-		$evid = $_SESSION["eventid"];
+		$evid = $this->session->event['id'];
 		$options = array(
 			'fk_event' => $evid
 			// 'fullname' => $keywords
@@ -55,7 +55,7 @@ class AdminInviteetypeController extends Louis_Controller_Action
 		//Zend_Debug::dump($params);
 		//die;
 		$data = array(
-			'fk_event' => $_SESSION["eventid"],
+			'fk_event' => $this->session->event['id'],
 			'name' =>  $params['txtTenloaikhachmoi'],
 			'notes' =>  $params['txtGhichu'],
 			'create_date' =>  strtotime(date("m/d/Y H:i:s"))
@@ -80,7 +80,7 @@ class AdminInviteetypeController extends Louis_Controller_Action
 		//die;
 
 		$data = array(
-			'fk_event' => $_SESSION["eventid"],
+			'fk_event' => $this->session->event['id'],
 			'name' => $params['txtTenloaikhachmoi'],
 			'notes' => $params['txtGhichu']
 		);

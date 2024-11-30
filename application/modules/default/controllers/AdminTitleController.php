@@ -10,7 +10,7 @@ class AdminTitleController extends Louis_Controller_Action
 
 	public function indexAction()
 	{
-		$events_id = $_SESSION["eventid"];
+		$events_id = $this->session->event['id'];
 		$options = array();
 		$options = array(
 			'fk_event' => $events_id
@@ -50,7 +50,7 @@ class AdminTitleController extends Louis_Controller_Action
 
 		$position = new Model_Title();
 		$params = $this->_request->getParams();
-		$events_id = $_SESSION["eventid"];
+		$events_id = $this->session->event['id'];
 
 		$data = array(
 			'fk_event' =>  $events_id,

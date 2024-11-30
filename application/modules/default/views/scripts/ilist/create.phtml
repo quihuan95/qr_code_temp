@@ -1,5 +1,5 @@
 <?php
-if ($_SESSION["username_tmp"] == 'customer') {
+if ($this->session->event['lead'] == 'customer') {
     header("Location: https://qr.websitehoinghi.com/ilist/mess");
     exit;
 }
@@ -150,9 +150,9 @@ if ($_SESSION["username_tmp"] == 'customer') {
                                 <?php if (count($this->title) > 0) { ?>
                                     <?php
                                     foreach ($this->title as $val):
-                                        ?>
+                                    ?>
                                         <option value="<?php echo $val['name']; ?>"><?php echo $val['name']; ?></option>
-                                    <?php endforeach;
+                                <?php endforeach;
                                 } ?>
                             </select>
                             <input type="hidden" name="txtTitle" id="txtTitle" value="">
@@ -230,9 +230,9 @@ if ($_SESSION["username_tmp"] == 'customer') {
                                 <?php if (count($this->invitee_type) > 0) { ?>
                                     <?php
                                     foreach ($this->invitee_type as $val):
-                                        ?>
+                                    ?>
                                         <option value="<?php echo $val['name']; ?>"><?php echo $val['name']; ?></option>
-                                    <?php endforeach;
+                                <?php endforeach;
                                 } ?>
                             </select>
                             <input type="hidden" name="txtLoaiKhachmoi" id="txtLoaiKhachmoi" value="Delegate">

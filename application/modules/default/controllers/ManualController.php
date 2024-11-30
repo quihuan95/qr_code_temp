@@ -235,7 +235,7 @@ class ManualController extends Louis_Controller_Action
 		if ($invitee != null) {
 			$options_list = array(
 				'qrcode' => $invitee->qrcode,
-				'fk_event' => $_SESSION["eventid"]
+				'fk_event' => $this->session->event['id']
 			);
 			$invitee_list = $mdlInvitee->get_details($options_list);
 
@@ -283,7 +283,7 @@ class ManualController extends Louis_Controller_Action
 					</td>
 				 </tr>';
 
-				if ($_SESSION["eventid"] == '59') {
+				if ($this->session->event['id'] == '59') {
 					$print_card = '
 				<tr>
 					  <td colspan="2" style="vertical-align: middle;width: 100%;">
@@ -385,16 +385,16 @@ class ManualController extends Louis_Controller_Action
 			}
 
 
-			$inviteeCheckedInTotal = $mdlInvitee->getInviteeCheckedInTotal($_SESSION["eventid"]);
-			$inviteeTotal = $mdlInvitee->getInviteeTotal($_SESSION["eventid"]);
-			$checkedInStatByDelegate = $mdlInvitee->getCheckedInStatByDelegate($_SESSION["eventid"]);
+			$inviteeCheckedInTotal = $mdlInvitee->getInviteeCheckedInTotal($this->session->event['id']);
+			$inviteeTotal = $mdlInvitee->getInviteeTotal($this->session->event['id']);
+			$checkedInStatByDelegate = $mdlInvitee->getCheckedInStatByDelegate($this->session->event['id']);
 
 			//push realtime
 			try {
 				//code...
 				$this->_helper->Pusher()->trigger('checkin-channel', 'CheckinUpdated', [
 					'id' => $invitee->qrcode,
-					'name' => $_SESSION["eventid"],
+					'name' => $this->session->event['id'],
 					'inviteeCheckedInTotal' => $inviteeCheckedInTotal,
 					'inviteeTotal' => $inviteeTotal,
 					'checkedInStatByDelegate' => $checkedInStatByDelegate,

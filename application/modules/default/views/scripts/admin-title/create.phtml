@@ -1,5 +1,5 @@
 <?php
-if ($_SESSION["username_tmp"] == 'customer') {
+if ($this->session->event['lead'] == 'customer') {
     header("Location: https://qr.websitehoinghi.com/admin/pages/index");
     exit;
 }

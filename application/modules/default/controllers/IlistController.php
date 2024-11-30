@@ -21,13 +21,13 @@ class IlistController extends Louis_Controller_Action
     {
         $this->view->headTitle('Invitee List');
         try {
-            if (isset($_SESSION["eventid"])) {
+            if (isset($this->session->event['id'])) {
                 $emailtemp = new Model_Emailtemplate();
                 $mdlinvitee_type = new Model_Inviteetype();
 
                 //$keywords = $this->_request->getParam('txtSearch');
 
-                $evid = $_SESSION["eventid"];
+                $evid = $this->session->event['id'];
                 $options = array(
                     'fk_event' => $evid
                     // 'fullname' => $keywords
@@ -56,9 +56,7 @@ class IlistController extends Louis_Controller_Action
             echo 'Caught exception: ', $e->getMessage(), "\n";
         }
     }
-    public function messAction()
-    {
-    }
+    public function messAction() {}
     public function ilistviewdetailAction()
     {
         $this->_helper->viewRenderer->setNoRender(true);
@@ -184,13 +182,9 @@ class IlistController extends Louis_Controller_Action
         }
     }
 
-    public function viewAction()
-    {
-    }
+    public function viewAction() {}
 
-    public function responseAction()
-    {
-    }
+    public function responseAction() {}
     public function createAction()
     {
         $this->view->headTitle('New Registration');
@@ -199,7 +193,7 @@ class IlistController extends Louis_Controller_Action
         $mdlinvitee = new Model_Invitee();
         //$qrcode=$mdlinvitee->generateRandomString();
 
-        $evid = $_SESSION["eventid"];
+        $evid = $this->session->event['id'];
         $options = array(
             'fk_event' => $evid
         );
@@ -220,7 +214,7 @@ class IlistController extends Louis_Controller_Action
           }*/
         $ID_No = '';
 
-        $this->view->valEvents = $_SESSION["event_name"];
+        $this->view->valEvents = $this->session->event['name'];
         $this->view->total_inv = $ID_No;
         $this->view->invitee_type = $invitee_type = $mdlinvitee_type->get_details($options);
         $this->view->title = $title = $mdltitle->get_details($options);
@@ -233,7 +227,7 @@ class IlistController extends Louis_Controller_Action
 
         $params = $this->_request->getParams();
 
-        $events_id = $_SESSION["eventid"];
+        $events_id = $this->session->event['id'];
         $invitee = new Model_Invitee();
 
         $rand = $invitee->generateRandomString();

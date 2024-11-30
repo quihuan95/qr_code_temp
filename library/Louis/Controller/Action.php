@@ -8,6 +8,7 @@ class Louis_Controller_Action extends Zend_Controller_Action
 	protected $_userID;
 	protected $_currentUrl;
 	protected $_currentPage;
+	protected $session;
 	/*
 	public function preDispatch() {
 		  $moduleName = $this->_request->getModuleName();
@@ -31,6 +32,8 @@ class Louis_Controller_Action extends Zend_Controller_Action
    */
 	public function init()
 	{
+		$this->session = new Louis_Session('event');
+		$this->view->session = $this->session;
 		$db = Zend_Db_Table::getDefaultAdapter();
 		$this->_db = $db;
 

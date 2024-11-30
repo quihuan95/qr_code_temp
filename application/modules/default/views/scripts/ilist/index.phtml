@@ -99,7 +99,7 @@
     function fnAutoCheckin(val) {
         $.ajax({
             type: "POST",
-            url: "/manual/prinbyid",
+            url: "/manual/print-by-invitee-id",
             data: "id=" + val,
             dataType: "html",
             success: function(html) {
