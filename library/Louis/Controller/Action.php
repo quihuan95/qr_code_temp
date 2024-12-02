@@ -1,4 +1,7 @@
 <?php
+
+use Louis\Service\PushService;
+
 class Louis_Controller_Action extends Zend_Controller_Action
 {
 
@@ -9,6 +12,8 @@ class Louis_Controller_Action extends Zend_Controller_Action
 	protected $_currentUrl;
 	protected $_currentPage;
 	protected $session;
+	protected $invitee;
+	protected $pushService;
 	/*
 	public function preDispatch() {
 		  $moduleName = $this->_request->getModuleName();
@@ -34,10 +39,11 @@ class Louis_Controller_Action extends Zend_Controller_Action
 	{
 		$this->session = new Louis_Session('event');
 		$this->view->session = $this->session;
+		$this->pushService = new PushService();
 		$db = Zend_Db_Table::getDefaultAdapter();
 		$this->_db = $db;
 
-
+		$this->invitee = new Model_Invitee();
 		// aactive multi db
 		//     $session = Zend_Registry::get('session');
 		//    $this->_dbAsem = $session->dbApp;
@@ -101,5 +107,26 @@ class Louis_Controller_Action extends Zend_Controller_Action
 	{
 		$this->_helper->viewRenderer->setNoRender(true);
 		$this->_helper->layout->disableLayout();
+	}
+
+	protected function pushCheckinUpdate($invitee)
+	{
+		$eventId = $this->session->event['id'];
+		$inviteeStats = $this->invitee->getInviteeStats($eventId);
+		try {
+			$this->_helper->Pusher()->trigger('checkin-channel', 'CheckinUpdated', [
+				'id' => $invitee->qrcode,
+				'name' => $eventId,
+				'inviteeCheckedInTotal' => $inviteeStats['inviteeCheckedInTotal'],
+				'inviteeTotal' => $inviteeStats['inviteeTotal'],
+				'checkedInStatByDelegate' => $inviteeStats['checkedInStatByDelegate'],
+				'checked_in' => $invitee->checkedIn
+			]);
+		} catch (\Exception $e) {
+			// Log error but don't break flow
+			error_log($e->getMessage());
+		}
+
+		return $inviteeStats;
 	}
 }

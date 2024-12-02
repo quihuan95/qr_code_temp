@@ -23,6 +23,9 @@
     "autoload": {
         "psr-0": {
             "Zend_": "library/"
+        },
+        "psr-4": {
+            "Louis\\": "library/Louis/"
         }
     },
     "include-path": [

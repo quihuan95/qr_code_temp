@@ -1,4 +1,5 @@
 <?php
+
 class Louis_Session
 {
 

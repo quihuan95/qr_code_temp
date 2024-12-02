@@ -111,7 +111,7 @@ $this->headScript()->appendScript($inlineScript); ?>
         if (!tableRow) return;
 
         const statusCell = tableRow.querySelector('input[type="checkbox"]');
-        statusCell.setAttribute('checked', checkInStatus);
+        statusCell.checked = checkInStatus === "1" || checkInStatus === true;
 
         // Visual feedback
         tableRow.style.backgroundColor = '#d2f7e6';
@@ -139,22 +139,42 @@ $this->headScript()->appendScript($inlineScript); ?>
             }
         });
     }*/
-    function fnAutoCheckin(val) {
-        $.ajax({
-            type: "POST",
-            url: "/manual/print-by-invitee-id",
-            data: "id=" + val,
-            dataType: "html",
-            success: function(html) {
-                if (html != '0') {
-                    $('#print').html(html);
-                    fnPrint2();
-                    //fnPrint2();
-                    // fnViewCheckinnum();
-                    //$('#table_events222').ajax.reload();
+    async function fnAutoCheckin(o, inviteeId) {
+        try {
+            const html = await $.ajax({
+                type: "POST",
+                url: "/manual/print-by-invitee-id",
+                data: "id=" + inviteeId,
+                dataType: "html",
+            });
+
+            if (html != '0') {
+                if (html == 'error') {
+                    alert('Bạn không có quyền sử dụng chức năng này của hệ thống!');
+                    location.reload();
+                } else {
+                    await checkInviteeStatus(inviteeId)
+                    //prepare print
+                    await setDataPrint(html);
+                    await fnPrint();
                 }
             }
-        });
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    async function checkInviteeStatus(inviteeId) {
+        const checkbox = document.querySelector(`input[data-invitee_id="${inviteeId}"]`);
+        const isChecked = checkbox.checked;
+        if (!isChecked) {
+            checkbox.checked = true;
+            await fnCheckin(checkbox)
+        }
+    }
+
+    async function setDataPrint(html) {
+        await $('#print').html(html);
     }
 
     function fnPrint2() {
@@ -163,13 +183,8 @@ $this->headScript()->appendScript($inlineScript); ?>
         });
     }
 
-
-
-    function fnPrint() {
-        //
-        $(document).ready(function() {
-            $("#print_card").print();
-        });
+    async function fnPrint() {
+        await $("#print_card").print();
     }
 
     function fnViewQR(id) {
@@ -224,16 +239,18 @@ $this->headScript()->appendScript($inlineScript); ?>
         return false;
     }
 
-    function fnCheckinCustom(v, id) {
-        $.getJSON("/admin/invitee/checkincustom", "txtIDs=" + v + "," + id, function(data) {
-            //alert(data);
-            //console.log(data['data']['txtIDs']);
-            //console.log(data['data'][0]);
-            if (data['data'][0] == 0) {
-                $('#lbl_' + data['data'][1]).html('<label><input onclick="fnCheckinCustom(1,' + data['data'][1] + ')" checked="" type="checkbox" class="ace"><span class="lbl"></span></label>');
-            } else {
-                $('#lbl_' + data['data'][1]).html('<label><input onclick="fnCheckinCustom(0,' + data['data'][1] + ')" type="checkbox" class="ace"><span class="lbl"></span></label>');
-            }
+    async function fnCheckin(o) {
+        let inviteeId = o.dataset.invitee_id;
+        let checked = o.checked;
+
+        const data = await $.ajax({
+            type: "POST",
+            url: "/admin/invitee/checkin-invitee",
+            data: {
+                inviteeId,
+                checked
+            },
+            dataType: "json"
         });
     }
 
@@ -406,6 +423,12 @@ if ($this->products != null) {
 <script type="text/javascript" src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
 <script type="text/javascript">
     $(document).ready(function() {
-        $('#table_events222').DataTable();
+        $('#table_events222').DataTable({
+            "pageLength": 1000,
+            "lengthMenu": [
+                [10, 25, 50, 100, -1], // Số dòng hiển thị (-1 là "All")
+                [10, 25, 50, 100, "All"] // Hiển thị tương ứng
+            ],
+        });
     });
 </script>

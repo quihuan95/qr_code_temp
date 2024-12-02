@@ -7,7 +7,6 @@ class AdminInviteeController extends Louis_Controller_Action
     public function init()
     {
         parent::init();
-        $this->invitee = new Model_Invitee();
         $this->view->headScript()->appendFile('https://code.jquery.com/jquery-1.9.1.js');
         $this->view->headScript()->appendFile('https://js.pusher.com/8.2.0/pusher.min.js');
         $this->view->headScript()->appendFile('https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js');
@@ -710,11 +709,9 @@ class AdminInviteeController extends Louis_Controller_Action
         $inviteeId = $params["inviteeId"];
         $checked = $params["checked"] == "true" ? 1 : 0;
 
-        $this->invitee->save(['checkedIn' => $checked], $inviteeId);
-        $eventId = $this->session->event['id'];
-
-        // $mdlInvitee = $this->invitee->get_one($inviteeId);
-        $inviteeStats = $this->invitee->getInviteeStats($eventId);
+        $invitee = $this->invitee->save(['checkedIn' => $checked], $inviteeId, true);
+        // Push realtime update
+        $inviteeStats = $this->pushService->pushCheckinUpdate($invitee);
 
         $this->_helper->json(array(
             "success" => true,

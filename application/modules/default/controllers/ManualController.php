@@ -8,7 +8,6 @@ class ManualController extends Louis_Controller_Action
 	public function init()
 	{
 		parent::init();
-		$this->invitee = new Model_Invitee();
 		/*
 	*  $this->_helper->layout->setLayout('new');
 
@@ -384,29 +383,12 @@ class ManualController extends Louis_Controller_Action
 				echo $html;
 			}
 
-
-			$inviteeCheckedInTotal = $mdlInvitee->getInviteeCheckedInTotal($this->session->event['id']);
-			$inviteeTotal = $mdlInvitee->getInviteeTotal($this->session->event['id']);
-			$checkedInStatByDelegate = $mdlInvitee->getCheckedInStatByDelegate($this->session->event['id']);
-
-			//push realtime
-			try {
-				//code...
-				$this->_helper->Pusher()->trigger('checkin-channel', 'CheckinUpdated', [
-					'id' => $invitee->qrcode,
-					'name' => $this->session->event['id'],
-					'inviteeCheckedInTotal' => $inviteeCheckedInTotal,
-					'inviteeTotal' => $inviteeTotal,
-					'checkedInStatByDelegate' => $checkedInStatByDelegate,
-					'checked_in' => true
-				]);
-			} catch (\Exception $e) {
-				echo $e->getMessage();
-			}
+			$this->pushService->pushCheckinUpdate($invitee);
 		} else {
 			echo '0';
 		}
 	}
+
 
 	// Code cũ hàm checkinAuto sao lưu ngày 18/11
 	/*public function checkinautoAction(){

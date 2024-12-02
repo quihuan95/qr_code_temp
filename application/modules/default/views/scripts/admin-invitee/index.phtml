@@ -450,7 +450,7 @@ $this->headScript()->appendScript($inlineScript); ?>
 
         let channel = pusher.subscribe('checkin-channel');
         channel.bind('CheckinUpdated', function(data) {
-            // console.log('data', data);
+            console.log('data', data);
             updateTotals(data);
             highlightUpdatedRow(data.id, data.checked_in);
             updateCheckedInByDelegate(data.checkedInStatByDelegate);
@@ -490,7 +490,7 @@ $this->headScript()->appendScript($inlineScript); ?>
         if (!tableRow) return;
 
         const statusCell = tableRow.querySelector('input[type="checkbox"]');
-        statusCell.setAttribute('checked', checkInStatus);
+        statusCell.checked = checkInStatus === "1" || checkInStatus === true;
 
         // Visual feedback
         tableRow.style.backgroundColor = '#d2f7e6';

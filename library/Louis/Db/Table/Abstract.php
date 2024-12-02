@@ -30,8 +30,6 @@ class Louis_Db_Table_Abstract extends Zend_Db_Table_Abstract
 		// }
 	}
 
-
-
 	public function get_array_value(array $array, $key)
 	{
 		if (array_key_exists($key, $array)) {
@@ -51,8 +49,7 @@ class Louis_Db_Table_Abstract extends Zend_Db_Table_Abstract
 		foreach ($where as $key => $val):
 			$select->where("$key = ?", $val);
 		endforeach;
-		$items = $this->fetchRow($select);
-		return $items;
+		return $this->fetchRow($select);
 	}
 
 	public function update_where($data, array $arrs)
@@ -112,7 +109,7 @@ class Louis_Db_Table_Abstract extends Zend_Db_Table_Abstract
 		return count($this->fetchAll($this->select()));
 	}
 
-	public function save($data = array(), $id = null)
+	public function save($data = array(), $id = null, $return = false)
 	{
 		if ($id != null) {
 			$where = array("id" => $id);
@@ -150,6 +147,10 @@ class Louis_Db_Table_Abstract extends Zend_Db_Table_Abstract
 					}
 				}
 			}
+			if ($return) {
+				return $this->get_one($id);
+			}
+			return $id;
 		} else {
 			$row = $this->createRow();
 			foreach ($data as $key => $val):

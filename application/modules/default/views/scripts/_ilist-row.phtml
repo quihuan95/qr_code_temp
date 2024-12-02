@@ -1,10 +1,6 @@
 ﻿<?php
-$_checkin = '';
-if ($this->checkedIn != '0') {
-    $_checkin = '<div id="lbl_' . $this->id . '"><label><input onclick="fnCheckinCustom(1,' . $this->id . ')" checked type="checkbox" class="ace" /><span class="lbl"></span></label></div>';
-} else {
-    $_checkin = '<div id="lbl_' . $this->id . '"><label><input onclick="fnCheckinCustom(0,' . $this->id . ')" type="checkbox" class="ace" /><span class="lbl"></span></label></div>';
-}
+$_checkin = '<div id="lbl_' . $this->id . '"><label><input onclick="fnCheckin(this)" data-invitee_id="' . $this->id . '" ' . (($this->checkedIn != "0") ? " checked" : "") . ' type="checkbox" class="ace" /><span class="lbl"></span></label></div>';
+
 $orderid = $this->id - 7900;
 ?>
 <tr data-invitee-id="<?php echo $this->qrcode; ?>">
@@ -26,7 +22,7 @@ $orderid = $this->id - 7900;
     <td style="text-align:left;vertical-align: middle;"><?php echo $this->email; ?></td>
     <td style="text-align: center;vertical-align: middle;"><?php echo $_checkin; ?></td>
     <td style="text-align: center;vertical-align: middle;">
-        <a title="Print" onclick="fnAutoCheckin(<?php echo $this->id; ?>)" href="javascript:void(0);"><i
+        <a title="Print" onclick="fnAutoCheckin(this,<?php echo $this->id; ?>)" href="javascript:void(0);"><i
                 style="font-size: large;margin: 0 5px;" style="font-size: large;" class="fa fa-print"
                 aria-hidden="true"></i></a>
         <a style="cursor:pointer" data-toggle="modal" data-target="#defaultModal" onclick="fnViewQR(<?php echo $this->id; ?>)"
