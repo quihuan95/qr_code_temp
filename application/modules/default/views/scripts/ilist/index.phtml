@@ -76,7 +76,50 @@
         }
     }
 </style>
+<?php
+$environment = APPLICATION_ENV;
+$PUSHER_APP_KEY = PUSHER_APP_KEY;
+$inlineScript = <<<JS
+    let environment = '{$environment}';
+    let PUSHER_APP_KEY = '{$PUSHER_APP_KEY}';
+    Pusher.logToConsole = environment == 'developer' ? 'true' : 'false';
+
+    var pusher = new Pusher(PUSHER_APP_KEY, {
+        cluster: 'ap1'
+    });
+JS;
+$this->headScript()->appendScript($inlineScript); ?>
+
 <script type="text/javascript">
+    function updateCheckedInChannel() {
+
+        let channel = pusher.subscribe('checkin-channel');
+        channel.bind('CheckinUpdated', function(data) {
+            console.log('data', data);
+            highlightUpdatedRow(data.id, data.checked_in);
+
+        });
+    }
+
+    updateCheckedInChannel()
+
+
+    function highlightUpdatedRow(inviteeId, checkInStatus) {
+        if (!inviteeId) return;
+
+        const tableRow = document.querySelector(`tr[data-invitee-id="${inviteeId}"]`);
+        if (!tableRow) return;
+
+        const statusCell = tableRow.querySelector('input[type="checkbox"]');
+        statusCell.setAttribute('checked', checkInStatus);
+
+        // Visual feedback
+        tableRow.style.backgroundColor = '#d2f7e6';
+        setTimeout(() => {
+            tableRow.style.backgroundColor = '';
+        }, 1000);
+    }
+
     window.onload = function() {
         $("#txtMatheEdit").focus();
         //setInterval(function(){ fnAutoCheckin(); }, 100);

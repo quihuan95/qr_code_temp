@@ -14,9 +14,9 @@ class Zend_Controller_Action_Helper_Pusher extends Zend_Controller_Action_Helper
         ];
 
         $this->pusher = new Pusher(
-            getenv('PUSHER_APP_KEY') ?: 'd75e93f0b4304d5ebe5b',
-            getenv('PUSHER_APP_SECRET') ?: 'd4e8a0d6c1b9630771f8',
-            getenv('PUSHER_APP_ID') ?: '1902425',
+            getenv('PUSHER_APP_KEY') ?: PUSHER_APP_KEY,
+            getenv('PUSHER_APP_SECRET') ?: PUSHER_APP_SECRET,
+            getenv('PUSHER_APP_ID') ?: PUSHER_APP_ID,
             $options
         );
     }

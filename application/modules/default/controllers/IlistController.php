@@ -6,6 +6,7 @@ class IlistController extends Louis_Controller_Action
         parent::init();
         $this->_rec = new Model_Invitee();
         $this->view->headScript()->appendFile('https://code.jquery.com/jquery-1.9.1.js');
+        $this->view->headScript()->appendFile('https://js.pusher.com/8.2.0/pusher.min.js');
         /*
          *  $this->_helper->layout->setLayout('new');
 

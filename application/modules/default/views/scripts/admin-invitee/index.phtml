@@ -426,17 +426,25 @@
     </div>
 </div>
 
+<?php
+$environment = APPLICATION_ENV;
+$PUSHER_APP_KEY = PUSHER_APP_KEY;
+$inlineScript = <<<JS
+    let environment = '{$environment}';
+    let PUSHER_APP_KEY = '{$PUSHER_APP_KEY}';
+    Pusher.logToConsole = environment == 'developer' ? 'true' : 'false';
+
+    var pusher = new Pusher(PUSHER_APP_KEY, {
+        cluster: 'ap1'
+    });
+JS;
+$this->headScript()->appendScript($inlineScript); ?>
 
 <script type="text/javascript">
     let listCheckedInByDelegateItem = '';
     var inviteeCheckedInTotal = document.getElementById('inviteeCheckedInTotal');
     var inviteeTotal = document.getElementById('inviteeTotal');
 
-    Pusher.logToConsole = true;
-
-    var pusher = new Pusher('d75e93f0b4304d5ebe5b', {
-        cluster: 'ap1'
-    });
 
     function updateCheckedInChannel() {
 

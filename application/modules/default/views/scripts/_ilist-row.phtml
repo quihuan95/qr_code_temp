@@ -7,7 +7,7 @@ if ($this->checkedIn != '0') {
 }
 $orderid = $this->id - 7900;
 ?>
-<tr>
+<tr data-invitee-id="<?php echo $this->qrcode; ?>">
     <!--<td style="text-align:center;vertical-align: middle;"><?php echo $orderid; ?></td>-->
     <td style="text-align:center;vertical-align: middle;">
         <?php if ($this->fk_event == '45') { ?>
