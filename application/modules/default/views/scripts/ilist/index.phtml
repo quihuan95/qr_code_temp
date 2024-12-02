@@ -82,7 +82,7 @@ $PUSHER_APP_KEY = PUSHER_APP_KEY;
 $inlineScript = <<<JS
     let environment = '{$environment}';
     let PUSHER_APP_KEY = '{$PUSHER_APP_KEY}';
-    Pusher.logToConsole = environment == 'developer' ? 'true' : 'false';
+    Pusher.logToConsole = environment == 'developer' ? true : false;
 
     var pusher = new Pusher(PUSHER_APP_KEY, {
         cluster: 'ap1'
