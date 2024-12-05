@@ -64,6 +64,38 @@
         padding: .1cm 9px;
         cursor: pointer;
     }
+
+    .widget-toolbar {
+        float: none;
+    }
+
+    .checkin_toolbar_wrapper {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .checkin_action_button {
+        order: 1;
+        flex: 1;
+        display: flex;
+        align-items: center;
+    }
+
+    .resetcheckinbox1 {
+        order: 3;
+        flex: 1;
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        column-gap: 10px;
+    }
+
+    .checkin_stats {
+        order: 2;
+        flex: 1;
+        display: flex;
+        justify-content: center;
+    }
 </style>
 <style type="text/css">
     @media print {
@@ -86,12 +118,13 @@
     .checkin_box {
         cursor: pointer;
         position: relative;
-        float: left;
+        display: flex;
+        justify-content: center;
         width: 100%;
         height: auto;
     }
 
-    .checkin_items {
+    /* .checkin_items {
         position: absolute;
         float: left;
         width: 300px;
@@ -105,7 +138,7 @@
         padding: 10px 15px;
         border: solid 1px #fff;
         display: none;
-    }
+    } */
 
     /* .checkin_box:hover .checkin_items {
                         display: block;
@@ -124,9 +157,8 @@
         min-height: 30px;
     }
 
-    .resetcheckinbox1 {
-        width: 100%;
-        clear: both;
+    .resetcheckinbox1 li {
+        list-style-type: none;
     }
 
     .resetcheckinbox1 a {
@@ -142,6 +174,7 @@
         color: #fff;
         float: left;
         border-radius: 5px;
+        margin-top: 0px;
     }
 
     .checkedInNumber {
@@ -190,8 +223,8 @@
     <div class="col-xs-12">
         <h3 class="header smaller lighter blue">
             Khai báo danh mục » Danh mục khách mời</h3>
-        <div class="row">
-            <div class="col-md-4 col-sm-4 col-xs-12">
+        <div class="checkin_toolbar_wrapper">
+            <div class="checkin_stats">
 
                 <div class="checkin_box">
                     <h2 class="checkin-button-stat fancy-box" data-fancybox data-src="#dialog-checkin-stat">
@@ -200,14 +233,8 @@
                         <span id="inviteeTotal">
                             <?php echo $this->inviteeTotal; ?></span>
                     </h2>
-                    <div class="checkin_items">
-                        <div id="num_checkin3">
-                        </div>
-                    </div>
                 </div>
-                <div class="resetcheckinbox1">
-                    <a onclick="fnResetCheckin();" href="javascript:void(0);">Reset Checkin</a>
-                </div>
+
 
                 <div id="dialog-checkin-stat" style="display:none;width:1200px;">
                     <div id="dialog-checkin-stat-wrapper">
@@ -226,58 +253,33 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-2 col-sm-2 col-xs-12">
-                <!--<form id="formId" name="formId" action="https://qr.websitehoinghi.com/admin/invitee/">-->
-                <!--<input type="text" style="float:left;width: 85%;" id="txtSearch" name="txtSearch" value="" class="form-control"/>
-                                                    <button onclick="submitDetailsForm()" type="button" style="float:left;padding: 2px 8px;" class="btn"><i class="fa fa-search" aria-hidden="true"></i></button>-->
-                <!--</form>-->
+            <div class="resetcheckinbox1">
 
-
+                <li><a class="btn btn-danger btn-sm" onclick="fnResetCheckin();" href="avascript:void(0);"><i
+                            class="ace-icon fa fa-refresh bigger-120"></i> Reset Checkin</a></li>
+                <li>
+                    <a class="btn btn-danger btn-sm" title="Xóa" onclick="DelAll()" href="javascript:void(0);"><i
+                            class="ace-icon fa fa-trash-o bigger-120"></i> Xóa các dòng đã chọn</a>
+                </li>
+                <li><a class="btn btn-primary btn-sm" style="cursor:pointer" data-toggle="modal" data-target="#hanoi05day"><i
+                            class="fa fa-paper-plane" aria-hidden="true"></i> Gửi Email</a></li>
             </div>
-            <div class="col-md-6 col-sm-6 col-xs-12">
-                <p style="text-align: right;">
+            <div class="checkin_action_button">
 
-                    <!--
+                <!--
                                                     <a class="btn btn-info btn-sm" style="margin-right: 5px;" href="javascript:void(0);">Import Excel</a>
                                                     <a class="btn btn-info btn-sm" href="/admin/invitee/create">Thêm mới</a>
                                                     -->
                 <div class="widget-toolbar no-border">
-                    <a style="padding: 0 5px;" class="btn btn-info btn-sm" href="/admin/invitee/create">Thêm mới</a>
-                    <a style="padding: 0 5px;" class="btn btn-info btn-sm" href="/admin/import"><i
+                    <a style="padding: 0 5px;" class="btn btn-primary btn-sm" href="/admin/invitee/create"><i
+                            class="fa fa-plus" aria-hidden="true"></i> Thêm mới</a>
+                    <a style="padding: 0 5px;" class="btn btn-primary btn-sm" href="/admin/import"><i
                             class="fa fa-file-excel-o" aria-hidden="true"></i> Import</a>
-                    <a style="padding: 0 5px;" class="btn btn-info btn-sm" href="/admin/import/export"><i
+                    <a style="padding: 0 5px;" class="btn btn-primary btn-sm" href="/admin/import/export"><i
                             class="fa fa-file-excel-o" aria-hidden="true"></i> Export</a>
-                    <button class="btn btn-xs btn-info2 dropdown-toggle" data-toggle="dropdown" aria-expanded="true">
-                        Thao tác
-                        <i class="ace-icon fa fa-chevron-down icon-on-right"></i>
-                    </button>
 
-                    <ul class="dropdown-menu dropdown-yellow dropdown-menu-right dropdown-caret dropdown-close">
-                        <!--<li>
-                                                            <a href="#"><i class="fa fa-file-excel-o" aria-hidden="true"></i> Import</a>
-                                                        </li>-->
-
-                        <!--
-                                                        <li>
-                                                            <a href="#"><i class="fa fa-file-excel-o" aria-hidden="true"></i> Export</a>
-                                                        </li>
-                                                        -->
-
-                        <li>
-                            <a style="cursor:pointer" data-toggle="modal" data-target="#hanoi05day"><i
-                                    class="fa fa-paper-plane" aria-hidden="true"></i> Gửi Email</a>
-                        </li>
-
-                        <li class="divider"></li>
-
-                        <li>
-                            <a title="Xóa" onclick="DelAll()" href="javascript:void(0);"><i
-                                    class="ace-icon fa fa-trash-o bigger-120"></i> Xóa các dòng đã chọn</a>
-                        </li>
-                    </ul>
 
                 </div>
-                </p>
             </div>
         </div>
         <p style="margin-top: 1px;width: 100%;"></p>
