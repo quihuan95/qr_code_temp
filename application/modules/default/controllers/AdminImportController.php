@@ -64,7 +64,6 @@ class AdminImportController extends Louis_Controller_Action
         $mdl_event = new Model_Events();
         $mdl_invitee = new Model_Invitee();
 
-
         $events_id = $this->session->event['id'];
 
         $options2 = array('fk_event' => $events_id);
@@ -110,7 +109,6 @@ class AdminImportController extends Louis_Controller_Action
         );
         $stt = 0;
         $i = 0;
-
 
 
         for ($i = 0; $i < $leng_invitee; $i++) {
