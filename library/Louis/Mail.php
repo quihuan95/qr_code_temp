@@ -66,6 +66,78 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		return $sent;
 	}
 
+
+	public function sendViaApi($from, $from_name, $to, $subject, $message)
+	{
+		// $payload = [
+		// 	'sending_server' => 13,
+		// 	'from' => [
+		// 		'email' => 'webmaster@hoabinh-group.com',
+		// 		'name' => $from_name
+		// 	],
+		// 	'to' => [
+		// 		'email' => $to
+		// 	],
+		// 	'subject' => $subject,
+		// 	'content' => [
+		// 		'type' => 'text/html',
+		// 		'value' => $message
+		// 	]
+		// ];
+
+		$payload = array(
+			'sending_server' => 13,
+			'email' => $to,
+			'from_email' =>  $from,
+			'from_name' => $from_name,
+			'subject' => $subject,
+			'reply_to' => 'webmaster@hoabinh-group.com',
+			'addCC' => [
+				[
+					'dh.qt1@hoabinh-group.com',
+					'Quỳnh Anh'
+				]
+			],
+			'template' => $message
+		);
+
+		// Add CC recipients if present
+		// $cc = $this->get_array_value($options, "cc");
+		// if ($cc) {
+		// 	$payload['cc'] = array_map(function ($email) {
+		// 		return ['email' => trim($email)];
+		// 	}, $cc);
+		// }
+
+		// // Add BCC recipients if present
+		// $bcc = $this->get_array_value($options, "bcc");
+		// if ($bcc) {
+		// 	$payload['bcc'] = array_map(function ($email) {
+		// 		return ['email' => trim($email)];
+		// 	}, $bcc);
+		// }
+
+		// // Add reply-to if present
+		// $reply = $this->get_array_value($options, "reply");
+		// if ($reply) {
+		// 	$payload['reply_to'] = ['email' => $reply];
+		// }
+
+		$ch = curl_init('https://hoabinhclub.com/api/email/service');
+		curl_setopt($ch, CURLOPT_POST, 1);
+		curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, [
+			'Content-Type: application/json'
+		]);
+
+		$response = curl_exec($ch);
+		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		curl_close($ch);
+
+		return $httpCode >= 200 && $httpCode < 300;
+	}
+
 	public function send_test($to, $subject, $template, $options)
 	{
 

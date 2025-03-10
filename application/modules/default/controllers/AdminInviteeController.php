@@ -658,19 +658,20 @@ class AdminInviteeController extends Louis_Controller_Action
         $louismail = new Louis_Mail();
 
         if (APPLICATION_ENV == 'production') {
-            return $louismail->send(
-                $smtpConfig->SmtpHost,
-                $smtpConfig->ssl,
-                $smtpConfig->SmtpUsername,
-                $smtpConfig->SmtpPassword,
-                $smtpConfig->Port,
-                $mailParams['from'],
-                $mailParams['from_name'],
-                trim($recipientEmail),
-                $mailParams['subject'],
-                $content,
-                $this->getEmailOptions($params)
-            );
+            // return $louismail->send(
+            //     $smtpConfig->SmtpHost,
+            //     $smtpConfig->ssl,
+            //     $smtpConfig->SmtpUsername,
+            //     $smtpConfig->SmtpPassword,
+            //     $smtpConfig->Port,
+            //     $mailParams['from'],
+            //     $mailParams['from_name'],
+            //     trim($recipientEmail),
+            //     $mailParams['subject'],
+            //     $content,
+            //     $this->getEmailOptions($params)
+            // );
+            return $louismail->sendViaApi($mailParams['from'], $mailParams['from_name'], trim($recipientEmail), $mailParams['subject'], $content);
         }
 
         return $louismail->send_test(

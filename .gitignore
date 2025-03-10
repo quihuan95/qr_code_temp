@@ -29,3 +29,4 @@ bin/parallel-lint
 .idea
 .vscode
 docker-compose.yml
+backup.sh
