@@ -67,7 +67,7 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 	}
 
 
-	public function sendViaApi($from, $from_name, $to, $subject, $message)
+	public function sendViaApi($from, $from_name, $to, $subject, $message, $options)
 	{
 		// $payload = [
 		// 	'sending_server' => 13,
@@ -94,8 +94,12 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 			'reply_to' => 'webmaster@hoabinh-group.com',
 			'addCC' => [
 				[
-					'dh.qt1@hoabinh-group.com',
-					'Quỳnh Anh'
+					'hn@hoabinh-group.com',
+					'Ms. Nhung'
+				],
+				[
+					'quynhanhle.hn12@gmail.com',
+					'Ms. Quỳnh Anh'
 				]
 			],
 			'template' => $message

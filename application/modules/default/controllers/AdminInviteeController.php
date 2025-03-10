@@ -671,7 +671,7 @@ class AdminInviteeController extends Louis_Controller_Action
             //     $content,
             //     $this->getEmailOptions($params)
             // );
-            return $louismail->sendViaApi($mailParams['from'], $mailParams['from_name'], trim($recipientEmail), $mailParams['subject'], $content);
+            return $louismail->sendViaApi($mailParams['from'], $mailParams['from_name'], trim($recipientEmail), $mailParams['subject'], $content,  $this->getEmailOptions($params));
         }
 
         return $louismail->send_test(
