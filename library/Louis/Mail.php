@@ -85,13 +85,40 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		// 	]
 		// ];
 
+		// private function getEmailOptions($params)
+		// {
+		// 	$options = [];
+		// 	if ($params['emailCC']) {
+		// 		$options['cc'] = explode(',', $params['emailCC']);
+		// 	}
+		// 	if ($params['emailBCC']) {
+		// 		$options['bcc'] = explode(',', $params['emailBCC']);
+		// 	}
+
+		// 	return $options;
+		// }
+
+		$options['addCC'] = array_map(function ($recipient) {
+			return [
+				$recipient['email'],
+				$recipient['email']
+			];
+		}, $options['cc']);
+
+		$options['addBCC'] = array_map(function ($recipient) {
+			return [
+				$recipient['email'],
+				$recipient['email']
+			];
+		}, $options['bcc']);
+
 		$payload = array(
 			'sending_server' => 13,
 			'email' => $to,
 			'from_email' =>  $from,
 			'from_name' => $from_name,
 			'subject' => $subject,
-			'reply_to' => 'webmaster@hoabinh-group.com',
+			'reply_to' => 'hn@hoabinh-group.com',
 			'addCC' => [
 				[
 					'hn@hoabinh-group.com',

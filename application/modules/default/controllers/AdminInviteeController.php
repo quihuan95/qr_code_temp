@@ -613,6 +613,7 @@ class AdminInviteeController extends Louis_Controller_Action
         if ($params['emailBCC']) {
             $options['bcc'] = explode(',', $params['emailBCC']);
         }
+
         return $options;
     }
 
