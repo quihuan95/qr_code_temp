@@ -98,19 +98,19 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		// 	return $options;
 		// }
 
-		$options['addCC'] = array_map(function ($recipient) {
-			return [
-				$recipient['email'],
-				$recipient['email']
-			];
-		}, $options['cc']);
+		// $options['addCC'] = array_map(function ($recipient) {
+		// 	return [
+		// 		$recipient['email'],
+		// 		$recipient['email']
+		// 	];
+		// }, $options['cc']);
 
-		$options['addBCC'] = array_map(function ($recipient) {
-			return [
-				$recipient['email'],
-				$recipient['email']
-			];
-		}, $options['bcc']);
+		// $options['addBCC'] = array_map(function ($recipient) {
+		// 	return [
+		// 		$recipient['email'],
+		// 		$recipient['email']
+		// 	];
+		// }, $options['bcc']);
 
 		$payload = array(
 			'sending_server' => 13,
