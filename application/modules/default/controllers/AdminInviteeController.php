@@ -604,18 +604,6 @@ class AdminInviteeController extends Louis_Controller_Action
         return $this->_helper->domain()->fullUrl('api/qr-invitee/?data=' . $qrData);
     }
 
-    private function getEmailOptions($params)
-    {
-        $options = [];
-        if ($params['emailCC']) {
-            $options['cc'] = explode(',', $params['emailCC']);
-        }
-        if ($params['emailBCC']) {
-            $options['bcc'] = explode(',', $params['emailBCC']);
-        }
-
-        return $options;
-    }
 
 
     private function getEmailTemplate($templateId)
@@ -658,29 +646,29 @@ class AdminInviteeController extends Louis_Controller_Action
     {
         $louismail = new Louis_Mail();
 
-        if (APPLICATION_ENV == 'production') {
-            // return $louismail->send(
-            //     $smtpConfig->SmtpHost,
-            //     $smtpConfig->ssl,
-            //     $smtpConfig->SmtpUsername,
-            //     $smtpConfig->SmtpPassword,
-            //     $smtpConfig->Port,
-            //     $mailParams['from'],
-            //     $mailParams['from_name'],
-            //     trim($recipientEmail),
-            //     $mailParams['subject'],
-            //     $content,
-            //     $this->getEmailOptions($params)
-            // );
-            return $louismail->sendViaApi($mailParams['from'], $mailParams['from_name'], trim($recipientEmail), $mailParams['subject'], $content,  $this->getEmailOptions($params));
-        }
+        // if (APPLICATION_ENV == 'production') {
+        // return $louismail->send(
+        //     $smtpConfig->SmtpHost,
+        //     $smtpConfig->ssl,
+        //     $smtpConfig->SmtpUsername,
+        //     $smtpConfig->SmtpPassword,
+        //     $smtpConfig->Port,
+        //     $mailParams['from'],
+        //     $mailParams['from_name'],
+        //     trim($recipientEmail),
+        //     $mailParams['subject'],
+        //     $content,
+        //     $this->getEmailOptions($params)
+        // );
+        return $louismail->sendViaApi($mailParams['from'], $mailParams['from_name'], trim($recipientEmail), $mailParams['subject'], $content,  $params);
+        //}
 
-        return $louismail->send_test(
-            trim($recipientEmail),
-            $mailParams['subject'],
-            $content,
-            $this->getEmailOptions($params)
-        );
+        // return $louismail->send_test(
+        //     trim($recipientEmail),
+        //     $mailParams['subject'],
+        //     $content,
+        //     $this->getEmailOptions($params)
+        // );
     }
 
     private function logEmailHistory($templateId, $inviteeId)

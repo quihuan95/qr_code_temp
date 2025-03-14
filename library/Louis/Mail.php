@@ -66,6 +66,7 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		return $sent;
 	}
 
+
 	function parseEmailList($input)
 	{
 		$result = [];
@@ -133,10 +134,12 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 			'from_name' => $from_name,
 			'subject' => $subject,
 			'reply_to' => 'hn@hoabinh-group.com',
-			'addCC' => $this->parseEmailList($options['cc']),
-			'addBcc' => $this->parseEmailList($options['bcc']),
+			'addCC' => $this->parseEmailList($options['emailCC']),
+			'addBcc' => $this->parseEmailList($options['emailBCC']),
 			'template' => $message
 		);
+
+
 
 		// Add CC recipients if present
 		// $cc = $this->get_array_value($options, "cc");
