@@ -66,9 +66,23 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		return $sent;
 	}
 
+	function parseEmailList($input)
+	{
+		$result = [];
+		$emails = explode(',', $input);
+		foreach ($emails as $email) {
+			$parts = explode('|', $email);
+			if (count($parts) == 2) {
+				$result[] = [$parts[0], $parts[1]];
+			}
+		}
+		return $result;
+	}
 
 	public function sendViaApi($from, $from_name, $to, $subject, $message, $options)
 	{
+
+
 		// $payload = [
 		// 	'sending_server' => 13,
 		// 	'from' => [
@@ -119,16 +133,8 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 			'from_name' => $from_name,
 			'subject' => $subject,
 			'reply_to' => 'hn@hoabinh-group.com',
-			'addCC' => [
-				[
-					'hn@hoabinh-group.com',
-					'Ms. Nhung'
-				],
-				[
-					'quynhanhle.hn12@gmail.com',
-					'Ms. Quỳnh Anh'
-				]
-			],
+			'addCC' => $this->parseEmailList($options['cc']),
+			'addBcc' => $this->parseEmailList($options['bcc']),
 			'template' => $message
 		);
 
