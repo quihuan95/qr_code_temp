@@ -161,6 +161,10 @@ class ManualController extends Louis_Controller_Action
 			return $this->_getEvent59Html($invitee);
 		}
 
+		if ($invitee->fk_event == '67') {
+			return $this->_getEvent67Html($invitee);
+		}
+
 		return $this->_getDefaultEventHtml($invitee, $delegateHTML);
 	}
 
@@ -177,6 +181,22 @@ class ManualController extends Louis_Controller_Action
 	}
 
 	private function _getEvent59Html($invitee)
+	{
+		return '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
+        <div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
+            <div style="padding-left:35px!important;padding-right:35px!important;">  
+                <span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;font-size:150%">
+                    <b>' . $invitee['title'] . ' ' . $invitee['fullname'] . '</b>
+                </span>
+                <span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">
+                    ' . $invitee['organization'] . ' ' . $invitee['country'] . '
+                </span>      
+            </div>
+        </div>
+    </div>';
+	}
+
+	private function _getEvent67Html($invitee)
 	{
 		return '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
         <div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
@@ -264,6 +284,12 @@ class ManualController extends Louis_Controller_Action
 					}
 				}
 
+				$qrcode = $this->_helper->qr()
+					->setData($v['qrcode'])
+					->setAlt('Qr code')
+					->setSize(160)
+					->setMargin(0)
+					->renderViaAjax();
 
 				$print_card = '
 			  <tr>
@@ -299,12 +325,29 @@ class ManualController extends Louis_Controller_Action
 				   </tr>';
 				}
 
-				$qrcode = $this->_helper->qr()
-					->setData($v['qrcode'])
-					->setAlt('Qr code')
-					->setSize(160)
-					->setMargin(0)
-					->renderViaAjax();
+				if ($this->session->event['id'] == '67') {
+					$print_card = '
+						
+					  <td colspan="2" style="vertical-align: middle;width: 100%;">
+						<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
+						
+						<div style="width:100%;display:block;height:200px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
+		
+        			' . $qrcode . '
+	
+						<p style="padding:0px;margin:0px;">&nbsp;</p>
+							<div style="padding-left:35px!important;padding-right:35px!important;">      
+							<span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;font-size:150%"><b>' . $v['title'] . ' ' . $v['fullname'] . '</b></span>
+							<span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">' . $invitee['organization'] . ' ' . $invitee['country'] . '</span> 
+							<span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">' . $invitee['notes'] ?? '' . '</span> 
+							</div>
+						</div>
+						 </div>
+					  </td>
+				   </tr>';
+				}
+
+
 
 				//$qrcode = '<img alt="" src="https://web.websitehoinghi.com/chart?chl=' . $v['qrcode'] . '&amp;chs=160x160&amp;chld=L|0">';
 
@@ -376,6 +419,7 @@ class ManualController extends Louis_Controller_Action
 				 <p style="text-align: center;margin-top: 35px;">
 					<a href="javascript:void(0);" onclick="fnCheckinDB(' . $v['id'] . ')" data-toggle="modal" data-target="#defaultModal"  class="btn btn-info manual-btnsearch">Check-in</a>
 					<a href="javascript:void(0);" onclick="fnPrint333()" class="btn btn-danger manual-btnsearch"><i class="fa fa-print" aria-hidden="true"></i> Print</a>
+					
 				 </p>
 				 <p style="margin-bottom: 95px;">&nbsp;</p>';
 
