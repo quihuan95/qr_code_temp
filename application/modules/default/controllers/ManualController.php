@@ -427,11 +427,14 @@ class ManualController extends Louis_Controller_Action
 
 
 				echo $html;
+				die();
 			}
 
 			$this->pushService->pushCheckinUpdate($invitee);
+			die();
 		} else {
 			echo '0';
+			die();
 		}
 	}
 
