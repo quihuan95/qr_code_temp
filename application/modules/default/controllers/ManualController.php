@@ -237,12 +237,16 @@ class ManualController extends Louis_Controller_Action
 		$this->_helper->layout->disableLayout();
 		$params = $this->_request->getParams();
 
+
+
 		$mathe = trim($params['txtMatheEdit']);
 
 		$options = array();
 		$options = array(
 			'qrcode' => $mathe
 		);
+
+
 		$mdlInvitee = new Model_Invitee();
 		//$invitee=$mdlInvitee->get_one_where($options);
 		// Zend_Debug::dump($options);
@@ -322,33 +326,28 @@ class ManualController extends Louis_Controller_Action
 							<span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">' . $invitee['organization'] . ' ' . $invitee['country'] . '</span> 
 							</div>
 						</div>
-										   </div>
-					  </td>
-				   </tr>';
-				}
-
-				if ($this->session->event['id'] == '67') {
-					$print_card = '
-						
-					  <td colspan="2" style="vertical-align: middle;width: 100%;">
-						<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
-						
-						<div style="width:100%;display:block;height:200px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
-		
-        			' . $qrcode . '
-	
-						<p style="padding:0px;margin:0px;">&nbsp;</p>
-							<div style="padding-left:35px!important;padding-right:35px!important;">      
-							<span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;font-size:150%"><b>' . $v['title'] . ' ' . $v['fullname'] . '</b></span>
-							<span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">' . $invitee['organization'] . ' ' . $invitee['country'] . '</span> 
-							<span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">' . $invitee['notes'] ?? '' . '</span> 
-							</div>
-						</div>
 						 </div>
 					  </td>
 				   </tr>';
 				}
 
+				if ($this->session->event['id'] == '67') {
+					$print_card = '			
+				 <tr>
+  					<td colspan="2" style="vertical-align: middle;width: 100%;">
+						<div class="print_card" id="print_card" style="display: none;">
+						<div class="card_content">
+						' . $qrcode . '
+						<div class="card_content_inner">
+							<p class="fullname">' . $v['title'] . ' ' . $v['fullname'] . '</p>
+							<p class="organization">' . $invitee['organization'] . ' ' . $invitee['country'] . '</p>
+							<p class="notes">' . $invitee['notes'] ?? '' . '</p>
+						</div>
+						</div>
+						</div>
+					</td>
+				</tr>';
+				}
 
 
 				//$qrcode = '<img alt="" src="https://web.websitehoinghi.com/chart?chl=' . $v['qrcode'] . '&amp;chs=160x160&amp;chld=L|0">';
@@ -570,6 +569,10 @@ class ManualController extends Louis_Controller_Action
 										 echo '0';
 									 }
 								 }*/
+	public function test2Action()
+	{
+		$this->_helper->layout->disableLayout();
+	}
 
 	public function checkinautoasemcustomsAction()
 	{

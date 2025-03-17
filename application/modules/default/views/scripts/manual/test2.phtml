@@ -1,0 +1,82 @@
+<style>
+    /* @media print { */
+    body {
+        width: 104mm;
+        /* Đặt chiều rộng đúng khổ in */
+        height: auto;
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+    }
+
+    .print_card {
+        display: block !important;
+        /* Bắt buộc hiển thị khi in */
+        text-align: center;
+        overflow: hidden;
+        width: 104mm;
+        height: auto;
+        /* Chiều cao tự động theo nội dung */
+        page-break-after: always;
+        /* Mỗi thẻ một trang */
+    }
+
+    .print_card .card_content {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        height: 160px;
+        overflow: hidden;
+        column-gap: 5mm;
+        /* Điều chỉnh top để không bị lệch */
+    }
+
+    .print_card .card_content_inner {}
+
+    .print_card img {
+        width: 25mm;
+        height: 25mm;
+        margin-bottom: 5mm;
+    }
+
+    .print_card span {
+        display: block;
+        text-align: center;
+    }
+
+    .print_card .fullname {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 0mm;
+    }
+
+    .print_card .organization {
+        font-size: 14px;
+        margin-bottom: 1mm;
+    }
+
+    .print_card .notes {
+        font-size: 12px;
+        color: gray;
+        margin-bottom: 1mm;
+    }
+
+    /* } */
+</style>
+<tr>
+    <td colspan="2" style="vertical-align: middle;width: 100%;">
+        <div class="print_card" id="print_card">
+            <div class="card_content">
+                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAIAAAAErfB6AAAACXBIWXMAAA7EAAAOxAGVKw4bAAACrUlEQVR4nO3dwWobMRRA0brk/3/Z3WQXUQSKNNblnGWo7bEvgj5ka17v9/sPXX+fvgD2EjhO4DiB4wSO+/r5p9frdf46/m/xv/rDd7TjOZ81fEdWcJzAcQLHCRwncJzAcYMxaejYnsT8+HHLoLLD/Hu3guMEjhM4TuA4geMEjpsdk4YWB5UdQ8X8c85f/LP7TouvbgXHCRwncJzAcQLHCRwncJzAcQLHCRwncJzAcQLHLe0mfaBje0S3sILjBI4TOE7gOIHjBI5bGpN6k8aOwx6e/ZSs4DiB4wSOEzhO4DiB42bHpA88L2FoOJMcu/gP/JSs4DiB4wSOEzhO4DiB4wZj0i17RM9ORLd8SlZwnMBxAscJHCdwnMBxv3/S3Y6z5uYtzk7zD79lSLOC4wSOEzhO4DiB4wSOO3SEwy03eD02uc0bXtL852kFxwkcJ3CcwHECxwkct/TbpB07Kh+487P48GdHLys4TuA4geMEjhM4TuC4wZi0OADsmEl2vPqxHxfteCG7SXwTOE7gOIHjBI4TOG52N+nYT3F2DFTP/lxq8TmHF283iW8CxwkcJ3CcwHECx71uObHtp1t2kxYtXrwVHCdwnMBxAscJHCdw3NKX7o459r21ec+eP+FLd3wTOE7gOIHjBI4TOG7pS3c7PHvgwbET+Y5NWVZwnMBxAscJHCdwnMBxv3/fpHmLo8Kx4Wfx4c/eYckKjhM4TuA4geMEjhM47tB9k26x4+zvY9PgkBUcJ3CcwHECxwkcJ3DcxWPSsTssHbtv0o6z1K3gOIHjBI4TOE7gOIHjlsakZw+LO3bM944j9Yb/csd9qKzgOIHjBI4TOE7gOIHjZsekDzz+bujY1s28HUPaPCs4TuA4geMEjhM4TuC4i++bxAwrOE7gOIHjBI4TOE7guH/n89xqCPOELQAAAABJRU5ErkJggg==" alt="Qr code" class="qr-code" width="160" height="160">
+                <div class="card_content_inner">
+                    <p class="fullname"> TRINH THI NHUNG</p>
+                    <p class="organization">HBG </p>
+                    <p class="notes">Table: VIP 1
+                    </p>
+                </div>
+            </div>
+        </div>
+    </td>
+</tr>
