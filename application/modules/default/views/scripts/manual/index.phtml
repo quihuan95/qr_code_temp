@@ -33,32 +33,52 @@
             }
         });
     }*/
-    function fnAutoCheckin() {
-        $.ajax({
-            type: "POST",
-            url: "/manual/checkinauto",
-            data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
-            dataType: "html",
-            success: function(html) {
-                console.log({
-                    html
-                });
+    async function fnAutoCheckin() {
+        try {
+            const html = await $.ajax({
+                type: "POST",
+                url: "/manual/checkinauto",
+                data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
+                dataType: "html",
+            });
 
-                if (html != '0') {
-                    $('#print').html(html);
-                    //fnPrint333(); --> Đang dùng ngày 30/11/2023
-                    //fnPrint333();
-                    //fnPrint2();// Nếu để in thì sử dụng dòng này
-                    //fnPrint();
-                    //fnPrint();
-                    $("#txtMatheEdit").val("");
-                    $("#txtMatheEdit").focus();
-                }
+            if (html != '0') {
+                // $('#print').html(html);
+                //fnPrint333(); --> Đang dùng ngày 30/11/2023
+                //fnPrint333();
+                await setDataPrint(html);
+                //await fnPrint2(); // Nếu để in thì sử dụng dòng này
+                //fnPrint();
+                //fnPrint();
+                $("#txtMatheEdit").val("");
+                $("#txtMatheEdit").focus();
             }
-        });
+        } catch (error) {
+            console.error('Error:', error);
+        }
+
+        // await $.ajax({
+        //     type: "POST",
+        //     url: "/manual/checkinauto",
+        //     data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
+        //     dataType: "html",
+        //     success: function(html) {
+        //         console.log({
+        //             html
+        //         });
+
+        //         if (html != '0') {
+
+        //         }
+        //     }
+        // });
     }
 
-    function fnPrint2() {
+    async function setDataPrint(html) {
+        await $('#print').html(html);
+    }
+
+    async function fnPrint2() {
         //
         $(document).ready(function() {
             $("#print_card").print();
@@ -67,12 +87,12 @@
     }
 
     function fnPrint333() {
-        $(document).ready(function() {
-            console.log('fnPrint333', $("#print_card"));
+        //  $(document).ready(function() {
+        console.log('fnPrint333', $("#print_card"));
+        $("#print_card").print();
+        //   $("#print_card").print();
 
-            $("#print_card").print();
-
-        });
+        //  });
         /*$(document).ready(function () {
             $("#print_card").print();
         
