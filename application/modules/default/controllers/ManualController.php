@@ -337,7 +337,10 @@ class ManualController extends Louis_Controller_Action
   					<td colspan="2" style="vertical-align: middle;width: 100%;">
 						<div class="print_card" id="print_card" style="display: none;">
 						<div class="card_content">
+						<div class="card-content-qr">
 						' . $qrcode . '
+						<span>' . $invitee['code'] . '</span>
+						</div>
 						<div class="card_content_inner">
 							<p class="fullname">' . $v['title'] . ' ' . $v['fullname'] . '</p>
 							<p class="organization">' . $invitee['organization'] . ' ' . $invitee['country'] . '</p>
