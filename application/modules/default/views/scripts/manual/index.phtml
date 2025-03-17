@@ -3,11 +3,10 @@
         padding: 10px 25px;
     }
 
+
+
     @media print {
 
-        /*body {
-           margin: 0;
-         }*/
 
         #print {
             page-break-inside: avoid;
@@ -19,7 +18,7 @@
         body {
             width: 104mm;
             /* Đặt chiều rộng đúng khổ in */
-            height: 40mm;
+            height: 70mm;
             margin: 0;
             padding: 0;
             font-family: Arial, sans-serif;
@@ -29,9 +28,9 @@
             display: block !important;
             /* Bắt buộc hiển thị khi in */
             text-align: center;
-            overflow: hidden;
+            /* overflow: hidden; */
             width: 104mm;
-            height: 40mm;
+            height: 70mm;
             /* Chiều cao tự động theo nội dung */
             /* page-break-after: always; */
             margin-top: 10mm;
@@ -42,12 +41,20 @@
             width: 100%;
             display: flex;
             flex-direction: row;
-            align-items: center;
+            align-items: top;
+            justify-content: center;
+            height: 70mm;
+            /* overflow: hidden; */
+            column-gap: 1mm;
+            margin-top: 20px;
+        }
+
+        .print_card .card_content_inner {
+            display: flex;
+            flex-direction: column;
+            align-items: top;
             justify-content: center;
             height: 40mm;
-            overflow: hidden;
-            column-gap: 5mm;
-            margin-top: 20px;
         }
 
         .card-content-qr {
@@ -70,7 +77,7 @@
         }
 
         .print_card .fullname {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
             margin-bottom: 0mm;
         }
@@ -86,9 +93,11 @@
             margin-bottom: 1mm;
         }
     }
+
+    */
 </style>
 <script type="text/javascript">
-    window.onload = function() {
+    window.onload = function () {
         $("#txtMatheEdit").focus();
         //setInterval(function(){ fnAutoCheckin(); }, 100);
         //setInterval(fnAutoCheckin, 1000);
@@ -159,7 +168,7 @@
 
     async function fnPrint2() {
         //
-        $(document).ready(function() {
+        $(document).ready(function () {
             $("#print_card").print();
 
         });
@@ -179,22 +188,22 @@
                      body {
                     width: 104mm;
                     /* Đặt chiều rộng đúng khổ in */
-                    height: auto;
+                    height: 70mm;
                     margin: 0;
                     padding: 0;
                     font-family: Arial, sans-serif;
                 }
 
+              
+
                 .print_card {
                     display: block !important;
                     /* Bắt buộc hiển thị khi in */
                     text-align: center;
-                    overflow: hidden;
+                  
                     width: 104mm;
-                    height: auto;
-                    /* Chiều cao tự động theo nội dung */
-                    page-break-after: always;
-                    /* Mỗi thẻ một trang */
+                    height: 70mm;
+                   
                 }
 
                 .print_card .card_content {
@@ -203,13 +212,19 @@
                     flex-direction: row;
                     align-items: center;
                     justify-content: center;
-                    height: 160px;
-                    overflow: hidden;
-                    column-gap: 5mm;
-                    /* Điều chỉnh top để không bị lệch */
+                    height: 70mm;
+                    column-gap: 2mm;
                 }
 
-                .print_card .card_content_inner {}
+                .print_card .card_content_inner {
+                 display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                height: 70mm;
+                width: 60%;
+                word-wrap: break-word;
+                }
 
                 .print_card img {
                     width: 25mm;
@@ -223,8 +238,8 @@
                 }
 
                 .print_card .fullname {
-                    font-size: 18px;
-                    font-weight: bold;
+                    font-size: 16px;
+                    word-wrap: break-word;
                     margin-bottom: 0mm;
                 }
 
@@ -275,7 +290,7 @@
 
     function fnPrint() {
         //
-        $(document).ready(function() {
+        $(document).ready(function () {
             $("#print_card").print();
         });
     }
@@ -286,7 +301,7 @@
             url: "/manual/updatecheckin",
             data: "id=" + id1,
             dataType: "html",
-            success: function(html) {
+            success: function (html) {
                 if (html != '0') {
                     $('#ctn_chin_res').html(html);
                 }
@@ -321,7 +336,7 @@
 
     function Search() {
         //alert($('#checkin').val());
-        $.getJSON("https://qr.websitehoinghi.com/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function(msg) {
+        $.getJSON("https://qr.websitehoinghi.com/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function (msg) {
             if (msg.errCode == "0") {
                 $('#myModal').modal('show');
                 //alert(msg.contactMsg);
