@@ -58,18 +58,6 @@
             console.error('Error:', error);
         }
     }
-    await setDataPrint(html);
-    //await fnPrint2(); // Nếu để in thì sử dụng dòng này
-    //fnPrint();
-    //fnPrint();
-    $("#txtMatheEdit").val("");
-    $("#txtMatheEdit").focus();
-    }
-    }
-    catch (error) {
-        console.error('Error:', error);
-    }
-
     // await $.ajax({
     //     type: "POST",
     //     url: "/manual/checkinauto",
@@ -85,7 +73,6 @@
     //         }
     //     }
     // });
-    }
 
     async function setDataPrint(html) {
         await $('#print').html(html);
