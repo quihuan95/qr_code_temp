@@ -168,7 +168,6 @@ class ManualController extends Louis_Controller_Action
 		return $this->_getDefaultEventHtml($invitee, $delegateHTML);
 	}
 
-
 	private function _getDelegateHtml($invitee)
 	{
 		if ($invitee['delegate'] == 'EMPTY') {
