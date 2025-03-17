@@ -236,6 +236,7 @@ class ManualController extends Louis_Controller_Action
 		$this->_helper->viewRenderer->setNoRender(true);
 		$this->_helper->layout->disableLayout();
 		$params = $this->_request->getParams();
+
 		$mathe = trim($params['txtMatheEdit']);
 
 		$options = array();
@@ -282,6 +283,8 @@ class ManualController extends Louis_Controller_Action
 						$phone_address = $v['address'];
 					}
 				}
+
+				//$qrcode = '';
 
 				$qrcode = $this->_helper->qr()
 					->setData($v['qrcode'])

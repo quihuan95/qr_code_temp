@@ -213,6 +213,7 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
     public function renderViaAjax(): string
     {
         if ($this->data) {
+            // $this->src = '';
             $this->src = $this->getBase64QrCode($this->data, $this->attributes);
         }
         return $this->buildImageTag();
