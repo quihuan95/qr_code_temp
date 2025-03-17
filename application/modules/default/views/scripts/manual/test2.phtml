@@ -3,7 +3,7 @@
     body {
         width: 104mm;
         /* Đặt chiều rộng đúng khổ in */
-        height: 45mm;
+        height: 26mm;
         margin: 0;
         padding: 0;
         font-family: Arial, sans-serif;
@@ -15,7 +15,7 @@
         text-align: center;
         overflow: hidden;
         width: 104mm;
-        height: 45mm;
+        height: 26mm;
         /* Chiều cao tự động theo nội dung */
         page-break-after: always;
         /* Mỗi thẻ một trang */
@@ -27,7 +27,7 @@
         flex-direction: row;
         align-items: top;
         justify-content: top;
-        height: 45mm;
+        height: 26mm;
         overflow: hidden;
         column-gap: 5mm;
         /* Điều chỉnh top để không bị lệch */
@@ -37,7 +37,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: top;
+        justify-content: center;
     }
 
     .print_card img {
@@ -106,7 +106,7 @@
                      body {
                     width: 104mm;
                     /* Đặt chiều rộng đúng khổ in */
-                    height: auto;
+                    height: 40mm;
                     margin: 0;
                     padding: 0;
                     font-family: Arial, sans-serif;
@@ -118,10 +118,10 @@
                     text-align: center;
                     overflow: hidden;
                     width: 104mm;
-                    height: auto;
+                    height: 40mm;
                     /* Chiều cao tự động theo nội dung */
                     page-break-after: always;
-                   
+                    margin-top: 10mm;
                     /* Mỗi thẻ một trang */
                 }
 
@@ -131,19 +131,31 @@
                     flex-direction: row;
                     align-items: center;
                     justify-content: center;
-                    height: 160px;
+                    height: 40mm;
                     overflow: hidden;
                     column-gap: 5mm;
-                     margin-top: 5mm;
-                    /* Điều chỉnh top để không bị lệch */
+                    
                 }
 
-                .print_card .card_content_inner {}
+                 .card-content-qr {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+                .print_card .card_content_inner {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    height: 40mm;
+                }
 
                 .print_card img {
                     width: 25mm;
                     height: 25mm;
-                    margin-bottom: 5mm;
+                    margin-bottom: 0mm;
                 }
 
                 .print_card span {
