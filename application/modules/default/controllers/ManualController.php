@@ -419,7 +419,7 @@ class ManualController extends Louis_Controller_Action
 			  </table>
 				 <p style="text-align: center;margin-top: 35px;">
 					<a href="javascript:void(0);" onclick="fnCheckinDB(' . $v['id'] . ')" data-toggle="modal" data-target="#defaultModal"  class="btn btn-info manual-btnsearch">Check-in</a>
-					<a href="javascript:void(0);" onclick="fnPrint333()" class="btn btn-danger manual-btnsearch"><i class="fa fa-print" aria-hidden="true"></i> Print</a>
+					<a href="javascript:void(0);" onclick="fnPrintDiv()" class="btn btn-danger manual-btnsearch"><i class="fa fa-print" aria-hidden="true"></i> Print</a>
 					
 				 </p>
 				 <p style="margin-bottom: 95px;">&nbsp;</p>';
@@ -569,10 +569,7 @@ class ManualController extends Louis_Controller_Action
 										 echo '0';
 									 }
 								 }*/
-	public function test2Action()
-	{
-		$this->_helper->layout->disableLayout();
-	}
+	public function test2Action() {}
 
 	public function checkinautoasemcustomsAction()
 	{
