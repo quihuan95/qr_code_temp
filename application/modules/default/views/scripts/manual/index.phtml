@@ -46,8 +46,9 @@
                 // $('#print').html(html);
                 //fnPrint333(); --> Đang dùng ngày 30/11/2023
                 //fnPrint333();
-                await setDataPrint(html);
-                //await fnPrint2(); // Nếu để in thì sử dụng dòng này
+                setTimeout(function() {
+                    await setDataPrint();
+                }, 1000);
                 //fnPrint();
                 //fnPrint();
                 $("#txtMatheEdit").val("");
@@ -56,22 +57,34 @@
         } catch (error) {
             console.error('Error:', error);
         }
+    }
+    await setDataPrint(html);
+    //await fnPrint2(); // Nếu để in thì sử dụng dòng này
+    //fnPrint();
+    //fnPrint();
+    $("#txtMatheEdit").val("");
+    $("#txtMatheEdit").focus();
+    }
+    }
+    catch (error) {
+        console.error('Error:', error);
+    }
 
-        // await $.ajax({
-        //     type: "POST",
-        //     url: "/manual/checkinauto",
-        //     data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
-        //     dataType: "html",
-        //     success: function(html) {
-        //         console.log({
-        //             html
-        //         });
+    // await $.ajax({
+    //     type: "POST",
+    //     url: "/manual/checkinauto",
+    //     data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
+    //     dataType: "html",
+    //     success: function(html) {
+    //         console.log({
+    //             html
+    //         });
 
-        //         if (html != '0') {
+    //         if (html != '0') {
 
-        //         }
-        //     }
-        // });
+    //         }
+    //     }
+    // });
     }
 
     async function setDataPrint(html) {
