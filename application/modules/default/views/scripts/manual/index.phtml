@@ -14,7 +14,7 @@
     }
 </style>
 <script type="text/javascript">
-    window.onload = function () {
+    window.onload = function() {
         $("#txtMatheEdit").focus();
         //setInterval(function(){ fnAutoCheckin(); }, 100);
         //setInterval(fnAutoCheckin, 1000);
@@ -39,7 +39,7 @@
             url: "/manual/checkinauto",
             data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
             dataType: "html",
-            success: function (html) {
+            success: function(html) {
                 console.log({
                     html
                 });
@@ -60,14 +60,16 @@
 
     function fnPrint2() {
         //
-        $(document).ready(function () {
+        $(document).ready(function() {
             $("#print_card").print();
 
         });
     }
 
     function fnPrint333() {
-        $(document).ready(function () {
+        $(document).ready(function() {
+            console.log('fnPrint333', $("#print_card"));
+
             $("#print_card").print();
 
         });
@@ -80,7 +82,7 @@
 
     function fnPrint() {
         //
-        $(document).ready(function () {
+        $(document).ready(function() {
             $("#print_card").print();
         });
     }
@@ -91,7 +93,7 @@
             url: "/manual/updatecheckin",
             data: "id=" + id1,
             dataType: "html",
-            success: function (html) {
+            success: function(html) {
                 if (html != '0') {
                     $('#ctn_chin_res').html(html);
                 }
@@ -126,7 +128,7 @@
 
     function Search() {
         //alert($('#checkin').val());
-        $.getJSON("https://qr.websitehoinghi.com/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function (msg) {
+        $.getJSON("https://qr.websitehoinghi.com/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function(msg) {
             if (msg.errCode == "0") {
                 $('#myModal').modal('show');
                 //alert(msg.contactMsg);
