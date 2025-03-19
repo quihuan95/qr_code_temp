@@ -236,8 +236,8 @@ class ManualController extends Louis_Controller_Action
 		$this->_helper->viewRenderer->setNoRender(true);
 		$this->_helper->layout->disableLayout();
 		$params = $this->_request->getParams();
-
-
+		$view = new Zend_View();
+		$view->setScriptPath(APPLICATION_PATH . '/modules/default/views/prints/');
 
 		$mathe = trim($params['txtMatheEdit']);
 
@@ -298,135 +298,29 @@ class ManualController extends Louis_Controller_Action
 					->setMargin(0)
 					->renderViaAjax();
 
-				$print_card = '
-			  <tr>
-					<td colspan="2" style="vertical-align: middle;width: 100%;">
-					  <div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
-					  <div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
-					  	<p style="padding:0px;margin:0px;">&nbsp;</p>
-						  <div style="padding-left:35px!important;padding-right:35px!important;">
-						  <span style="text-align:center;!important;display: block;margin-top: 5px!important;margin-bottom: 3px!important;font-size: 21px;"><b>' . $v['delegate'] . '</b></span>         
-						  <span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;"><b>' . $v['title'] . ' ' . $v['fullname'] . '</b></span>
-						  <span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">' . $invitee['organization'] . ' ' . $invitee['country'] . '</span>
-						  <span style="text-align:center;!important;display: block;margin-top: 5px!important;font-size: 13px;"><b>' . $v['code'] . '</b></span>   
-						  </div>
-					  </div>
-										 </div>
-					</td>
-				 </tr>';
+				$print_data = [
+					'invite' => $invitee,
+					'row' => $v,
+					'qrcode' => $qrcode,
+				];
+
+				$view->assign($print_data);
+
+				$print_card = $view->render('card_template_1.phtml');
 
 				if ($this->session->event['id'] == '59') {
-					$print_card = '
-				<tr>
-					  <td colspan="2" style="vertical-align: middle;width: 100%;">
-						<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
-						<div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
-							<p style="padding:0px;margin:0px;">&nbsp;</p>
-							<div style="padding-left:35px!important;padding-right:35px!important;">      
-							<span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;font-size:150%"><b>' . $v['title'] . ' ' . $v['fullname'] . '</b></span>
-							<span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">' . $invitee['organization'] . ' ' . $invitee['country'] . '</span> 
-							</div>
-						</div>
-						 </div>
-					  </td>
-				   </tr>';
+					$print_card = $view->render('card_template_2.phtml');
 				}
 
 				if ($this->session->event['id'] == '67') {
-					$print_card = '			
-				 <tr>
-  					<td colspan="2" style="vertical-align: middle;width: 100%;">
-						<div class="print_card" id="print_card" style="display: none;">
-						<div class="card_content">
-						<div class="card-content-qr">
-						' . $qrcode . '
-						<span>' . $invitee['code'] . '</span>
-						</div>
-						<div class="card_content_inner">
-							<p class="fullname">' . $v['title'] . ' ' . $v['fullname'] . '</p>
-							<p class="organization">' . $invitee['organization'] . ' ' . $invitee['country'] . '</p>
-							<p class="notes">' . $invitee['notes'] ?? '' . '</p>
-						</div>
-						</div>
-						</div>
-					</td>
-				</tr>';
+					$print_card = $view->render('card_template_3.phtml');
 				}
 
-
+				$print_data['print_card'] = $print_card;
 				//$qrcode = '<img alt="" src="https://web.websitehoinghi.com/chart?chl=' . $v['qrcode'] . '&amp;chs=160x160&amp;chld=L|0">';
-
+				$view->assign($print_data);
 				$html = '';
-				$html .= '<h1 style="text-align: center;color: #337ab7;">' . $v['fullname'] . '</h1>
-			  <table style="width: 98%;margin: 0 auto;background-color: #ffffff;border-radius: 5px;">
-				 <tr>
-					<td style="text-align: left;vertical-align: middle;width: 20%;">Name </td>
-					<td style="text-align: left;vertical-align: middle;">' . $v['title'] . ' ' . $v['fullname'] . '</td>
-				 </tr>
-				 <tr>
-					  <td style="text-align: left;vertical-align: middle;width: 20%;">Title </td>
-					  <td style="text-align: left;vertical-align: middle;">' . $v['country'] . '</td>
-				   </tr>
-				 <tr>
-					<td style="text-align: left;vertical-align: middle;width: 20%;">Organization </td>
-					<td style="text-align: left;vertical-align: middle;">' . $v['organization'] . '</td>
-				 </tr>
-				 <tr>
-					<td style="text-align: left;vertical-align: middle;width: 20%;">Phone </td>
-					<td style="text-align: left;vertical-align: middle;">' . $v['phone'] . '</td>
-				 </tr>
-				 <tr>
-					<td style="text-align: left;vertical-align: middle;width: 20%;">Email </td>
-					<td style="text-align: left;vertical-align: middle;">' . $v['email'] . '</td>
-				 </tr>
-				 <tr>
-					<td style="text-align: left;vertical-align: middle;width: 20%;">Address </td>
-					<td style="text-align: left;vertical-align: middle;">' . $v['address'] . '</td>
-				 </tr>
-				 <tr>
-					<td style="text-align: left;vertical-align: middle;width: 20%;">Conference Type </td>
-					<td style="text-align: left;vertical-align: middle;">' . $v['delegate'] . '</td>
-				 </tr>
-				 <tr>
-					<td style="text-align: left;vertical-align: middle;width: 20%;">Fee </td>
-					<td style="text-align: left;vertical-align: middle;">' . $v['fee'] . '</td>
-				 </tr>
-				 <!--<tr>
-					 <td style="text-align: left;vertical-align: middle;width: 20%;">Create date </td>
-					 <td style="text-align: left;vertical-align: middle;">' . $v['create_date'] . '</td>
-				  </tr>-->
-				 <tr>
-					<td style="text-align: left;vertical-align: middle;width: 20%;">Status </td>
-					<td style="text-align: left;vertical-align: middle;">' . $v['status'] . '</td>
-				 </tr>
-				 <tr>
-					<td style="text-align: left;vertical-align: middle;width: 20%;">Birthday </td>
-					<td style="text-align: left;vertical-align: middle;">' . $v['notes'] . '</td>
-				 </tr>
-				 <tr>
-					<td style="text-align: left;vertical-align: middle;width: 20%;">Ticket Code </td>
-					<td style="text-align: left;vertical-align: middle;">' . $v['code'] . '</td>
-				 </tr>
-				 <tr>
-					 <td style="text-align: left;vertical-align: middle;width: 20%;"></td>
-					 <td style="text-align: left;vertical-align: middle;">' . $qrcode . '</td>
-				  </tr>
-				 <tr>
-					<td colspan="2" style="padding: 0px!important;">
-					   <div class="manual-code">
-					   ' . $v['qrcode'] . '
-					   </div>
-					</td>
-				 </tr>
-				 
-				 ' . $print_card . '
-			  </table>
-				 <p style="text-align: center;margin-top: 35px;">
-					<a href="javascript:void(0);" onclick="fnCheckinDB(' . $v['id'] . ')" data-toggle="modal" data-target="#defaultModal"  class="btn btn-info manual-btnsearch">Check-in</a>
-					<a href="javascript:void(0);" onclick="fnPrintDiv()" class="btn btn-danger manual-btnsearch"><i class="fa fa-print" aria-hidden="true"></i> Print</a>
-					
-				 </p>
-				 <p style="margin-bottom: 95px;">&nbsp;</p>';
+				$html .= $view->render('invite-detail.phtml');
 
 
 				echo $html;
@@ -573,9 +467,7 @@ class ManualController extends Louis_Controller_Action
 														echo '0';
 													}
 												}*/
-	public function test2Action()
-	{
-	}
+	public function test2Action() {}
 
 	public function checkinautoasemcustomsAction()
 	{
@@ -720,13 +612,9 @@ class ManualController extends Louis_Controller_Action
 		}
 	}
 
-	public function viewAction()
-	{
-	}
+	public function viewAction() {}
 
-	public function responseAction()
-	{
-	}
+	public function responseAction() {}
 
 
 	public function submitAction()

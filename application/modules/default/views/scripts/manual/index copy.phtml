@@ -1,0 +1,403 @@
+<style type="text/css">
+    td {
+        padding: 10px 25px;
+    }
+
+
+    /* 
+    @media print {
+
+
+        #print {
+            page-break-inside: avoid;
+            /* Tránh ngắt giữa một tem */
+    page-break-before: auto;
+    /* Tự động canh trang */
+    }
+
+    body {
+        width: 104mm;
+        /* Đặt chiều rộng đúng khổ in */
+        height: 70mm;
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+    }
+
+    .print_card {
+        display: block !important;
+        /* Bắt buộc hiển thị khi in */
+        text-align: center;
+        /* overflow: hidden; */
+        width: 104mm;
+        height: 70mm;
+        /* Chiều cao tự động theo nội dung */
+        /* page-break-after: always; */
+        margin-top: 10mm;
+        /* Mỗi thẻ một trang */
+    }
+
+    .print_card .card_content {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        align-items: top;
+        justify-content: center;
+        height: 70mm;
+        /* overflow: hidden; */
+        column-gap: 1mm;
+        margin-top: 20px;
+    }
+
+    .print_card .card_content_inner {
+        display: flex;
+        flex-direction: column;
+        align-items: top;
+        justify-content: center;
+        height: 40mm;
+    }
+
+    .card-content-qr {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin-top: 10mm;
+    }
+
+    .print_card img {
+        width: 25mm;
+        height: 25mm;
+        margin-bottom: 0mm;
+    }
+
+    .print_card span {
+        display: block;
+        text-align: center;
+    }
+
+    .print_card .fullname {
+        font-size: 16px;
+        font-weight: bold;
+        margin-bottom: 0mm;
+    }
+
+    .print_card .organization {
+        font-size: 14px;
+        margin-bottom: 1mm;
+    }
+
+    .print_card .notes {
+        font-size: 12px;
+        color: gray;
+        margin-bottom: 1mm;
+    }
+    }
+
+    */
+</style>
+<script type="text/javascript">
+    window.onload = function() {
+        $("#txtMatheEdit").focus();
+        //setInterval(function(){ fnAutoCheckin(); }, 100);
+        //setInterval(fnAutoCheckin, 1000);
+    };
+
+    /*function fnAutoCheckin(){
+        $.ajax({
+            type: "POST",
+            url: "https://qr.websitehoinghi.com/manual/checkinauto",
+            data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
+            dataType: "html",
+            success: function(html){
+                if(html!='0'){
+                    $('#print').html(html);
+                }
+            }
+        });
+    }*/
+    async function fnAutoCheckin() {
+        try {
+            const html = await $.ajax({
+                type: "POST",
+                url: "/manual/checkinauto",
+                data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
+                dataType: "html",
+            });
+
+            console.log({
+                html
+            });
+
+
+            if (html != '0') {
+                // $('#print').html(html);
+                //fnPrint333(); --> Đang dùng ngày 30/11/2023
+                //fnPrint333();
+                await setDataPrint(html);
+
+                //fnPrint();
+                //fnPrint();
+                $("#txtMatheEdit").val("");
+                $("#txtMatheEdit").focus();
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+    // await $.ajax({
+    //     type: "POST",
+    //     url: "/manual/checkinauto",
+    //     data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
+    //     dataType: "html",
+    //     success: function(html) {
+    //         console.log({
+    //             html
+    //         });
+
+    //         if (html != '0') {
+
+    //         }
+    //     }
+    // });
+
+    async function setDataPrint(html) {
+
+        await $('#print').html(html);
+    }
+
+    async function fnPrint2() {
+        //
+        $(document).ready(function() {
+            $("#print_card").print();
+
+        });
+    }
+
+    async function fnPrintDiv() {
+        const printContent = document.getElementById("print_card").innerHTML;
+        const originalContent = document.body.innerHTML;
+
+        // Chuyển nội dung của div vào trang in tạm
+        document.body.innerHTML = `
+        <html>
+        <head>
+            <title>Print</title>
+            <style>
+                @media print {
+                     body {
+                    width: 104mm;
+                    /* Đặt chiều rộng đúng khổ in */
+                    height: 70mm;
+                    margin: 0;
+                    padding: 0;
+                    font-family: Arial, sans-serif;
+                }
+
+              
+
+                .print_card {
+                    display: block !important;
+                    /* Bắt buộc hiển thị khi in */
+                    text-align: center;
+                  
+                    width: 104mm;
+                    height: 70mm;
+                   
+                }
+
+                .print_card .card_content {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: row;
+                    align-items: center;
+                    justify-content: center;
+                    height: 70mm;
+                    column-gap: 2mm;
+                }
+
+                .print_card .card_content_inner {
+                 display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                height: 70mm;
+                width: 60%;
+                word-wrap: break-word;
+                }
+
+                .print_card img {
+                    width: 25mm;
+                    height: 25mm;
+                    margin-bottom: 5mm;
+                }
+
+                .print_card span {
+                    display: block;
+                    text-align: center;
+                }
+
+                .print_card .fullname {
+                    font-size: 16px;
+                    word-wrap: break-word;
+                    margin-bottom: 0mm;
+                }
+
+                .print_card .organization {
+                    font-size: 14px;
+                    margin-bottom: 1mm;
+                }
+
+                .print_card .notes {
+                    font-size: 12px;
+                    color: gray;
+                    margin-bottom: 1mm;
+                }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="print_card">${printContent}</div>
+        </body>
+        </html>
+    `;
+
+        // Chờ một chút để cập nhật nội dung trước khi in
+        await new Promise(resolve => setTimeout(resolve, 100));
+
+        // In nội dung mới
+        window.print();
+
+        // Khôi phục nội dung gốc của trang sau khi in
+        document.body.innerHTML = originalContent;
+        location.reload(); // Reload lại trang để tránh lỗi script bị mất
+    }
+
+    function fnPrint333() {
+        //  $(document).ready(function() {
+        console.log('fnPrint333', $("#print_card"));
+        // $("#print_card").print();
+        window.print();
+        //   $("#print_card").print();
+
+        //  });
+        /*$(document).ready(function () {
+            $("#print_card").print();
+        
+        });*/
+    }
+
+
+    function fnPrint() {
+        //
+        $(document).ready(function() {
+            $("#print_card").print();
+        });
+    }
+
+    function fnCheckinDB(id1) {
+        $.ajax({
+            type: "POST",
+            url: "/manual/updatecheckin",
+            data: "id=" + id1,
+            dataType: "html",
+            success: function(html) {
+                if (html != '0') {
+                    $('#ctn_chin_res').html(html);
+                }
+            }
+        });
+    }
+
+    function KeyPressSearchHome(e) {
+        var keynum = 0;
+        if (window.event) // IE
+            keynum = e.keyCode;
+        else if (e.which) // Netscape/Firefox/Opera
+            keynum = e.which;
+        if (keynum == 10 || keynum == 13) {
+            try {
+                var tukhoa = $("#txtMatheEdit").val();
+                if (tukhoa == "" || tukhoa == "Nhập từ khóa tìm kiếm") {
+                    alert('Bạn chưa nhập vào từ khóa tìm kiếm');
+                    $("#txtMatheEdit").focus();
+                    return false;
+                } else {
+                    fnAutoCheckin();
+                    return false;
+                }
+            } catch (ex) {
+                alert(ex.message);
+            }
+        } else {
+            return true;
+        }
+    };
+
+    function Search() {
+        //alert($('#checkin').val());
+        $.getJSON("https://qr.websitehoinghi.com/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function(msg) {
+            if (msg.errCode == "0") {
+                $('#myModal').modal('show');
+                //alert(msg.contactMsg);
+                //Search();
+            }
+        });
+    }
+</script>
+<div style="background-color: #F1F1F1;">
+    <div class="container-fluid bg-header">
+        <div class="row" style="margin-top: 10px;">
+            <div class="col-md-1 col-sm-1 col-xs-1">
+                <p style="text-align: left;"><a style="color:#fff;text-decoration: none;" href="/"><i
+                            class="fa fa-chevron-left" aria-hidden="true"></i> Main</a></p>
+            </div>
+            <div class="col-md-10 col-sm-10 col-xs-10">
+                <p style="text-align: center;">Search & Check-in Manual</p>
+            </div>
+            <div class="col-md-1 col-sm-1 col-xs-1">
+                <p style="text-align: left;">&nbsp;</p>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid">
+        <div class="form-group">
+            <div class="row" style="margin-top: 10px;">
+                <div class="col-md-10 col-sm-10 col-xs-12">
+                    <input type="text" onkeypress="return KeyPressSearchHome(event);" class="form-control manual-cm"
+                        required="" id="txtMatheEdit" name="txtMatheEdit"
+                        placeholder="Enter Ticket No." /><!-- onkeypress="return KeyPressSearchHome(event);"-->
+                </div>
+                <div class="col-md-2 col-sm-2 col-xs-12" style="text-align: center;">
+                    <input onclick="fnAutoCheckin();" type="button" class="btn btn-primary manual-btnsearch"
+                        value="SEARCH" id="btnsearch" name="btnsearch">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="print">
+
+    </div>
+
+</div>
+
+<!-- Default Size -->
+<div class="modal fade" id="defaultModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="table-responsive" id="ctn_chin_res">
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+<!-- Include all compiled plugins (below), or include individual files as needed -->
+<script type="text/javascript" src="/public/js/bootstrap.min.js"></script>
+<script type="text/javascript" src="/public/js/jQuery.print.js"></script>
