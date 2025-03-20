@@ -306,7 +306,7 @@ class ManualController extends Louis_Controller_Action
 					'qrcode' => $qrcode,
 				];
 
-				if (!empty($event->card_template)) {
+				if ($event->card_template) {
 					$print_data['print_card'] = $this->view->partial('prints/card_' . $event->card_template . '.phtml', $print_data);
 				} else {
 					$print_data['print_card'] = 'Template không hợp lệ!';
