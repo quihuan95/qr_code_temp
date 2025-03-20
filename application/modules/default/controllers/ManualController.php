@@ -236,8 +236,7 @@ class ManualController extends Louis_Controller_Action
 		$this->_helper->viewRenderer->setNoRender(true);
 		$this->_helper->layout->disableLayout();
 		$params = $this->_request->getParams();
-		$view = new Zend_View();
-		$view->setScriptPath(APPLICATION_PATH . '/modules/default/views/prints/');
+		$this->view->addScriptPath(APPLICATION_PATH . '/modules/default/views/');
 
 		$mathe = trim($params['txtMatheEdit']);
 
@@ -306,16 +305,10 @@ class ManualController extends Louis_Controller_Action
 					'qrcode' => $qrcode,
 				];
 
-				$view->assign($print_data);
-
-				$print_data['print_card'] = $view->render('card_' . $event->card_template . '.phtml');
+				$print_data['print_card'] = $this->view->partial('prints/card_' . $event->card_template . '.phtml', $print_data);
 				$print_data['card_template'] = $event->card_template;
 
-				//$qrcode = '<img alt="" src="https://web.websitehoinghi.com/chart?chl=' . $v['qrcode'] . '&amp;chs=160x160&amp;chld=L|0">';
-				$view->assign($print_data);
-				$html = '';
-				$html .= $view->render('invite-detail.phtml');
-
+				$html = $this->view->partial('partials/invite-detail.phtml', $print_data);
 
 				$this->getResponse()
 					->setBody($html)
