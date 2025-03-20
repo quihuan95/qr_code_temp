@@ -247,6 +247,8 @@ class ManualController extends Louis_Controller_Action
 			'fk_event' => $this->session->event['id']
 		);
 
+		$mdlEvent = new Model_Events();
+		$event = $mdlEvent->get_one($this->session->event['id']);
 
 		$mdlInvitee = new Model_Invitee();
 		//$invitee=$mdlInvitee->get_one_where($options);
@@ -306,25 +308,19 @@ class ManualController extends Louis_Controller_Action
 
 				$view->assign($print_data);
 
-				$print_card = $view->render('card_template_1.phtml');
+				$print_data['print_card'] = $view->render('card_' . $event->card_template . '.phtml');
+				$print_data['card_template'] = $event->card_template;
 
-				if ($this->session->event['id'] == '59') {
-					$print_card = $view->render('card_template_2.phtml');
-				}
-
-				if ($this->session->event['id'] == '67') {
-					$print_card = $view->render('card_template_3.phtml');
-				}
-
-				$print_data['print_card'] = $print_card;
 				//$qrcode = '<img alt="" src="https://web.websitehoinghi.com/chart?chl=' . $v['qrcode'] . '&amp;chs=160x160&amp;chld=L|0">';
 				$view->assign($print_data);
 				$html = '';
 				$html .= $view->render('invite-detail.phtml');
 
 
-				echo $html;
-				die();
+				$this->getResponse()
+					->setBody($html)
+					->sendResponse();
+				exit;
 			}
 
 			$this->pushService->pushCheckinUpdate($invitee);
@@ -335,138 +331,6 @@ class ManualController extends Louis_Controller_Action
 		}
 	}
 
-
-	// Code cũ hàm checkinAuto sao lưu ngày 18/11
-	/*public function checkinautoAction(){
-													$this->_helper->viewRenderer->setNoRender(true);
-													$this->_helper->layout->disableLayout();
-													$params = $this->_request->getParams();
-													$mathe=trim($params['txtMatheEdit']);
-											   
-													$options = array();
-													$options = array(
-														'qrcode' => $mathe
-													);
-													$mdlInvitee=new Model_Invitee();
-													$invitee=$mdlInvitee->get_one_where($options);
-													
-													if($invitee!=null){
-														$data = array(
-															'checkedIn' => 1
-														);
-														$id22=$mdlInvitee->update_where(
-															$data,
-															array('id' => $invitee['id'])
-														);
-											   
-														$og=strtolower($invitee->organization);
-														$fullname_low=strtolower($invitee->fullname);
-											   
-														$sokytu_fullname = strlen($fullname_low);
-														$sokytu_og = strlen($og);
-														$fontsize_name="font-size: 12.5px;";
-														$fontsize_org="font-size: 8px;";
-														if(($invitee->qrcode=='BOEING-141') || ($invitee->qrcode=='ISTP30-O023')){
-														   $fontsize_name="font-size: 10.5px;";
-														}
-														if($invitee->qrcode=='BOEING-356'){
-															$fontsize_org="font-size: 6px;";
-														}
-											   
-														$_delegate=$mdlInvitee->vn_to_title($invitee->delegate);
-														$fullname_u=strtoupper($invitee->fullname);
-															$html='';
-														$html.='<h1 style="text-align: center;color: #337ab7;">'.$invitee->fullname.'</h1>
-														<table style="width: 98%;margin: 0 auto;background-color: #ffffff;border-radius: 5px;">
-															<tr>
-																<td style="text-align: left;vertical-align: middle;width: 20%;">Name </td>
-																<td style="text-align: left;vertical-align: middle;">'.$invitee->title.' '.$invitee->fullname.'</td>
-															</tr>
-														
-														<tr>
-																<td style="text-align: left;vertical-align: middle;width: 20%;">Organization </td>
-																<td style="text-align: left;vertical-align: middle;">'.$invitee->organization.'</td>
-															</tr>
-															<tr>
-																<td style="text-align: left;vertical-align: middle;width: 20%;">Phone </td>
-																<td style="text-align: left;vertical-align: middle;">'.$invitee->phone.'</td>
-															</tr>
-															<tr>
-																<td style="text-align: left;vertical-align: middle;width: 20%;">Email </td>
-																<td style="text-align: left;vertical-align: middle;">'.$invitee->email.'</td>
-															</tr>
-															<tr>
-																<td style="text-align: left;vertical-align: middle;width: 20%;">Address </td>
-																<td style="text-align: left;vertical-align: middle;">'.$invitee->address.'</td>
-															</tr>
-															<tr>
-																<td style="text-align: left;vertical-align: middle;width: 20%;">Conference Type </td>
-																<td style="text-align: left;vertical-align: middle;">'.$invitee->delegate.'</td>
-															</tr>
-														<tr>
-																<td style="text-align: left;vertical-align: middle;width: 20%;">Fee </td>
-																<td style="text-align: left;vertical-align: middle;">'.$invitee->fee.'</td>
-															</tr>
-															<!--<tr>
-																 <td style="text-align: left;vertical-align: middle;width: 20%;">Create date </td>
-																 <td style="text-align: left;vertical-align: middle;">'.$invitee->create_date.'</td>
-															 </tr>-->
-														<tr>
-																<td style="text-align: left;vertical-align: middle;width: 20%;">Status </td>
-																<td style="text-align: left;vertical-align: middle;">'.$invitee->status.'</td>
-															</tr>
-														<tr>
-																<td style="text-align: left;vertical-align: middle;width: 20%;">Birthday </td>
-																<td style="text-align: left;vertical-align: middle;">'.$invitee->notes.'</td>
-															</tr>
-															<tr>
-																<td style="text-align: left;vertical-align: middle;width: 20%;">Ticket Code </td>
-																<td style="text-align: left;vertical-align: middle;">'.$invitee->code.'</td>
-															</tr>
-															<tr>
-																 <td style="text-align: left;vertical-align: middle;width: 20%;"></td>
-																 <td style="text-align: left;vertical-align: middle;"><img alt="" src="https://chart.googleapis.com/chart?cht=qr&amp;chl='.$invitee->qrcode.'&amp;chs=160x160&amp;chld=L|0"</td>
-															 </tr>
-															<tr>
-																<td colspan="2" style="padding: 0px!important;">
-																	<div class="manual-code">
-																	'.$invitee->qrcode.'
-																	</div>
-																</td>
-															</tr>
-															
-															<tr>
-															   <td colspan="2" style="vertical-align: middle;width: 100%;">
-																   <div id="print_card" style="display: none;">
-																	 <table border="0" style="width: 100%;" cellpadding="0">
-																		  <tr>
-																		  <td style="text-align: center;vertical-align: middle;width: 100%;">                     
-																   <div style="margin-bottom:-20px;">
-																   <span style="text-align:center;padding:0px !important;margin:0px !important;font-size: 8px;margin-left: -15px!important;margin-right: -15px!important;margin-top: 8px!important;display: block;"><b>ID: '.$invitee->qrcode.'</b></span>
-																   <span style="text-align:center;padding:0px !important;'.$fontsize_name.'margin-left: -13px !important;margin-right: -13px !important;display: block;margin-top: 3px!important;"><b>'.$invitee->title.' '.$fullname_u.'</b></span>
-																		  <span style="text-align:center;padding:0px !important;'.$fontsize_org.'margin-left: -3px!important;margin-right: -3px!important;display: block;margin-top: 3px!important;">'.$invitee->organization.'</span>                                                  
-																		  </div>
-																		  </td>
-																		  </tr>
-																	 </table>
-																   </div>
-															   </td>
-															</tr>
-														</table>
-															<p style="text-align: center;margin-top: 35px;">
-																<a href="javascript:void(0);" onclick="fnCheckinDB('.$invitee->id.')" data-toggle="modal" data-target="#defaultModal"  class="btn btn-info manual-btnsearch">Check-in</a>
-																<a href="javascript:void(0);" onclick="fnPrint333()" class="btn btn-danger manual-btnsearch"><i class="fa fa-print" aria-hidden="true"></i> Print</a>
-															</p>
-															<p style="margin-bottom: 95px;">&nbsp;</p>';
-											   
-											   
-															echo $html;
-											   
-													}
-													else{
-														echo '0';
-													}
-												}*/
 	public function test2Action() {}
 
 	public function checkinautoasemcustomsAction()

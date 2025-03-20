@@ -64,7 +64,7 @@
 </table>
 <p style="text-align: center;margin-top: 35px;">
     <a href="javascript:void(0);" onclick="fnCheckinDB(<?php echo $this->row['id']; ?>)" data-toggle="modal" data-target="#defaultModal" class="btn btn-info manual-btnsearch">Check-in</a>
-    <a href="javascript:void(0);" onclick="fnPrintDiv()" class="btn btn-danger manual-btnsearch"><i class="fa fa-print" aria-hidden="true"></i> Print</a>
+    <a href="javascript:void(0);" onclick="fnPrintDiv('<?php echo $this->card_template; ?>')" class="btn btn-danger manual-btnsearch"><i class="fa fa-print" aria-hidden="true"></i> Print</a>
 
 </p>
 <p style="margin-bottom: 95px;">&nbsp;</p>

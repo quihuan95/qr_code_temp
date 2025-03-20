@@ -81,7 +81,7 @@
         });
     }
 
-    async function fnPrintDiv() {
+    async function fnPrintDiv(card_template = 'template_1') {
         const printContent = document.getElementById("print_card").innerHTML;
         const originalContent = document.body.innerHTML;
 
@@ -90,7 +90,7 @@
         <html>
         <head>
             <title>Print</title>
-           <link rel="stylesheet" type="text/css" href="/css/print.css" media="print" />
+           <link rel="stylesheet" type="text/css" href="/css/print_${card_template}.css" media="print" />
            <style>
            @media screen {
                 body * {

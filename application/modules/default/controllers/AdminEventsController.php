@@ -42,6 +42,7 @@ class AdminEventsController extends Louis_Controller_Action
 		$this->view->unit_chair = $event->unit_chair;
 		$this->view->email = $event->email;
 		$this->view->facebook_page = $event->facebook_page;
+		$this->view->card_template = $event->card_template;
 	}
 
 	public function create2Action()
@@ -95,7 +96,8 @@ class AdminEventsController extends Louis_Controller_Action
 			'unit_organizational' => $params['txtTendonvitochuc'],
 			'unit_chair' => $params['txtTendaidien'],
 			'email' => $params['txtEmaildvtochuc'],
-			'facebook_page' => $params['txtPageFacebook']
+			'facebook_page' => $params['txtPageFacebook'],
+			'card_template' => $params['txtCardTemplate'],
 		);
 
 		$default_events->update_where(

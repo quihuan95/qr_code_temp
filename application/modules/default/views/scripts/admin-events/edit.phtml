@@ -172,8 +172,19 @@
                     <td style="width: 30%;"><label for="txtLoaisukien" style="font-weight:bold;">Loại sự kiện:</label></td>
                     <td><input style="width: 99%;" class="form-control" name="txtLoaisukien" value="" maxlength="255" type="text"></td>
                 </tr>
+                <tr>
+                    <td style="width: 30%;"><label for="txtPageFacebook" style="font-weight:bold;">Card template:</label></td>
+                    <td>
+                        <select class="form-control" name="txtCardTemplate" id="txtCardTemplate">
+                            <option value="template_1" <?php echo ($this->card_template == 'template_1') ? ' selected' : ''; ?>>Template 1</option>
+                            <option value="template_2" <?php echo ($this->card_template == 'template_2') ? ' selected' : ''; ?>>Template 2</option>
+                            <option value="template_3" <?php echo ($this->card_template == 'template_3') ? ' selected' : ''; ?>>Template 3</option>
+                        </select>
+                    </td>
+                </tr>
             </table>
         </fieldset>
+
     </div>
     <div class="submit-buttons">
         <p style="text-align:right;margin-right:10px;"><input style="cursor: pointer !important;" class="btn btn-primary" id="submit" name="update" value="Chấp nhận" type="submit">
