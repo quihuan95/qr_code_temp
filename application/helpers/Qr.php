@@ -1,5 +1,7 @@
 <?php
 
+use ZipStream\ZipStream;
+use ZipStream\Option\Archive as ZipOptions;
 use Endroid\QrCode\QrCode;
 use Endroid\QrCode\Encoding\Encoding;
 use Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelHigh;
@@ -234,5 +236,42 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
             htmlspecialchars($this->alt),
             $attrString
         );
+    }
+
+    public function saveQrCodesToFolder(array $customerCodes, string $format = 'png', string $savePath = '/tmp/qrcodes')
+    {
+        switch ($format) {
+            case 'svg':
+                $writer = new SvgWriter();
+                $ext = 'svg';
+                break;
+            case 'png':
+            default:
+                $writer = new PngWriter();
+                $ext = 'png';
+                break;
+        }
+
+        // Tạo thư mục nếu chưa có
+        if (!is_dir($savePath)) {
+            mkdir($savePath, 0777, true);
+        }
+
+        foreach ($customerCodes as $code) {
+            $qrCode = QrCode::create($code)
+                ->setEncoding(new Encoding('UTF-8'))
+                ->setErrorCorrectionLevel(new ErrorCorrectionLevelHigh())
+                ->setSize($this->size)
+                ->setMargin($this->margin);
+
+            list($r, $g, $b) = $this->fgColor;
+            $qrCode->setForegroundColor(new Color($r, $g, $b));
+
+            $result = $writer->write($qrCode);
+            $filename = $savePath . '/' . $code . '.' . $ext;
+            file_put_contents($filename, $result->getString());
+        }
+
+        return true; // hoặc trả về mảng file path nếu bạn muốn
     }
 }
