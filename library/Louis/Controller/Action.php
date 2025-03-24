@@ -1,5 +1,4 @@
 <?php
-
 use Louis\Service\PushService;
 
 class Louis_Controller_Action extends Zend_Controller_Action
@@ -15,26 +14,26 @@ class Louis_Controller_Action extends Zend_Controller_Action
 	protected $invitee;
 	protected $pushService;
 	/*
-	public function preDispatch() {
-		  $moduleName = $this->_request->getModuleName();
-		  $controllerName  = $this->_request->getControllerName();
-		  $actionName = $this->_request->getActionName();
-       if($moduleName=='admin'){
-          $auth = Zend_Auth::getInstance();
-          if (!$auth->hasIdentity()) {
+		  public function preDispatch() {
+				$moduleName = $this->_request->getModuleName();
+				$controllerName  = $this->_request->getControllerName();
+				$actionName = $this->_request->getActionName();
+			 if($moduleName=='admin'){
+				$auth = Zend_Auth::getInstance();
+				if (!$auth->hasIdentity()) {
 
-     if(($actionName != 'login') && ($actionName != 'render') && ($actionName != 'showinfouser'))
-     		{
-              $this->_helper->redirector('login', 'user', 'admin');
-             }
-              
-         
-          }
-       }	
-   }
-   //co the chen template mo rong
-   
-   */
+		   if(($actionName != 'login') && ($actionName != 'render') && ($actionName != 'showinfouser'))
+				   {
+					$this->_helper->redirector('login', 'user', 'admin');
+				   }
+					
+			   
+				}
+			 }	
+		 }
+		 //co the chen template mo rong
+		 
+		 */
 	public function init()
 	{
 		$this->session = new Louis_Session('event');
@@ -68,7 +67,7 @@ class Louis_Controller_Action extends Zend_Controller_Action
 
 		$this->view->userID = $this->_userID;
 
-		$lang =  Zend_Registry::get('lang');
+		$lang = Zend_Registry::get('lang');
 		$this->view->lang = $lang;
 
 		$front = Zend_Controller_Front::getInstance();
@@ -82,7 +81,7 @@ class Louis_Controller_Action extends Zend_Controller_Action
 		}
 		$this->_currentPage = $front->getRequest()->getRequestUri();
 
-		$param_redirect =  $this->_request->getParam('redirect');
+		$param_redirect = $this->_request->getParam('redirect');
 		if ($param_redirect != null) {
 			echo $this->_redirect($param_redirect);
 		}

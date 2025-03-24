@@ -58,7 +58,14 @@ class Louis_Db_Table_Abstract extends Zend_Db_Table_Abstract
 		foreach ($arrs as $key => $val):
 			$where[] = $this->getAdapter()->quoteInto("$key = ?", $val);
 		endforeach;
-		return $this->update($data, $where);
+		$this->update($data, $where);
+
+		// Nếu có cập nhật thành công thì select lại và trả về
+		//if ($updatedCount > 0) {
+		// Chỉ lấy theo điều kiện $arrs
+		return $this->fetchRow($where);
+		//}
+		//return null;
 	}
 
 

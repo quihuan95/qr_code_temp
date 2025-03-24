@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Màn hình welcome</title>
+    <style>
+        body {
+            font-size: 40px;
+            text-align: center;
+            padding-top: 100px;
+        }
+
+        #qrcode-input {
+            position: absolute;
+            top: -1000px;
+            left: -1000px;
+        }
+
+        #welcome-message {
+            transition: opacity 0.5s;
+        }
+    </style>
+</head>
+
+<body>
+
+    <input id="qrcode-input" type="text" autofocus autocomplete="off">
+    <div id="welcome-message">Mời quý khách quét mã QR...</div>
+
+    <script>
+        const input = document.getElementById('qrcode-input');
+        const message = document.getElementById('welcome-message');
+
+        input.focus();
+
+        input.addEventListener('input', async function () {
+            const code = input.value.trim();
+
+            if (code.length < 5) {
+                return false;
+            }
+            console.log("Scanned code:", code);
+
+            // Gửi mã lên backend để lấy tên đại biểu
+            try {
+                const res = await fetch(`/manual/checkin-qrcode-welcome/code/${code}`);
+                const data = await res.json();
+
+                console.log('data name', data);
+                console.log('data 2', data.data);
+
+                if (data.status) {
+                    let fullname = data.data.fullname;
+                    message.innerHTML = `🎉 Xin chào <strong>${fullname}</strong> đã đến tham dự! 🎉`;
+                } else {
+                    message.innerHTML = `⚠️ Không tìm thấy mã đại biểu: <strong>${code}</strong>`;
+                }
+                input.value = ''; // reset input
+                input.focus();
+            } catch (e) {
+                console.log('data e', e);
+                message.innerHTML = `🚫 Lỗi kết nối đến server!`;
+                input.value = ''; // reset input
+                input.focus();
+            }
+
+            // Tự động reset sau 5 giây
+            // setTimeout(() => {
+            //     message.innerHTML = "Mời quý khách quét mã QR...";
+            // }, 5000);
+        });
+
+        // Giữ focus liên tục
+        setInterval(() => {
+            if (document.activeElement !== input) {
+                input.focus();
+            }
+        }, 1000);
+    </script>
+
+</body>
+
+</html>

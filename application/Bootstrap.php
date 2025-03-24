@@ -26,18 +26,18 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap
 
     protected function _initLog()
     {
-        $log = new Zend_Log();
-        $writer = new Zend_Log_Writer_Stream(APPLICATION_PATH . '/../logs/application.log');
-        $log->addWriter($writer);
+        // $log = new Zend_Log();
+        // $writer = new Zend_Log_Writer_Stream(APPLICATION_PATH . '/../logs/application.log');
+        // $log->addWriter($writer);
 
-        // Lọc log theo môi trường
-        $environment = APPLICATION_ENV;
-        if ($environment === 'production') {
-            $log->addFilter(new Zend_Log_Filter_Priority(Zend_Log::CRIT));
-        }
+        // // Lọc log theo môi trường
+        // $environment = APPLICATION_ENV;
+        // if ($environment === 'production') {
+        //     $log->addFilter(new Zend_Log_Filter_Priority(Zend_Log::CRIT));
+        // }
 
-        Zend_Registry::set('log', $log);
-        return $log;
+        // Zend_Registry::set('log', $log);
+        // return $log;
     }
 
 

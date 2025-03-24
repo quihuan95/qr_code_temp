@@ -9,14 +9,14 @@ class ManualController extends Louis_Controller_Action
 	{
 		parent::init();
 		/*
-								  *  $this->_helper->layout->setLayout('new');
+																																																																										  *  $this->_helper->layout->setLayout('new');
 
-									  $this->view->headLink()->setStylesheet(TEMPLATE_URL. '/default/css/news.css');
+																																																																											  $this->view->headLink()->setStylesheet(TEMPLATE_URL. '/default/css/news.css');
 
-									  $this->view->headScript()->appendFile('/public/templates/news2017/default/js/custom-rec.js');
-									  $this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/uploadifive/uploadifive.css');
+																																																																											  $this->view->headScript()->appendFile('/public/templates/news2017/default/js/custom-rec.js');
+																																																																											  $this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/uploadifive/uploadifive.css');
 
-										  */
+																																																																												  */
 	}
 
 	public function indexAction()
@@ -88,8 +88,8 @@ class ManualController extends Louis_Controller_Action
 			}
 
 			/*if(($invitee->qrcode=='ISTP30VN-024') || ($invitee->qrcode=='ISTP30-O023')){
-																																			  $str_space1="margin-top: -20px!important;";
-																																		  }*/
+																																																																																																																																						  $str_space1="margin-top: -20px!important;";
+																																																																																																																																					  }*/
 
 			if ($invitee->fk_event == '59') {
 				$html .= '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
@@ -231,6 +231,32 @@ class ManualController extends Louis_Controller_Action
     </div>';
 	}
 
+	public function welcomeAction()
+	{
+		$this->_helper->layout->disableLayout();
+	}
+
+	public function checkinQrcodeWelcomeAction()
+	{
+		$this->_helper->layout->disableLayout();
+		$this->_helper->viewRenderer->setNoRender(true);
+		$params = $this->_request->getParams();
+		$mdlInvitee = new Model_Invitee();
+		$status = false;
+		$updated_checkedIn = [];
+
+		$invitee_code = $params['code'];
+		if ($invitee_code) {
+			$invitee = $this->invitee->get_one_where(['code' => $invitee_code, 'fk_event' => $this->session->event['id']]);
+			if ($invitee) {
+				$status = true;
+				$updated_checkedIn = $mdlInvitee->update_where(['checkedIn' => 1], ['id' => $invitee['id']]);
+				$this->pushService->pushCheckinUpdate($updated_checkedIn);
+			}
+		}
+		return $this->_helper->json(['status' => $status, 'code' => $params['code'], 'data' => $updated_checkedIn->toArray()]);
+	}
+
 	public function checkinautoAction()
 	{
 		$this->_helper->viewRenderer->setNoRender(true);
@@ -259,24 +285,22 @@ class ManualController extends Louis_Controller_Action
 		//Zend_Debug::dump($invitee);
 		// die;
 		if ($invitee != null) {
+
 			$options_list = array(
 				'qrcode' => $invitee->qrcode,
 				'fk_event' => $this->session->event['id']
 			);
 			$invitee_list = $mdlInvitee->get_details($options_list);
 
-
 			foreach ($invitee_list as $k => $v) {
 				//echo $v['fullname'].'<br/>';
 				$data = array(
 					'checkedIn' => 1
 				);
-				$id22 = $mdlInvitee->update_where(
+				$invitee_updated = $mdlInvitee->update_where(
 					$data,
 					array('id' => $v['id'])
 				);
-
-
 
 				$phone_address = '';
 				if ($v['phone'] != '') {
@@ -290,7 +314,9 @@ class ManualController extends Louis_Controller_Action
 						$phone_address = $v['address'];
 					}
 				}
-
+				if ($invitee_updated) {
+					$this->pushService->pushCheckinUpdate($invitee_updated);
+				}
 				//$qrcode = '';
 
 				$qrcode = $this->_helper->qr()
@@ -321,7 +347,8 @@ class ManualController extends Louis_Controller_Action
 				exit;
 			}
 
-			$this->pushService->pushCheckinUpdate($invitee);
+
+
 			die();
 		} else {
 			echo '0';
@@ -329,7 +356,9 @@ class ManualController extends Louis_Controller_Action
 		}
 	}
 
-	public function test2Action() {}
+	public function test2Action()
+	{
+	}
 
 	public function checkinautoasemcustomsAction()
 	{
@@ -474,9 +503,13 @@ class ManualController extends Louis_Controller_Action
 		}
 	}
 
-	public function viewAction() {}
+	public function viewAction()
+	{
+	}
 
-	public function responseAction() {}
+	public function responseAction()
+	{
+	}
 
 
 	public function submitAction()
