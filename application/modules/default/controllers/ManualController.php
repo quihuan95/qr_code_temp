@@ -8,19 +8,12 @@ class ManualController extends Louis_Controller_Action
 	public function init()
 	{
 		parent::init();
-		/*
-																																																																																																																																		*  $this->_helper->layout->setLayout('new');
 
-																																																																																																																																			$this->view->headLink()->setStylesheet(TEMPLATE_URL. '/default/css/news.css');
-
-																																																																																																																																			$this->view->headScript()->appendFile('/public/templates/news2017/default/js/custom-rec.js');
-																																																																																																																																			$this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/uploadifive/uploadifive.css');
-
-																																																																																																																																				*/
 	}
 
 	public function indexAction()
 	{
+
 		// tôi muốn lấy giá trị trả về từ action của controller AdminInviteeController
 
 		// Gửi sự kiện qua Pusher
@@ -88,8 +81,8 @@ class ManualController extends Louis_Controller_Action
 			}
 
 			/*if(($invitee->qrcode=='ISTP30VN-024') || ($invitee->qrcode=='ISTP30-O023')){
-																																																																																																																																																																																																																									   $str_space1="margin-top: -20px!important;";
-																																																																																																																																																																																																																								   }*/
+																																																																																																																																																																																																																																									  $str_space1="margin-top: -20px!important;";
+																																																																																																																																																																																																																																								  }*/
 
 			if ($invitee->fk_event == '59') {
 				$html .= '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">

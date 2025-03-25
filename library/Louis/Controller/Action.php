@@ -13,31 +13,38 @@ class Louis_Controller_Action extends Zend_Controller_Action
 	protected $session;
 	protected $invitee;
 	protected $pushService;
-	/*
-		  public function preDispatch() {
-				$moduleName = $this->_request->getModuleName();
-				$controllerName  = $this->_request->getControllerName();
-				$actionName = $this->_request->getActionName();
-			 if($moduleName=='admin'){
-				$auth = Zend_Auth::getInstance();
-				if (!$auth->hasIdentity()) {
 
-		   if(($actionName != 'login') && ($actionName != 'render') && ($actionName != 'showinfouser'))
-				   {
-					$this->_helper->redirector('login', 'user', 'admin');
-				   }
-					
-			   
-				}
-			 }	
-		 }
-		 //co the chen template mo rong
-		 
-		 */
+	protected $routerName;
+	/*
+																												public function preDispatch() {
+																													  $moduleName = $this->_request->getModuleName();
+																													  $controllerName  = $this->_request->getControllerName();
+																													  $actionName = $this->_request->getActionName();
+																												   if($moduleName=='admin'){
+																													  $auth = Zend_Auth::getInstance();
+																													  if (!$auth->hasIdentity()) {
+
+																												 if(($actionName != 'login') && ($actionName != 'render') && ($actionName != 'showinfouser'))
+																														 {
+																														  $this->_helper->redirector('login', 'user', 'admin');
+																														 }
+																														  
+																													 
+																													  }
+																												   }	
+																											   }
+																											   //co the chen template mo rong
+																											   
+																											   */
 	public function init()
 	{
 		$this->session = new Louis_Session('event');
 		$this->view->session = $this->session;
+		$moduleName = $this->_request->getModuleName();
+		$controllerName = $this->_request->getControllerName();
+		$actionName = $this->_request->getActionName();
+		$this->routerName = $moduleName . '-' . $controllerName . '-' . $actionName;
+		$this->checkSession();
 		$this->pushService = new PushService();
 		$db = Zend_Db_Table::getDefaultAdapter();
 		$this->_db = $db;
@@ -54,10 +61,7 @@ class Louis_Controller_Action extends Zend_Controller_Action
 		//     die();
 		// 	}
 
-		$moduleName = $this->_request->getModuleName();
-		$controllerName = $this->_request->getControllerName();
-		$actionName = $this->_request->getActionName();
-		$routerName = $moduleName . '-' . $controllerName . '-' . $actionName;
+
 
 
 		$identity = Zend_Auth::getInstance()->getIdentity();
@@ -127,5 +131,13 @@ class Louis_Controller_Action extends Zend_Controller_Action
 		}
 
 		return $inviteeStats;
+	}
+
+	public function checkSession()
+	{
+		if (!$this->session->event && $this->routerName != 'default-index-index' && $this->routerName != 'user-admin-user-login') {
+
+			$this->redirect('/');
+		}
 	}
 }
