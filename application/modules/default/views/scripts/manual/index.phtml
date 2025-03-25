@@ -4,7 +4,7 @@
     }
 </style>
 <script type="text/javascript">
-    window.onload = function() {
+    window.onload = function () {
         $("#txtMatheEdit").focus();
         //setInterval(function(){ fnAutoCheckin(); }, 100);
         //setInterval(fnAutoCheckin, 1000);
@@ -75,7 +75,7 @@
 
     async function fnPrint2() {
         //
-        $(document).ready(function() {
+        $(document).ready(function () {
             $("#print_card").print();
 
         });
@@ -112,7 +112,7 @@
     `;
 
         // Chờ một chút để cập nhật nội dung trước khi in
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise(resolve => setTimeout(resolve, 500));
 
         // In nội dung mới
         window.print();
@@ -139,7 +139,7 @@
 
     function fnPrint() {
         //
-        $(document).ready(function() {
+        $(document).ready(function () {
             $("#print_card").print();
         });
     }
@@ -150,7 +150,7 @@
             url: "/manual/updatecheckin",
             data: "id=" + id1,
             dataType: "html",
-            success: function(html) {
+            success: function (html) {
                 if (html != '0') {
                     $('#ctn_chin_res').html(html);
                 }
@@ -185,7 +185,7 @@
 
     function Search() {
         //alert($('#checkin').val());
-        $.getJSON("https://qr.websitehoinghi.com/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function(msg) {
+        $.getJSON("https://qr.websitehoinghi.com/admin/checkin/checkinqrcode", "txtMatheEdit=" + $("#txtMatheEdit").val(), function (msg) {
             if (msg.errCode == "0") {
                 $('#myModal').modal('show');
                 //alert(msg.contactMsg);

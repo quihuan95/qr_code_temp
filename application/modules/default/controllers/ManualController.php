@@ -9,14 +9,14 @@ class ManualController extends Louis_Controller_Action
 	{
 		parent::init();
 		/*
-																																																																																												  *  $this->_helper->layout->setLayout('new');
+																																																																																																																*  $this->_helper->layout->setLayout('new');
 
-																																																																																													  $this->view->headLink()->setStylesheet(TEMPLATE_URL. '/default/css/news.css');
+																																																																																																																	$this->view->headLink()->setStylesheet(TEMPLATE_URL. '/default/css/news.css');
 
-																																																																																													  $this->view->headScript()->appendFile('/public/templates/news2017/default/js/custom-rec.js');
-																																																																																													  $this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/uploadifive/uploadifive.css');
+																																																																																																																	$this->view->headScript()->appendFile('/public/templates/news2017/default/js/custom-rec.js');
+																																																																																																																	$this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/uploadifive/uploadifive.css');
 
-																																																																																														  */
+																																																																																																																		*/
 	}
 
 	public function indexAction()
@@ -88,8 +88,8 @@ class ManualController extends Louis_Controller_Action
 			}
 
 			/*if(($invitee->qrcode=='ISTP30VN-024') || ($invitee->qrcode=='ISTP30-O023')){
-																																																																																																																																																																	  $str_space1="margin-top: -20px!important;";
-																																																																																																																																																																  }*/
+																																																																																																																																																																																														   $str_space1="margin-top: -20px!important;";
+																																																																																																																																																																																													   }*/
 
 			if ($invitee->fk_event == '59') {
 				$html .= '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
@@ -331,12 +331,16 @@ class ManualController extends Louis_Controller_Action
 
 				//$qrcode = '';
 
-				$qrcode = $this->_helper->qr()
-					->setData($v['qrcode'])
-					->setAlt('Qr code')
-					->setSize(160)
-					->setMargin(0)
-					->renderViaAjax();
+				// $qrcode = $this->_helper->qr()
+				// 	->setData($v['qrcode'])
+				// 	->setAlt('Qr code')
+				// 	->setSize(160)
+				// 	->setMargin(0)
+				// 	->renderViaAjax();
+
+				// 	$this->_helper->domain()->fullUrl('api/qr-invitee/?data=' . $qrData)
+				//$qrcode = 2;
+				$qrcode = $this->_helper->domain()->fullUrl('api/qr-invitee/?data=' . $v['qrcode']);
 
 				$print_data = [
 					'invite' => $invitee,
@@ -360,10 +364,9 @@ class ManualController extends Louis_Controller_Action
 				if ($invitee_updated) {
 					$this->pushService->pushCheckinUpdate($invitee_updated);
 				}
-				exit;
+				//echo $html;
+				die();
 			}
-
-
 
 			die();
 		} else {
