@@ -4,7 +4,7 @@
 <head>
   <!-- Google Tag Manager -->
   <script>
-    (function(w, d, s, l, i) {
+    (function (w, d, s, l, i) {
       w[l] = w[l] || [];
       w[l].push({
         'gtm.start': new Date().getTime(),
@@ -27,7 +27,7 @@
   <meta name="alexaVerifyID" content="WJA4Imu0yWoHW96xSLxMixeeUa8" />
   <?php echo $this->headTitle() ?>
   <?php echo $this->headMeta() ?>
-  <link rel="shortcut icon" href="/public/images/favicon-1.ico">
+  <!-- <link rel="shortcut icon" href="/public/images/favicon-1.ico"> -->
 
   <meta name="robots" content="INDEX,FOLLOW" />
   <!-- Bootstrap -->
@@ -109,7 +109,7 @@
 
   <div id="fb-root"></div>
   <script>
-    (function(d, s, id) {
+    (function (d, s, id) {
       var js, fjs = d.getElementsByTagName(s)[0];
       if (d.getElementById(id)) return;
       js = d.createElement(s);
@@ -122,11 +122,11 @@
 
 
   <?php /* $ns = new Zend_Session_Namespace('language');
-  $lang = $ns->lang;
+$lang = $ns->lang;
 if (empty($ns->lang)){
-  $lang = 'vi';
-  } 
-  $this->_helper->translate($lang);	*/
+$lang = 'vi';
+} 
+$this->_helper->translate($lang);	*/
   $lang = Zend_Registry::get('Zend_Locale');
   ?>
 

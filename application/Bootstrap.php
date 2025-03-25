@@ -26,18 +26,47 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap
 
     protected function _initLog()
     {
-        // $log = new Zend_Log();
-        // $writer = new Zend_Log_Writer_Stream(APPLICATION_PATH . '/../logs/application.log');
-        // $log->addWriter($writer);
+        $log = new Zend_Log();
+        $logPath = APPLICATION_PATH . '/../logs/application.log';
 
-        // // Lọc log theo môi trường
-        // $environment = APPLICATION_ENV;
-        // if ($environment === 'production') {
-        //     $log->addFilter(new Zend_Log_Filter_Priority(Zend_Log::CRIT));
-        // }
+        try {
+            // Kiểm tra xem thư mục logs có tồn tại và ghi được không
+            $logDir = dirname($logPath);
+            if (!is_dir($logDir)) {
+                mkdir($logDir, 0755, true); // Tạo thư mục nếu chưa có
+            }
 
-        // Zend_Registry::set('log', $log);
-        // return $log;
+            if (!is_writable($logDir)) {
+                throw new Exception("Log directory is not writable: $logDir");
+            }
+
+            // Nếu file chưa tồn tại, tạo file rỗng
+            if (!file_exists($logPath)) {
+                touch($logPath);
+                chmod($logPath, 0664);
+            }
+
+            $writer = new Zend_Log_Writer_Stream($logPath);
+            $log->addWriter($writer);
+
+            // Lọc log theo môi trường
+            if (APPLICATION_ENV === 'production') {
+                $log->addFilter(new Zend_Log_Filter_Priority(Zend_Log::CRIT));
+            }
+
+        } catch (Exception $e) {
+            // Nếu có lỗi, log ra Firebug hoặc null writer để không gây crash hệ thống
+            $writer = new Zend_Log_Writer_Null(); // hoặc Zend_Log_Writer_Firebug nếu dev
+            $log->addWriter($writer);
+
+            // In log ra màn hình nếu không phải production (debug)
+            if (APPLICATION_ENV !== 'production') {
+                error_log("Logger error: " . $e->getMessage());
+            }
+        }
+
+        Zend_Registry::set('log', $log);
+        return $log;
     }
 
 

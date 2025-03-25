@@ -29,13 +29,11 @@
                 type: "POST",
                 url: "/manual/checkinauto",
                 data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
-                dataType: "html",
+                dataType: "json",
             });
 
-            console.log({
-                html
-            });
-
+            // let data = html.html
+            // console.log('html', html);
 
             if (html != '0') {
                 // $('#print').html(html);
