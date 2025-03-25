@@ -112,10 +112,10 @@
     `;
 
         // Chờ một chút để cập nhật nội dung trước khi in
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await new Promise(resolve => setTimeout(resolve, 200));
 
         // In nội dung mới
-        window.print();
+        await window.print();
 
         // Khôi phục nội dung gốc của trang sau khi in
         document.body.innerHTML = originalContent;
