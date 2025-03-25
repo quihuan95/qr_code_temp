@@ -109,4 +109,6 @@ class IndexController extends Louis_Controller_Action
 			echo sprintf($linkFormat, $visitors, $visitorWord, $pages, $pageWord);
 		}
 	}
+
+
 }

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Generate QR Code</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.0/css/bootstrap.min.css" />
+    <style type="text/css">
+        body {
+            margin: 0px;
+            padding: 0px;
+        }
+
+        .h50 {
+            height: 50px;
+            width: 100%;
+            clear: both;
+        }
+    </style>
+    <script type="text/javascript">
+        function downloadImage(url, name) {
+            fetch(url)
+                .then(resp => resp.blob())
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    // the filename you want
+                    a.download = name;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                })
+                .catch(() => alert('An error sorry'));
+        }
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="h50"></div>
+        <h2>Generate QR Code</h2>
+
+        <form method="get" action="">
+            <input type="text" name="data" placeholder="Nhập nội dung QR" value="<?= htmlspecialchars($this->data) ?>"
+                style="width:300px;" />
+            <button type="submit">Tạo QR</button>
+        </form>
+
+        <?php if ($this->qrUrl): ?>
+            <h3>Kết quả:</h3>
+            <img src="<?= $this->qrUrl ?>" alt="QR Code" style="margin-top: 10px; border:1px solid #ccc;" />
+            <p>URL: <code><?= $this->qrUrl ?></code></p>
+        <?php endif; ?>
+    </div>
+</body>
+
+</html>
