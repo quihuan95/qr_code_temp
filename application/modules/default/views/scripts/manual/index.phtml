@@ -86,6 +86,7 @@
         window.onafterprint = function () {
             document.body.innerHTML = originalContent;
             window.onafterprint = null; // Clear để tránh lặp lại
+            $("#txtMatheEdit").focus();
         };
         // Chuyển nội dung của div vào trang in tạm
         document.body.innerHTML = `
