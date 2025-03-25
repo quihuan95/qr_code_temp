@@ -83,6 +83,10 @@
         const printContent = document.getElementById("print_card").innerHTML;
         const originalContent = document.body.innerHTML;
 
+        window.onafterprint = function () {
+            document.body.innerHTML = originalContent;
+            window.onafterprint = null; // Clear để tránh lặp lại
+        };
         // Chuyển nội dung của div vào trang in tạm
         document.body.innerHTML = `
         <html>
@@ -110,14 +114,14 @@
     `;
 
         // Chờ một chút để cập nhật nội dung trước khi in
-        await new Promise(resolve => setTimeout(resolve, 200));
+        await new Promise(resolve => setTimeout(resolve, 100));
 
         // In nội dung mới
         window.print();
 
         // Khôi phục nội dung gốc của trang sau khi in
-        document.body.innerHTML = originalContent;
-        location.reload(); // Reload lại trang để tránh lỗi script bị mất
+        // document.body.innerHTML = originalContent;
+        // location.reload(); // Reload lại trang để tránh lỗi script bị mất
     }
 
     function fnPrint333() {
