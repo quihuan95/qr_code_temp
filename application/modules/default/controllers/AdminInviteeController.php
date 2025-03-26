@@ -45,7 +45,7 @@ class AdminInviteeController extends Louis_Controller_Action
                 $this->view->items_email = $items_email = $emailtemp->get_details();
                 $this->view->inviteeCheckedInTotal = $this->invitee->getInviteeCheckedInTotal($eventId);
                 $this->view->inviteeTotal = $this->invitee->getInviteeTotal($eventId);
-                $this->view->checkedInByDelegate =  $this->invitee->getCheckedInStatByDelegate($eventId);
+                $this->view->checkedInByDelegate = $this->invitee->getCheckedInStatByDelegate($eventId);
             } else {
                 echo 'Vui lòng đăng nhập lại để tiếp tục sử dụng chức năng này của hệ thống';
                 die();
@@ -568,6 +568,7 @@ class AdminInviteeController extends Louis_Controller_Action
 
         // Generate QR code and prepare email
         $qrCodeUrl = $this->generateQrCodeUrl($invitee);
+        // $qrCodeUrl = $this->generateQrCodeBase64($invitee);
         $emailContent = $this->prepareEmailContent($emailTemplate, $invitee, $qrCodeUrl);
 
         // Send email
@@ -604,6 +605,18 @@ class AdminInviteeController extends Louis_Controller_Action
         return $this->_helper->domain()->fullUrl('api/qr-invitee/?data=' . $qrData);
     }
 
+    private function generateQrCodeBase64($invitee)
+    {
+        $qrData = trim($invitee->qrcode ?? $invitee->email);
+        $qrcodeImg = $this->_helper->qr()
+            ->setData($qrData)
+            ->setAlt('Qr code')
+            ->setSize(160)
+            ->setMargin(0)
+            ->renderViaAjax();
+
+        echo $qrcodeImg;
+    }
 
 
     private function getEmailTemplate($templateId)
@@ -660,7 +673,7 @@ class AdminInviteeController extends Louis_Controller_Action
         //     $content,
         //     $this->getEmailOptions($params)
         // );
-        return $louismail->sendViaApi($mailParams['from'], $mailParams['from_name'], trim($recipientEmail), $mailParams['subject'], $content,  $params);
+        return $louismail->sendViaApi($mailParams['from'], $mailParams['from_name'], trim($recipientEmail), $mailParams['subject'], $content, $params);
         //}
 
         // return $louismail->send_test(

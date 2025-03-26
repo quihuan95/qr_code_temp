@@ -299,5 +299,30 @@ class ApiController extends Louis_Controller_Action
 		return null;
 	}
 
+	protected function qrInviteeBase64Action()
+	{
+		$this->_helper->viewRenderer->setNoRender(true);
+		$this->_helper->layout->disableLayout();
+
+		$data = isset($_GET['data']) ? $_GET['data'] : null;
+		$alt = isset($_GET['alt']) ? $_GET['alt'] : 'Qr code';
+		$size = isset($_GET['size']) ? $_GET['size'] : 160;
+		$margin = isset($_GET['margin']) ? $_GET['margin'] : 0;
+		$extension = isset($_GET['ext']) ? strtolower($_GET['ext']) : 'png';
+
+		if ($data) {
+
+			return $this->_helper->qr()
+				->setExtension($extension)
+				->setData($data)
+				->setAlt($alt)
+				->setSize($size)
+				->setMargin($margin)
+				->build();
+
+		}
+		return null;
+	}
+
 
 }
