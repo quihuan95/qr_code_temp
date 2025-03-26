@@ -23,7 +23,7 @@ class Zend_Controller_Action_Helper_Domain extends Zend_Controller_Action_Helper
         $baseUrl = $this->view->baseUrl($path);
 
         if (APPLICATION_ENV == 'production') {
-            return 'https://qr.websitehoinghi.com/' . $baseUrl;
+            return 'https://qr.websitehoinghi.com' . $baseUrl;
         } else {
             return $request->getScheme() . '://' . $request->getHttpHost() . $baseUrl;
         }
