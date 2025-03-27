@@ -22,10 +22,10 @@ class Zend_Controller_Action_Helper_Domain extends Zend_Controller_Action_Helper
         $request = Zend_Controller_Front::getInstance()->getRequest();
         $baseUrl = $this->view->baseUrl($path);
 
-        if (APPLICATION_ENV == 'production') {
-            return 'https://qr.websitehoinghi.com' . $baseUrl;
-        } else {
-            return $request->getScheme() . '://' . $request->getHttpHost() . $baseUrl;
-        }
+        // if (APPLICATION_ENV == 'production') {
+        return 'https://qr.websitehoinghi.com' . $baseUrl;
+        // } else {
+        //     return $request->getScheme() . '://' . $request->getHttpHost() . $baseUrl;
+        // }
     }
 }
