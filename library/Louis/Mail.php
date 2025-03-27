@@ -128,9 +128,9 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		// }, $options['bcc']);
 
 		$payload = array(
-			'sending_server' => 13,
+			'sending_server' => 25,
 			'email' => $to,
-			'from_email' =>  $from,
+			'from_email' => $from,
 			'from_name' => $from_name,
 			'subject' => $subject,
 			'reply_to' => 'hn@hoabinh-group.com',
