@@ -714,7 +714,9 @@ class AdminInviteeController extends Louis_Controller_Action
 
         $invitee = $this->invitee->save(['checkedIn' => $checked], $inviteeId, true);
         // Push realtime update
-        $inviteeStats = $this->pushService->pushCheckinUpdate($invitee);
+        if (getenv('PUSHER_ENABLED')) {
+            $inviteeStats = $this->pushService->pushCheckinUpdate($invitee);
+        }
 
         $this->_helper->json(array(
             "success" => true,
