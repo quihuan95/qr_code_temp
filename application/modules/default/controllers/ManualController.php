@@ -81,8 +81,8 @@ class ManualController extends Louis_Controller_Action
 			}
 
 			/*if(($invitee->qrcode=='ISTP30VN-024') || ($invitee->qrcode=='ISTP30-O023')){
-																																																																																																																																																																																																																																																																																																																																								$str_space1="margin-top: -20px!important;";
-																																																																																																																																																																																																																																																																																																																																							}*/
+																																																																																																																																																																																																																																																																																																																																										 $str_space1="margin-top: -20px!important;";
+																																																																																																																																																																																																																																																																																																																																									 }*/
 
 			if ($invitee->fk_event == '59') {
 				$html .= '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
@@ -342,7 +342,7 @@ class ManualController extends Louis_Controller_Action
 
 				$html = $this->view->partial('partials/invite-detail.phtml', $print_data);
 
-				$this->_helper->json("Render time: " . (microtime(true) - $start) . "s");
+
 				// $this->getResponse()
 				// 	->setBody($html)
 				// 	->sendResponse();
@@ -350,6 +350,7 @@ class ManualController extends Louis_Controller_Action
 				if ($invitee_updated) {
 					$this->pushService->pushCheckinUpdate($invitee_updated);
 				}
+				$this->_helper->json("Render time: " . (microtime(true) - $start) . "s");
 				$this->_helper->json($html);
 
 				exit;
