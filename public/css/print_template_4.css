@@ -1,6 +1,6 @@
 @media print {
     body {
-        width: 104mm;
+        width: 124mm;
         /* Đặt chiều rộng đúng khổ in */
         height: 80mm;
         margin: 0;
@@ -15,7 +15,7 @@
         /* Bắt buộc hiển thị khi in */
         text-align: center;
 
-        width: 104mm;
+        width: 124mm;
         height: 80mm;
 
     }
