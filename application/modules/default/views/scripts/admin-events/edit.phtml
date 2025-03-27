@@ -74,7 +74,8 @@
     }
 </style>
 
-<h2 style="font-size: 16px;font-weight: bold;"><a href="javascript:void(0);">Khai báo danh mục</a> » <a href="/<?= ADMIN ?>/admin/events">Danh sách sự kiện</a> » <a href="javascript:void(0);">Chỉnh/Sửa</a></h2>
+<h2 style="font-size: 16px;font-weight: bold;"><a href="javascript:void(0);">Khai báo danh mục</a> » <a
+        href="/<?= ADMIN ?>/admin/events">Danh sách sự kiện</a> » <a href="javascript:void(0);">Chỉnh/Sửa</a></h2>
 <hr style="width:100%;clear:both;" />
 
 <form id="edititem" method="post" action="/admin/events/save" enctype="multipart/form-data" class="validate-form">
@@ -83,21 +84,27 @@
             <legend>Thông tin cơ bản(*):</legend>
             <table style="width:100%;">
                 <tr>
-                    <td style="width: 30%;"><label for="txtTensukien" style="font-weight:bold;">Tên sự kiện(*):</label></td>
+                    <td style="width: 30%;"><label for="txtTensukien" style="font-weight:bold;">Tên sự kiện(*):</label>
+                    </td>
                     <td>
-                        <input style="width: 99%;" class="form-control" required name="txtTensukien" value="<?= $this->eventname ?>" type="text">
+                        <input style="width: 99%;" class="form-control" required name="txtTensukien"
+                            value="<?= $this->eventname ?>" type="text">
                         <input name="hdID" value="<?= $this->id ?>" type="hidden">
                     </td>
                 </tr>
                 <tr>
                     <td style="width: 30%;"><label for="txtUrl" style="font-weight:bold;">Url(*):</label></td>
-                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtUrl" value="<?= $this->url ?>" maxlength="255" type="text"></td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" required class="form-control" name="txtUrl"
+                            value="<?= $this->url ?>" maxlength="255" type="text"></td>
                 </tr>
                 <tr>
-                    <td style="width: 30%;"><label for="txtNgaybatdau" style="font-weight:bold;">Ngày bắt đầu(*):</label></td>
+                    <td style="width: 30%;"><label for="txtNgaybatdau" style="font-weight:bold;">Ngày bắt
+                            đầu(*):</label></td>
                     <td>
                         <div class="input-group" style="width: 99%;margin:10px 0 0 0;">
-                            <input id="id-date-picker-1" class="form-control date-picker" required name="date" type="text" data-date-format="dd/mm/yyyy" placeholder="Chọn thời gian" value="<?= $this->begindate ?>">
+                            <input id="id-date-picker-1" class="form-control date-picker" required name="date"
+                                type="text" data-date-format="dd/mm/yyyy" placeholder="Chọn thời gian"
+                                value="<?= $this->begindate ?>">
                             <span class="input-group-addon">
                                 <i class="fa fa-calendar bigger-110"></i>
                             </span>
@@ -105,10 +112,13 @@
                     </td>
                 </tr>
                 <tr>
-                    <td style="width: 30%;"><label for="txtNgayketthuc" style="font-weight:bold;">Ngày kết thúc(*):</label></td>
+                    <td style="width: 30%;"><label for="txtNgayketthuc" style="font-weight:bold;">Ngày kết
+                            thúc(*):</label></td>
                     <td>
                         <div class="input-group" style="width: 99%;margin:10px 0 0 0;">
-                            <input id="id-date-picker-2" class="form-control date-picker" required name="date2" type="text" data-date-format="dd/mm/yyyy" placeholder="Chọn thời gian" value="<?= $this->end_date ?>">
+                            <input id="id-date-picker-2" class="form-control date-picker" required name="date2"
+                                type="text" data-date-format="dd/mm/yyyy" placeholder="Chọn thời gian"
+                                value="<?= $this->end_date ?>">
                             <span class="input-group-addon">
                                 <i class="fa fa-calendar bigger-110"></i>
                             </span>
@@ -123,8 +133,10 @@
             <legend>Địa điểm</legend>
             <table style="width:100%;">
                 <tr>
-                    <td style="width: 30%;"><label for="txtDiadiemtochuc" style="font-weight:bold;">Địa điểm tổ chức:</label></td>
-                    <td><input style="width: 99%;" class="form-control" name="txtDiadiemtochuc" value="<?= $this->venue ?>" maxlength="255" type="text"></td>
+                    <td style="width: 30%;"><label for="txtDiadiemtochuc" style="font-weight:bold;">Địa điểm tổ
+                            chức:</label></td>
+                    <td><input style="width: 99%;" class="form-control" name="txtDiadiemtochuc"
+                            value="<?= $this->venue ?>" maxlength="255" type="text"></td>
                 </tr>
                 <tr>
                     <td style="width: 30%;"><label for="textarea_intro" style="font-weight:bold;">Địa chỉ:</label></td>
@@ -142,23 +154,30 @@
             <legend>Thông tin đơn vị tổ chức</legend>
             <table style="width:100%;">
                 <tr>
-                    <td style="width: 30%;"><label for="txtTendonvitochuc" style="font-weight:bold;">Tên đơn vị tổ chức:</label></td>
-                    <td><input style="width: 99%;" class="form-control" name="txtTendonvitochuc" value="<?= $this->unit_organizational ?>" maxlength="255" type="text"></td>
+                    <td style="width: 30%;"><label for="txtTendonvitochuc" style="font-weight:bold;">Tên đơn vị tổ
+                            chức:</label></td>
+                    <td><input style="width: 99%;" class="form-control" name="txtTendonvitochuc"
+                            value="<?= $this->unit_organizational ?>" maxlength="255" type="text"></td>
                 </tr>
                 <tr>
-                    <td style="width: 30%;"><label for="txtTendaidien" style="font-weight:bold;">Người đại diện:</label></td>
-                    <td><input style="width: 99%;margin:10px 0 0 0;" class="form-control" name="txtTendaidien" value="<?= $this->unit_chair ?>" maxlength="255" type="text"></td>
+                    <td style="width: 30%;"><label for="txtTendaidien" style="font-weight:bold;">Người đại diện:</label>
+                    </td>
+                    <td><input style="width: 99%;margin:10px 0 0 0;" class="form-control" name="txtTendaidien"
+                            value="<?= $this->unit_chair ?>" maxlength="255" type="text"></td>
                 </tr>
                 <tr>
                     <td style="width: 30%;"><label for="txtEmaildvtochuc" style="font-weight:bold;">Email:</label></td>
                     <td>
-                        <input style="width: 99%;margin:10px 0 0 0;" class="form-control" name="txtEmaildvtochuc" value="<?= $this->email ?>" maxlength="255" type="text">
+                        <input style="width: 99%;margin:10px 0 0 0;" class="form-control" name="txtEmaildvtochuc"
+                            value="<?= $this->email ?>" maxlength="255" type="text">
                     </td>
                 </tr>
                 <tr>
-                    <td style="width: 30%;"><label for="txtPageFacebook" style="font-weight:bold;">Facebook page:</label></td>
+                    <td style="width: 30%;"><label for="txtPageFacebook" style="font-weight:bold;">Facebook
+                            page:</label></td>
                     <td>
-                        <input style="width: 99%;margin:10px 0 0 0;" class="form-control" name="txtPageFacebook" value="<?= $this->facebook_page ?>" maxlength="255" type="text">
+                        <input style="width: 99%;margin:10px 0 0 0;" class="form-control" name="txtPageFacebook"
+                            value="<?= $this->facebook_page ?>" maxlength="255" type="text">
                     </td>
                 </tr>
             </table>
@@ -169,26 +188,84 @@
             <legend>Thông tin khác</legend>
             <table style="width:100%;height: 165px;">
                 <tr>
-                    <td style="width: 30%;"><label for="txtLoaisukien" style="font-weight:bold;">Loại sự kiện:</label></td>
-                    <td><input style="width: 99%;" class="form-control" name="txtLoaisukien" value="" maxlength="255" type="text"></td>
+                    <td style="width: 30%;"><label for="txtLoaisukien" style="font-weight:bold;">Loại sự kiện:</label>
+                    </td>
+                    <td><input style="width: 99%;" class="form-control" name="txtLoaisukien" value="" maxlength="255"
+                            type="text"></td>
                 </tr>
                 <tr>
-                    <td style="width: 30%;"><label for="txtPageFacebook" style="font-weight:bold;">Card template:</label></td>
+                    <td style="width: 30%;"><label for="txtPageFacebook" style="font-weight:bold;">Card
+                            template:</label></td>
                     <td>
-                        <select class="form-control" name="txtCardTemplate" id="txtCardTemplate">
+                        <select class="form-control" name="txtCardTemplate" id="txtCardTemplate"
+                            onchange="loadTemplateContent()">
                             <option value="template_1" <?php echo ($this->card_template == 'template_1') ? ' selected' : ''; ?>>Template 1</option>
                             <option value="template_2" <?php echo ($this->card_template == 'template_2') ? ' selected' : ''; ?>>Template 2</option>
                             <option value="template_3" <?php echo ($this->card_template == 'template_3') ? ' selected' : ''; ?>>Template 3</option>
+                            <option value="template_4" <?php echo ($this->card_template == 'template_4') ? ' selected' : ''; ?>>Template 4</option>
+                            <option value="template_5" <?php echo ($this->card_template == 'template_5') ? ' selected' : ''; ?>>Template 5</option>
                         </select>
                     </td>
                 </tr>
+
+
             </table>
         </fieldset>
 
     </div>
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <fieldset>
+            <legend>Thông tin khác</legend>
+            <table style="width:100%;">
+                <tr>
+                    <td style="width: 100%%;"><label for="txtCardTemplateHtml" style="font-weight:bold;">Card
+                            template
+                            HTML:</label></td>
+                    <td>
+                        <textarea class="form-control" name="txtCardTemplateHtml" id="txtCardTemplateHtml" rows="8"
+                            style="width: 100%%;"><?= $this->card_template_html ?></textarea>
+                    </td>
+                </tr>
+            </table>
+        </fieldset>
+    </div>
     <div class="submit-buttons">
-        <p style="text-align:right;margin-right:10px;"><input style="cursor: pointer !important;" class="btn btn-primary" id="submit" name="update" value="Chấp nhận" type="submit">
+        <p style="text-align:right;margin-right:10px;"><input style="cursor: pointer !important;"
+                class="btn btn-primary" id="submit" name="update" value="Chấp nhận" type="submit">
             <input value="Insert" name="submit" type="hidden">
         </p>
     </div>
 </form>
+
+<script>
+
+    function loadTemplateContent() {
+        // const templates = {
+        //     'template_1': '<div>Template 1 Content</div>',
+        //     'template_2': '<div>Template 2 Content</div>',
+        //     'template_3': '<div>Template 3 Content</div>',
+        //     'template_4': '<div>Template 4 Content</div>',
+        //     'template_5': '<div>Template 5 Content</div>'
+        // };
+
+        const selectedTemplate = document.getElementById('txtCardTemplate').value;
+        const templateHtmlField = document.getElementById('txtCardTemplateHtml');
+
+        fetch(`/manual/load-card-template/selectedTemplate/${selectedTemplate}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.text();
+            })
+            .then(data => {
+                // Load the fetched content into the textarea
+                templateHtmlField.value = data;
+            })
+            .catch(error => {
+                console.error('Error fetching template:', error);
+                templateHtmlField.value = ''; // Clear the textarea on error
+            });
+
+    }
+</script>

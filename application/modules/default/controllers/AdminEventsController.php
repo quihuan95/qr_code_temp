@@ -43,6 +43,7 @@ class AdminEventsController extends Louis_Controller_Action
 		$this->view->email = $event->email;
 		$this->view->facebook_page = $event->facebook_page;
 		$this->view->card_template = $event->card_template;
+		$this->view->card_template_html = $event->card_template_html;
 	}
 
 	public function create2Action()
@@ -56,22 +57,22 @@ class AdminEventsController extends Louis_Controller_Action
 		//Zend_Debug::dump($params);
 		//die;
 		$data = array(
-			'eventname' =>  $params['txtTensukien'],
-			'url' =>  $params['txtUrl'],
-			'begindate' =>  $params['date'],
-			'end_date' =>  $params['date2'],
-			'venue' =>  $params['txtDiadiemtochuc'],
-			'address' =>  $params['textarea_intro'],
-			'unit_organizational' =>  $params['txtTendonvitochuc'],
-			'unit_chair' =>  $params['txtTendaidien'],
-			'email' =>  $params['txtEmaildvtochuc'],
-			'facebook_page' =>  $params['txtPageFacebook'],
-			'create_date' =>  strtotime(date("m/d/Y H:i:s")),
-			'deleted' =>  0,
-			'status' =>  0
+			'eventname' => $params['txtTensukien'],
+			'url' => $params['txtUrl'],
+			'begindate' => $params['date'],
+			'end_date' => $params['date2'],
+			'venue' => $params['txtDiadiemtochuc'],
+			'address' => $params['textarea_intro'],
+			'unit_organizational' => $params['txtTendonvitochuc'],
+			'unit_chair' => $params['txtTendaidien'],
+			'email' => $params['txtEmaildvtochuc'],
+			'facebook_page' => $params['txtPageFacebook'],
+			'create_date' => strtotime(date("m/d/Y H:i:s")),
+			'deleted' => 0,
+			'status' => 0
 		);
 
-		$id =  $default_events->save($data);
+		$id = $default_events->save($data);
 		if ($id) {
 
 			$this->_redirect("/admin/events/");
@@ -98,6 +99,7 @@ class AdminEventsController extends Louis_Controller_Action
 			'email' => $params['txtEmaildvtochuc'],
 			'facebook_page' => $params['txtPageFacebook'],
 			'card_template' => $params['txtCardTemplate'],
+			'card_template_html' => $params['txtCardTemplateHtml'],
 		);
 
 		$default_events->update_where(

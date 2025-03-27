@@ -81,8 +81,8 @@ class ManualController extends Louis_Controller_Action
 			}
 
 			/*if(($invitee->qrcode=='ISTP30VN-024') || ($invitee->qrcode=='ISTP30-O023')){
-																																																																																																																																																																																																																																									  $str_space1="margin-top: -20px!important;";
-																																																																																																																																																																																																																																								  }*/
+																																																																																																																																																																																																																																																																																																																																					   $str_space1="margin-top: -20px!important;";
+																																																																																																																																																																																																																																																																																																																																				   }*/
 
 			if ($invitee->fk_event == '59') {
 				$html .= '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
@@ -117,6 +117,12 @@ class ManualController extends Louis_Controller_Action
 		}
 	}
 
+	private function getCurrentEvent()
+	{
+		$mdlEvent = new Model_Events();
+		return $mdlEvent->get_one($this->session->event['id']);
+	}
+
 	public function printByInviteeIdAction()
 	{
 		$this->_disableRendering();
@@ -127,9 +133,21 @@ class ManualController extends Louis_Controller_Action
 			return;
 		}
 
+		$event = $this->getCurrentEvent();
+
 		$this->_updateCheckedInStatus($invitee);
 		$html = $this->_generatePrintHtml($invitee);
-		echo $html;
+		$data = [
+			'html' => $html,
+			'status' => 'success',
+			'template' => $event->card_template
+		];
+
+		$this->getResponse()
+			->setHeader('Content-Type', 'application/json; charset=UTF-8')
+			->setBody(json_encode($data))
+			->sendResponse();
+		exit();
 	}
 
 	private function _getInvitee()
@@ -146,19 +164,43 @@ class ManualController extends Louis_Controller_Action
 		);
 	}
 
+	public function loadCardTemplateAction()
+	{
+		$this->_helper->layout->disableLayout();
+		$this->_helper->viewRenderer->setNoRender(true);
+		$this->view->addScriptPath(APPLICATION_PATH . '/modules/default/views/');
+		$card_template = $this->_request->getParam('selectedTemplate');
+
+		$html = $this->view->partial('prints/' . $card_template . '.phtml');
+		$this->getResponse()
+			->setBody($html)
+			->sendResponse();
+		exit();
+
+	}
+
+	public function bindData($template, $data)
+	{
+		foreach ($data as $key => $value) {
+			$template = str_replace('{{ ' . $key . ' }}', htmlspecialchars($value), $template);
+		}
+		// Xử lý trường hợp còn sót placeholder chưa được bind
+		$template = preg_replace('/{{\s*[\w]+\s*}}/', '', $template);
+
+		return $template;
+	}
+
 	private function _generatePrintHtml($invitee)
 	{
-		$delegateHTML = $this->_getDelegateHtml($invitee);
+		//$delegateHTML = $this->_getDelegateHtml($invitee);
 
-		if ($invitee->fk_event == '59') {
-			return $this->_getEvent59Html($invitee);
-		}
+		$event = $this->getCurrentEvent();
+		$template = $event->card_template_html;
 
-		if ($invitee->fk_event == '67') {
-			return $this->_getEvent67Html($invitee);
-		}
+		return $this->bindData($template, $invitee);
+		//$template = $this->view->partial('prints/card_' . $event->card_template . '.phtml');
 
-		return $this->_getDefaultEventHtml($invitee, $delegateHTML);
+		//return $this->_getDefaultEventHtml($invitee, $delegateHTML);
 	}
 
 	private function _getDelegateHtml($invitee)
@@ -172,57 +214,7 @@ class ManualController extends Louis_Controller_Action
     </span>';
 	}
 
-	private function _getEvent59Html($invitee)
-	{
-		return '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
-        <div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
-            <div style="padding-left:35px!important;padding-right:35px!important;">  
-                <span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;font-size:150%">
-                    <b>' . $invitee['title'] . ' ' . $invitee['fullname'] . '</b>
-                </span>
-                <span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">
-                    ' . $invitee['organization'] . ' ' . $invitee['country'] . '
-                </span>      
-            </div>
-        </div>
-    </div>';
-	}
 
-	private function _getEvent67Html($invitee)
-	{
-		return '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
-        <div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
-            <div style="padding-left:35px!important;padding-right:35px!important;">  
-                <span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;font-size:150%">
-                    <b>' . $invitee['title'] . ' ' . $invitee['fullname'] . '</b>
-                </span>
-                <span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">
-                    ' . $invitee['organization'] . ' ' . $invitee['country'] . '
-                </span>      
-            </div>
-        </div>
-    </div>';
-	}
-
-	private function _getDefaultEventHtml($invitee, $delegateHTML)
-	{
-		return '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
-        <div style="width:100%;display:block;height:100px;overflow: hidden;margin-top:55px;page-break-after: always;display: flex;align-items: center;justify-content: center;">
-            <div style="padding-left:35px!important;padding-right:35px!important;">' .
-			$delegateHTML .
-			'<span style="text-align:center;padding:0px !important;display: block;font-size: 16px;margin-bottom: 3px!important;">
-                    <b>' . $invitee['title'] . ' ' . $invitee['fullname'] . '</b>
-                </span>
-                <span style="text-align:center;padding:0px !important;display: block;font-size: 13px;margin-bottom: 3px!important;">
-                    ' . $invitee['organization'] . ' ' . $invitee['country'] . '
-                </span>
-                <span style="text-align:center;!important;display: block;margin-top: 5px!important;font-size: 13px;">
-                    <b>' . $invitee['code'] . '</b>
-                </span>         
-            </div>
-        </div>
-    </div>';
-	}
 
 	public function downloadQrAction()
 	{
@@ -527,124 +519,4 @@ class ManualController extends Louis_Controller_Action
 	{
 	}
 
-
-	public function submitAction()
-	{
-		$this->_helper->viewRenderer->setNoRender(true);
-		$this->_helper->layout->disableLayout();
-
-		try {
-
-
-
-			$db = Zend_Db_Table::getDefaultAdapter();
-			$id = $this->_request->getParam('id');
-			$name = $this->_request->getPost('name');
-			$email = $this->_request->getPost('email');
-			$address = $this->_request->getPost('address');
-			$phone = $this->_request->getPost('phone');
-			$message = $this->_request->getPost('message');
-			$link = $this->_request->getPost('link');
-
-			$filename = $this->_request->getPost('filename');
-			$filetype = $this->_request->getPost('filetype');
-
-
-			$html = new Zend_View();
-			$html->setScriptPath(APPLICATION_PATH . '/modules/default/views/emails/');
-
-			// assign valeues
-			$html->assign('name', $name);
-			$html->assign('email', $email);
-			$html->assign('address', $address);
-			$html->assign('phone', $phone);
-			$html->assign('message', $message);
-			$html->assign('link', $link);
-
-			$bodyText = $html->render('join_template.phtml');
-
-			$connmail = new Zend_Mail_Transport_Smtp('email-smtp.us-west-2.amazonaws.com', array('auth' => 'login', 'username' => 'AKIAJOIWUE753HVCVEGA', 'password' => 'AkXPgoZnw1FdvEvNG1+SBoQ85o6lH8ZCveHSFXs9duUm', 'ssl' => 'ssl', 'port' => 465));
-			Zend_Mail::setDefaultTransport($connmail);
-			$mail = new Zend_Mail('UTF-8');
-
-			$mail->setBodyHtml($bodyText);
-			$mail->setFrom('hr@hoabinh-group.com', 'Hòa Bình Group');
-			$mail->addTo('hr@hoabinh-group.com');
-			//$mail->addTo ( 'louis.standbyme@gmail.com' );
-
-			//$mail->addTo ( 'hoabinhwebmaster@gmail.com' );
-			//$mail->addTo ( 'info@vietnamevents.com' );
-			//$mail->addTo ( 'info@hoabinh-group.com' );
-			$mail->addCc($email);
-			$mail->setSubject($name);
-
-			if ($filename != null) {
-
-				$files = 'public/files/' . $filename;
-				$at = new Zend_Mime_Part(file_get_contents($files));
-				// $at->type        = mime_content_type($file);
-				$at->type = $filetype;
-				// $at->type        = 'application/pdf';
-				$at->disposition = Zend_Mime::DISPOSITION_ATTACHMENT;
-				$at->encoding = Zend_Mime::ENCODING_BASE64;
-				$at->filename = basename($files);
-				// $at->filename    = 'tuan';
-				$mail->addAttachment($at);
-			}
-
-			$mail->send();
-		} catch (Zend_Exception $e) {
-			$errors = array(
-				"Caught exception" => get_class($e),
-				"Message" => $e->getMessage(),
-				"Error code" => $e->getCode(),
-				"File name" => $e->getFile(),
-				"Line" => $e->getLine(),
-				"Backtrace" => $e->getTraceAsString()
-			);
-			$this->_helper->json($errors);
-		}
-
-		//	echo $id;
-		return true;
-	}
-
-
-	public function uploadAction()
-	{
-
-		$this->_helper->viewRenderer->setNoRender(true);
-		$this->_helper->layout->disableLayout();
-
-		//$timestamp = time();
-		//echo mime_content_type('public/files/26647-AsCA2016-Abstract_BASAB.doc');
-		$uploadDir = '/public/files/';
-
-		$fileTypes = array('jpg', 'jpeg', 'gif', 'png', 'doc', 'pdf', 'docx', 'zip');
-
-		$verifyToken = md5('unique_salt' . $_POST['timestamp']);
-
-		if (!empty($_FILES) && $_POST['token'] == $verifyToken) {
-			$tempFile = $_FILES['Filedata']['tmp_name'];
-
-			$uploadDir = $_SERVER['DOCUMENT_ROOT'] . $uploadDir;
-			$targetFile = $uploadDir . $_FILES['Filedata']['name'];
-
-
-			// Validate the filetype
-			$fileParts = pathinfo($_FILES['Filedata']['name']);
-
-			if (in_array(strtolower($fileParts['extension']), $fileTypes)) {
-
-				if (move_uploaded_file($tempFile, $targetFile)) {
-
-					echo json_encode($_FILES);
-				}
-			} else {
-
-				// Duoi mo rong khong hop le
-				echo output_message("Đuôi mở rộng không hợp lệ");
-			}
-		}
-	}
 }

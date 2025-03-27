@@ -1,0 +1,20 @@
+<tr>
+    <td colspan="2" style="vertical-align: middle;width: 100%;">
+        <div class="print_card" id="print_card" style="display: none;">
+            <div class="card_content">
+                <div class="card-content-qr">
+                    <img src="<?php echo $this->qrcode; ?>" alt="qrcode" />
+                    <span><?php echo $this->invite['code']; ?></span>
+                </div>
+                <div class="card_content_inner">
+                    <p class="fullname"><?php echo $this->invite['title']; ?> <?php echo $this->invite['fullname']; ?>
+                    </p>
+                    <p class="organization"><?php echo $this->invite['organization']; ?>
+                        <?php echo $this->invite['country']; ?>
+                    </p>
+                    <p class="notes"><?php echo $this->invite['notes']; ?></p>
+                </div>
+            </div>
+        </div>
+    </td>
+</tr>

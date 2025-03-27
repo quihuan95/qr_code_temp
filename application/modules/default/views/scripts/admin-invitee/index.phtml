@@ -786,22 +786,24 @@ $this->headScript()->appendScript($inlineScript); ?>
 
     async function fnAutoCheckin(o, inviteeId) {
         try {
-            const html = await $.ajax({
+            const data = await $.ajax({
                 type: "POST",
                 url: "/manual/print-by-invitee-id",
                 data: "id=" + inviteeId,
-                dataType: "html",
+                dataType: "json",
             });
 
-            if (html != '0') {
-                if (html == 'error') {
+            console.log('html: ', data.html);
+
+            if (data.status) {
+                if (data.html == 'error') {
                     alert('Bạn không có quyền sử dụng chức năng này của hệ thống!');
                     location.reload();
                 } else {
                     await checkInviteeStatus(inviteeId)
                     //prepare print
-                    await setDataPrint(html);
-                    await fnPrint();
+                    await setDataPrint(data.html, data.template);
+                    //await fnPrint();
                 }
             }
         } catch (error) {
@@ -809,8 +811,93 @@ $this->headScript()->appendScript($inlineScript); ?>
         }
     }
 
-    async function setDataPrint(html) {
-        await $('#print').html(html);
+    // async function setDataPrint(html) {
+    //     await $('#print').html(html);
+
+    //     const printContent = document.getElementById("print").innerHTML;
+    //     const originalContent = document.body.innerHTML;
+
+    //     window.onafterprint = function () {
+    //         document.body.innerHTML = originalContent;
+    //         window.onafterprint = null; // Clear để tránh lặp lại
+    //         $("#txtMatheEdit").focus();
+    //     };
+
+    //     document.body.innerHTML = `
+    //     <html>
+    //     <head>
+    //         <title>Print</title>
+    //        <link rel="stylesheet" type="text/css" href="/css/print_template_2.css" media="print" />
+    //        <style>
+    //        @media screen {
+    //             body * {
+    //                 visibility: hidden;
+    //             }
+    //             .print_card {
+    //                 visibility: visible;
+    //                 position: absolute;
+    //                 left: 0;
+    //                 top: 0;
+    //             }
+    //         }
+    //     </style>
+    //     </head>
+    //     <body>
+    //        ${printContent}
+    //     </body>
+    //     </html>
+    //      `;
+    //     await new Promise(resolve => setTimeout(resolve, 100));
+
+    //     // In nội dung mới
+    //     window.print();
+    // }
+
+    async function setDataPrint(html, template) {
+        return new Promise((resolve) => {
+            // Tạo iframe tạm thời
+            const iframe = document.createElement('iframe');
+            iframe.style.position = 'absolute';
+            iframe.style.top = '-9999px';
+            document.body.appendChild(iframe);
+
+            let iframeDoc = iframe.contentWindow || iframe.contentDocument;
+            if (iframeDoc.document) iframeDoc = iframeDoc.document;
+
+            // Chuẩn bị HTML đầy đủ vào iframe
+            iframeDoc.open();
+            iframeDoc.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Print</title>
+                <link rel="stylesheet" href="/css/print_${template}.css" type="text/css" media="all">
+                <style>
+                    @media screen {
+                        body {
+                            margin:0;
+                            padding:0;
+                        }
+                    }
+                </style>
+            </head>
+            <body>${html}</body>
+            </html>
+        `);
+            iframeDoc.close();
+
+            // Chờ một chút cho CSS tải xong
+            setTimeout(() => {
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+
+                iframe.contentWindow.onafterprint = () => {
+                    document.body.removeChild(iframe);
+                    $("#txtMatheEdit").focus();
+                    resolve();
+                };
+            }, 300);
+        });
     }
 
     async function checkInviteeStatus(inviteeId) {
@@ -820,12 +907,6 @@ $this->headScript()->appendScript($inlineScript); ?>
             checkbox.checked = true;
             await fnCheckin(checkbox)
         }
-    }
-
-    function fnPrint2() {
-        $(document).ready(function () {
-            $("#print_card").print();
-        });
     }
 
     async function fnPrint() {
