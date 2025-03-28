@@ -5,14 +5,14 @@ class QrscanController extends Louis_Controller_Action
 	{
 		parent::init();
 		/*
-			   *  $this->_helper->layout->setLayout('new');
+												   *  $this->_helper->layout->setLayout('new');
 
-				  $this->view->headLink()->setStylesheet(TEMPLATE_URL. '/default/css/news.css');
+													  $this->view->headLink()->setStylesheet(TEMPLATE_URL. '/default/css/news.css');
 
-				  $this->view->headScript()->appendFile('/public/templates/news2017/default/js/custom-rec.js');
-				  $this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/uploadifive/uploadifive.css');
+													  $this->view->headScript()->appendFile('/public/templates/news2017/default/js/custom-rec.js');
+													  $this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/uploadifive/uploadifive.css');
 
-					  */
+														  */
 	}
 
 	public function indexAction()
@@ -22,6 +22,11 @@ class QrscanController extends Louis_Controller_Action
 
 	public function viewAction()
 	{
+
+		echo '<pre>';
+		print_r(getenv('PUSHER_APP_KEY'));
+		echo '</pre>';
+		die();
 		// $mdlInvitee = new Model_Invitee();
 		// $options_list = array(
 		// 	'qrcode' => $invitee->qrcode,

@@ -81,8 +81,8 @@ class ManualController extends Louis_Controller_Action
 			}
 
 			/*if(($invitee->qrcode=='ISTP30VN-024') || ($invitee->qrcode=='ISTP30-O023')){
-																																																																																																																																																																																																																																																																																																																																																																												$str_space1="margin-top: -20px!important;";
-																																																																																																																																																																																																																																																																																																																																																																											}*/
+																																																																																																																																																																																																																																																																																																																																																																																  $str_space1="margin-top: -20px!important;";
+																																																																																																																																																																																																																																																																																																																																																																															  }*/
 
 			if ($invitee->fk_event == '59') {
 				$html .= '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
@@ -250,7 +250,7 @@ class ManualController extends Louis_Controller_Action
 			if ($invitee) {
 				$status = true;
 				$updated_checkedIn = $mdlInvitee->update_where(['checkedIn' => 1], ['id' => $invitee['id']]);
-				if (getenv('PUSHER_ENABLED')) {
+				if (PUSHER_ENABLED) {
 					$this->pushService->pushCheckinUpdate($updated_checkedIn);
 				}
 			}
