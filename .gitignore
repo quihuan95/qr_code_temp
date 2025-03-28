@@ -18,6 +18,7 @@ application/configs/application.ini
 public/index.php
 /public/index.php
 logs/application.log
+logs/pusher.log
 public/file_excel/*
 backup/*
 composer.lock
