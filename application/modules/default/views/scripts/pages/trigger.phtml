@@ -17,10 +17,7 @@
 $data = ['message' => 'Hello from server at ' . date('H:i:s')];
 //$pusher->trigger('test-channel', 'test-event', $data);
 
-echo '<pre>';
-print_r($this->pusherHelper);
-echo '</pre>';
-die();
+
 $result = $this->pusherHelper->trigger('test-channel', 'test-event', $data);
 echo '<pre>';
 print_r($result);
