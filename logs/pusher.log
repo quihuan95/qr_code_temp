@@ -16,3 +16,12 @@
 2025-03-28T16:49:14+07:00 INFO (6): Pusher initialized successfully
 2025-03-28T16:49:14+07:00 DEBUG (7): [Pusher] Triggering event 'test-event' on channel 'test-channel' with data: {"message":"Hello from server at 16:49:14"}
 2025-03-28T16:49:15+07:00 INFO (6): [Pusher] Event 'test-event' triggered successfully on 'test-channel'
+2025-03-28T16:50:09+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T17:02:18+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T17:02:18+07:00 DEBUG (7): [Pusher] Triggering event 'test-event' on channel 'test-channel' with data: {"message":"Hello from server at 17:02:18"}
+2025-03-28T17:02:22+07:00 ERR (3): [Pusher Exception] cURL error 28: Resolving timed out after 3000 milliseconds (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for https://api-ap1.pusher.com/apps/1902425/events?auth_key=d75e93f0b4304d5ebe5b&auth_timestamp=1743156138&auth_version=1.0&body_md5=61d161be009cb09c43742b9bb92e7e0d&auth_signature=c21b8471ef050d87057a22750a785e3eba851206aac6b1f30feb17878997042a
+2025-03-28T17:02:30+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T17:02:36+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T17:02:36+07:00 DEBUG (7): [Pusher] Triggering event 'test-event' on channel 'test-channel' with data: {"message":"Hello from server at 17:02:36"}
+2025-03-28T17:02:39+07:00 INFO (6): [Pusher] Event 'test-event' triggered successfully on 'test-channel'
+2025-03-28T21:21:09+07:00 INFO (6): Pusher initialized successfully
