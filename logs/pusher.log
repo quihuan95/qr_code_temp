@@ -48,3 +48,11 @@
 2025-03-28T21:47:59+07:00 INFO (6): Pusher initialized successfully
 2025-03-28T21:47:59+07:00 DEBUG (7): [Pusher] Triggering event 'test-event' on channel 'test-channel' with data: {"message":"Hello from server at 21:47:59"}
 2025-03-28T21:48:00+07:00 INFO (6): [Pusher] Event 'test-event' triggered successfully on 'test-channel'
+2025-03-28T22:53:01+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T22:53:03+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T22:53:03+07:00 DEBUG (7): [Pusher] Triggering event 'test-event' on channel 'test-channel' with data: {"message":"Hello from server at 22:53:03"}
+2025-03-28T22:53:03+07:00 INFO (6): [Pusher] Event 'test-event' triggered successfully on 'test-channel'
+2025-03-28T23:17:13+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T23:17:13+07:00 DEBUG (7): [Pusher] Triggering event 'test-event' on channel 'test-channel' with data: {"message":"Hello from server at 23:17:13"}
+2025-03-28T23:17:14+07:00 INFO (6): [Pusher] Event 'test-event' triggered successfully on 'test-channel'
+2025-03-28T23:17:16+07:00 INFO (6): Pusher initialized successfully

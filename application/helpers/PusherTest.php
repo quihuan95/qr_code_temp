@@ -20,7 +20,7 @@ class Zend_Controller_Action_Helper_PusherTest extends Zend_Controller_Action_He
 
         if ($this->isEnabled) {
             $options = [
-                'cluster' => 'ap1',
+                'cluster' => 'ap2',
                 'useTLS' => true,
                 'debug' => true,
                 'log' => function ($msg) {
@@ -35,9 +35,9 @@ class Zend_Controller_Action_Helper_PusherTest extends Zend_Controller_Action_He
 
             try {
                 $this->pusher = new Pusher(
-                    PUSHER_APP_KEY,
-                    PUSHER_APP_SECRET,
-                    PUSHER_APP_ID,
+                    "2fb23a4e9c176aff49a8",
+                    "469c81d2ca96a5dc6cfc",
+                    "1966263",
                     $options
                 );
                 $this->log && $this->log->info("Pusher initialized successfully");
