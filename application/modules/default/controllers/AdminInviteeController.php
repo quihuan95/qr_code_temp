@@ -713,20 +713,22 @@ class AdminInviteeController extends Louis_Controller_Action
         $checked = $params["checked"] == "true" ? 1 : 0;
 
         $invitee = $this->invitee->save(['checkedIn' => $checked], $inviteeId, true);
-        // Push realtime update
-        if (PUSHER_ENABLED) {
-            $inviteeStats = $this->pushService->pushCheckinUpdate($invitee);
-        }
 
-        $this->_helper->json(array(
+        $options = array(
             "success" => true,
             "message" => "Successfully!",
             "payload" => [
                 "inviteeId" => $inviteeId,
-                "checked" => $params["checked"],
-                "inviteeStats" => $inviteeStats
+                "checked" => $params["checked"]
             ]
-        ));
+        );
+        // Push realtime update
+        if (PUSHER_ENABLED) {
+            $inviteeStats = $this->pushService->pushCheckinUpdate($invitee);
+            $options['payload']['inviteeStats'] = $inviteeStats;
+        }
+
+        $this->_helper->json($options);
     }
 
     public function testAction()

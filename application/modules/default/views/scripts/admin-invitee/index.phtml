@@ -678,9 +678,11 @@ $this->headScript()->appendScript($inlineScript); ?>
 
         let payload = data.payload;
         let inviteeStats = payload.inviteeStats;
-        inviteeCheckedInTotal.innerHTML = inviteeStats.inviteeCheckedInTotal;
-        inviteeTotal.innerHTML = inviteeStats.inviteeTotal;
-        updateCheckedInByDelegate(inviteeStats.checkedInStatByDelegate);
+        if (payload.inviteeStats) {
+            inviteeCheckedInTotal.innerHTML = inviteeStats.inviteeCheckedInTotal;
+            inviteeTotal.innerHTML = inviteeStats.inviteeTotal;
+            updateCheckedInByDelegate(inviteeStats.checkedInStatByDelegate);
+        }
     }
 
 
