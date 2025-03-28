@@ -20,7 +20,7 @@ class Zend_Controller_Action_Helper_PusherTest extends Zend_Controller_Action_He
 
         if ($this->isEnabled) {
             $options = [
-                'cluster' => PUSHER_APP_CLUSTER ?: 'ap1',
+                'cluster' => 'ap1',
                 'useTLS' => true,
                 'debug' => true,
                 'log' => function ($msg) {
