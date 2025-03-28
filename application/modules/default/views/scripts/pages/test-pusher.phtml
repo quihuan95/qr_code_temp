@@ -1,0 +1,32 @@
+123a
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Pusher Test</title>
+    <script src="https://js.pusher.com/8.2/pusher.min.js"></script>
+</head>
+
+<body>
+    <h1>Pusher Realtime Test</h1>
+    <div id="output" style="border: 1px solid #ccc; padding: 10px; margin-top: 10px;">
+        Waiting for message...
+    </div>
+
+    <script>
+        Pusher.logToConsole = true;
+
+        const pusher = new Pusher('d75e93f0b4304d5ebe5b', {
+            cluster: 'ap1',
+            forceTLS: true
+        });
+
+        const channel = pusher.subscribe('test-channel');
+        channel.bind('test-event', function (data) {
+            document.getElementById('output').innerText = 'Received: ' + JSON.stringify(data);
+        });
+    </script>
+</body>
+
+</html>

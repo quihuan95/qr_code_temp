@@ -1,0 +1,20 @@
+<?php
+
+use Pusher\Pusher;
+
+$options = [
+    'cluster' => 'ap1',
+    'useTLS' => true
+];
+
+$pusher = new Pusher(
+    'd75e93f0b4304d5ebe5b',
+    'd4e8a0d6c1b9630771f8',
+    '1902425',
+    $options
+);
+
+$data = ['message' => 'Hello from server at ' . date('H:i:s')];
+$pusher->trigger('test-channel', 'test-event', $data);
+
+echo 'Event sent!';
