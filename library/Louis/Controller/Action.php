@@ -16,26 +16,26 @@ class Louis_Controller_Action extends Zend_Controller_Action
 
 	protected $routerName;
 	/*
-																																	 public function preDispatch() {
-																																		   $moduleName = $this->_request->getModuleName();
-																																		   $controllerName  = $this->_request->getControllerName();
-																																		   $actionName = $this->_request->getActionName();
-																																		if($moduleName=='admin'){
-																																		   $auth = Zend_Auth::getInstance();
-																																		   if (!$auth->hasIdentity()) {
+																																		public function preDispatch() {
+																																			  $moduleName = $this->_request->getModuleName();
+																																			  $controllerName  = $this->_request->getControllerName();
+																																			  $actionName = $this->_request->getActionName();
+																																		   if($moduleName=='admin'){
+																																			  $auth = Zend_Auth::getInstance();
+																																			  if (!$auth->hasIdentity()) {
 
-																																	  if(($actionName != 'login') && ($actionName != 'render') && ($actionName != 'showinfouser'))
-																																			  {
-																																			   $this->_helper->redirector('login', 'user', 'admin');
+																																		 if(($actionName != 'login') && ($actionName != 'render') && ($actionName != 'showinfouser'))
+																																				 {
+																																				  $this->_helper->redirector('login', 'user', 'admin');
+																																				 }
+																																				  
+																																			 
 																																			  }
-																																			   
-																																		  
-																																		   }
-																																		}	
-																																	}
-																																	//co the chen template mo rong
-																																	
-																																	*/
+																																		   }	
+																																	   }
+																																	   //co the chen template mo rong
+																																	   
+																																	   */
 	public function init()
 	{
 		$this->session = new Louis_Session('event');
@@ -140,6 +140,7 @@ class Louis_Controller_Action extends Zend_Controller_Action
 			&& $this->routerName != 'default-index-index'
 			&& $this->routerName != 'user-admin-user-login'
 			&& $this->_request->getControllerName() != 'api'
+			&& $this->_request->getControllerName() != 'qr'
 			&& $this->_request->getControllerName() != 'pages'
 		) {
 			$this->redirect('/');
