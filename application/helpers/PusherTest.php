@@ -42,6 +42,10 @@ class Zend_Controller_Action_Helper_PusherTest extends Zend_Controller_Action_He
                 );
                 $this->log && $this->log->info("Pusher initialized successfully");
             } catch (PusherException $e) {
+                echo '<pre>';
+                print_r($e);
+                echo '</pre>';
+                die();
                 $this->log && $this->log->err('[Pusher Init Error] ' . $e->getMessage());
             }
         } else {
