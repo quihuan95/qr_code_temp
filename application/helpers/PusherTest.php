@@ -30,7 +30,7 @@ class Zend_Controller_Action_Helper_PusherTest extends Zend_Controller_Action_He
                         error_log('[Pusher Debug] ' . $msg);
                     }
                 },
-                'timeout' => 3
+                'timeout' => 5
             ];
 
             try {
@@ -45,7 +45,6 @@ class Zend_Controller_Action_Helper_PusherTest extends Zend_Controller_Action_He
                 echo '<pre>';
                 print_r($e);
                 echo '</pre>';
-                die();
                 $this->log && $this->log->err('[Pusher Init Error] ' . $e->getMessage());
             }
         } else {
