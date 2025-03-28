@@ -1,31 +1,52 @@
 <?php
 
 use Pusher\Pusher;
+use Pusher\PusherException;
 
 class Zend_Controller_Action_Helper_Pusher extends Zend_Controller_Action_Helper_Abstract
 {
     private $pusher;
     private $isEnabled;
+    private $log;
 
     public function __construct()
     {
-        // Kiểm tra biến môi trường để bật/tắt Pusher
+        // Lấy logger riêng cho Pusher từ Registry
+        $this->log = Zend_Registry::isRegistered('pusher_log')
+            ? Zend_Registry::get('pusher_log')
+            : null;
+
         $this->isEnabled = (PUSHER_ENABLED !== false)
             ? filter_var(PUSHER_ENABLED, FILTER_VALIDATE_BOOLEAN)
-            : true; // Mặc định bật nếu không khai báo
+            : true;
 
         if ($this->isEnabled) {
             $options = [
                 'cluster' => PUSHER_APP_CLUSTER ?: 'ap1',
-                'useTLS'  => true
+                'useTLS' => true,
+                'debug' => true,
+                'log' => function ($msg) {
+                    if (Zend_Registry::isRegistered('pusher_log')) {
+                        Zend_Registry::get('pusher_log')->debug('[Pusher Debug] ' . $msg);
+                    } else {
+                        error_log('[Pusher Debug] ' . $msg);
+                    }
+                },
             ];
 
-            $this->pusher = new Pusher(
-                PUSHER_APP_KEY,
-                PUSHER_APP_SECRET,
-                PUSHER_APP_ID,
-                $options
-            );
+            try {
+                $this->pusher = new Pusher(
+                    PUSHER_APP_KEY,
+                    PUSHER_APP_SECRET,
+                    PUSHER_APP_ID,
+                    $options
+                );
+                $this->log && $this->log->info("Pusher initialized successfully");
+            } catch (PusherException $e) {
+                $this->log && $this->log->err('[Pusher Init Error] ' . $e->getMessage());
+            }
+        } else {
+            $this->log && $this->log->info("Pusher is disabled by config");
         }
     }
 
@@ -37,11 +58,27 @@ class Zend_Controller_Action_Helper_Pusher extends Zend_Controller_Action_Helper
     public function trigger($channel, $event, $data)
     {
         if (!$this->isEnabled) {
-            // Không gửi event, chỉ log hoặc trả về false
+            $this->log && $this->log->info("[Pusher] Trigger skipped: Pusher is disabled");
             return false;
         }
 
-        return $this->pusher->trigger($channel, $event, $data);
+        try {
+            $this->log && $this->log->debug("[Pusher] Triggering event '$event' on channel '$channel' with data: " . json_encode($data));
+
+            $response = $this->pusher->trigger($channel, $event, $data);
+
+            if (!$response) {
+                $this->log && $this->log->err("[Pusher] Trigger failed: " . json_encode($this->pusher->getLastResponse()));
+            } else {
+                $this->log && $this->log->info("[Pusher] Event '$event' triggered successfully on '$channel'");
+            }
+
+            return $response;
+
+        } catch (PusherException $e) {
+            $this->log && $this->log->err('[Pusher Exception] ' . $e->getMessage());
+            return false;
+        }
     }
 }
-}
+

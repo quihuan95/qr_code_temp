@@ -26,47 +26,60 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap
 
     protected function _initLog()
     {
-        $log = new Zend_Log();
-        $logPath = APPLICATION_PATH . '/../logs/application.log';
+        $mainLog = new Zend_Log();
+        $pusherLog = new Zend_Log();
+
+        $logDir = APPLICATION_PATH . '/../logs';
+        $mainLogPath = $logDir . '/application.log';
+        $pusherLogPath = $logDir . '/pusher.log';
 
         try {
-            // Kiểm tra xem thư mục logs có tồn tại và ghi được không
-            $logDir = dirname($logPath);
+            // Tạo thư mục nếu chưa có
             if (!is_dir($logDir)) {
-                mkdir($logDir, 0755, true); // Tạo thư mục nếu chưa có
+                mkdir($logDir, 0755, true);
             }
 
             if (!is_writable($logDir)) {
                 throw new Exception("Log directory is not writable: $logDir");
             }
 
-            // Nếu file chưa tồn tại, tạo file rỗng
-            if (!file_exists($logPath)) {
-                touch($logPath);
-                chmod($logPath, 0664);
+            // Tạo các file log nếu chưa có
+            foreach ([$mainLogPath, $pusherLogPath] as $path) {
+                if (!file_exists($path)) {
+                    touch($path);
+                    chmod($path, 0664);
+                }
             }
 
-            $writer = new Zend_Log_Writer_Stream($logPath);
-            $log->addWriter($writer);
+            // Writer chính
+            $mainWriter = new Zend_Log_Writer_Stream($mainLogPath);
+            $mainLog->addWriter($mainWriter);
 
-            // Lọc log theo môi trường
+            // Writer riêng cho Pusher
+            $pusherWriter = new Zend_Log_Writer_Stream($pusherLogPath);
+            $pusherLog->addWriter($pusherWriter);
+
+            // Lọc theo môi trường (chỉ log lỗi nặng ở production)
             if (APPLICATION_ENV === 'production') {
-                $log->addFilter(new Zend_Log_Filter_Priority(Zend_Log::CRIT));
+                $mainLog->addFilter(new Zend_Log_Filter_Priority(Zend_Log::CRIT));
+                $pusherLog->addFilter(new Zend_Log_Filter_Priority(Zend_Log::CRIT));
             }
 
         } catch (Exception $e) {
-            // Nếu có lỗi, log ra Firebug hoặc null writer để không gây crash hệ thống
-            $writer = new Zend_Log_Writer_Null(); // hoặc Zend_Log_Writer_Firebug nếu dev
-            $log->addWriter($writer);
+            $nullWriter = new Zend_Log_Writer_Null();
+            $mainLog->addWriter($nullWriter);
+            $pusherLog->addWriter($nullWriter);
 
-            // In log ra màn hình nếu không phải production (debug)
             if (APPLICATION_ENV !== 'production') {
-                error_log("Logger error: " . $e->getMessage());
+                error_log("Logger init error: " . $e->getMessage());
             }
         }
 
-        Zend_Registry::set('log', $log);
-        return $log;
+        // Ghi vào registry
+        Zend_Registry::set('log', $mainLog);
+        Zend_Registry::set('pusher_log', $pusherLog);
+
+        return $mainLog;
     }
 
 
