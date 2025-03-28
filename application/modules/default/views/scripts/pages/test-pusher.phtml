@@ -24,6 +24,7 @@
 
         const channel = pusher.subscribe('test-channel');
         channel.bind('test-event', function (data) {
+            console.log('🎯 Received event:', data);
             document.getElementById('output').innerText = 'Received: ' + JSON.stringify(data);
         });
     </script>
