@@ -20,7 +20,7 @@ class Zend_Controller_Action_Helper_PusherTest extends Zend_Controller_Action_He
 
         if ($this->isEnabled) {
             $options = [
-                'cluster' => 'ap1',
+                'cluster' => PUSHER_APP_CLUSTER ?: 'ap1',
                 'useTLS' => true,
                 'debug' => true,
                 'log' => function ($msg) {
@@ -30,7 +30,7 @@ class Zend_Controller_Action_Helper_PusherTest extends Zend_Controller_Action_He
                         error_log('[Pusher Debug] ' . $msg);
                     }
                 },
-                'timeout' => 5
+                'timeout' => 3
             ];
 
             try {
@@ -42,9 +42,6 @@ class Zend_Controller_Action_Helper_PusherTest extends Zend_Controller_Action_He
                 );
                 $this->log && $this->log->info("Pusher initialized successfully");
             } catch (PusherException $e) {
-                echo '<pre>';
-                print_r($e);
-                echo '</pre>';
                 $this->log && $this->log->err('[Pusher Init Error] ' . $e->getMessage());
             }
         } else {
@@ -68,7 +65,9 @@ class Zend_Controller_Action_Helper_PusherTest extends Zend_Controller_Action_He
             $this->log && $this->log->debug("[Pusher] Triggering event '$event' on channel '$channel' with data: " . json_encode($data));
 
             $response = $this->pusher->trigger($channel, $event, $data);
-
+            echo '<pre>';
+            print_r($response, );
+            echo '</pre>';
             if (!$response) {
                 $this->log && $this->log->err("[Pusher] Trigger failed: " . json_encode($this->pusher->getLastResponse()));
             } else {
@@ -78,6 +77,9 @@ class Zend_Controller_Action_Helper_PusherTest extends Zend_Controller_Action_He
             return $response;
 
         } catch (PusherException $e) {
+            echo '<pre>';
+            print_r($e);
+            echo '</pre>';
             $this->log && $this->log->err('[Pusher Exception] ' . $e->getMessage());
             return false;
         }

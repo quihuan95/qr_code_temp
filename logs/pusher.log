@@ -32,3 +32,12 @@
 2025-03-28T21:28:16+07:00 INFO (6): Pusher initialized successfully
 2025-03-28T21:28:16+07:00 DEBUG (7): [Pusher] Triggering event 'test-event' on channel 'test-channel' with data: {"message":"Hello from server at 21:28:16"}
 2025-03-28T21:28:16+07:00 INFO (6): [Pusher] Event 'test-event' triggered successfully on 'test-channel'
+2025-03-28T21:38:34+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T21:38:34+07:00 DEBUG (7): [Pusher] Triggering event 'test-event' on channel 'test-channel' with data: {"message":"Hello from server at 21:38:34"}
+2025-03-28T21:38:37+07:00 ERR (3): [Pusher Exception] cURL error 28: Connection timed out after 3001 milliseconds (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for https://api-pusher_app_cluster.pusher.com/apps/1902425/events?auth_key=d75e93f0b4304d5ebe5b&auth_timestamp=1743172714&auth_version=1.0&body_md5=4739d2b5947a9edbf577e770adb1997d&auth_signature=72502cd879f77fab0a7fd18541ad23e3b63ebed17738d40e34c4b3b7be752b5b
+2025-03-28T21:40:14+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T21:40:14+07:00 DEBUG (7): [Pusher] Triggering event 'test-event' on channel 'test-channel' with data: {"message":"Hello from server at 21:40:14"}
+2025-03-28T21:40:17+07:00 ERR (3): [Pusher Exception] cURL error 28: Connection timed out after 3001 milliseconds (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for https://api-pusher_app_cluster.pusher.com/apps/1902425/events?auth_key=d75e93f0b4304d5ebe5b&auth_timestamp=1743172814&auth_version=1.0&body_md5=d206523f940e22aaa81674a0ff8e5acb&auth_signature=89aa5619def42d245ed21f92a25069aa088e6c6dec0a6a958c4ddfe45ed3eb90
+2025-03-28T21:40:31+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T21:40:31+07:00 DEBUG (7): [Pusher] Triggering event 'test-event' on channel 'test-channel' with data: {"message":"Hello from server at 21:40:31"}
+2025-03-28T21:40:34+07:00 ERR (3): [Pusher Exception] cURL error 28: Connection timed out after 3000 milliseconds (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for https://api-pusher_app_cluster.pusher.com/apps/1902425/events?auth_key=d75e93f0b4304d5ebe5b&auth_timestamp=1743172831&auth_version=1.0&body_md5=56a01ce089980abd289290b8c8599295&auth_signature=bdc5c88e40f1ec3545167ee9c9eb727630bfa6f2b24b7884a0c6f7b611be1106
