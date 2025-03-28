@@ -144,6 +144,16 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap
             );
             $router->addRoute($routeName, $route);
         }
+
+        $route = new Zend_Controller_Router_Route(
+            'pages/:slug',
+            array(
+                'controller' => 'pages',
+                'action' => 'index',
+                'module' => 'default',
+            )
+        );
+        $router->addRoute('pages_slug', $route);
     }
 
 
