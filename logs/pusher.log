@@ -1,0 +1,15 @@
+2025-03-28T16:34:45+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T16:35:45+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T16:42:11+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T16:42:11+07:00 DEBUG (7): [Pusher] Triggering event 'test-event' on channel 'test-channel' with data: {"message":"Hello from server at 16:42:11"}
+2025-03-28T16:42:11+07:00 ERR (3): [Pusher Exception] cURL error 6: Could not resolve host: api-pusher_app_cluster.pusher.com (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for https://api-pusher_app_cluster.pusher.com/apps/1902425/events?auth_key=d75e93f0b4304d5ebe5b&auth_timestamp=1743154931&auth_version=1.0&body_md5=715384cd33c797416532f23851fde83b&auth_signature=adf06372324fda8c20ece65155adf64c85b881bf552fade209a551026b448766
+2025-03-28T16:42:36+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T16:42:36+07:00 DEBUG (7): [Pusher] Triggering event 'test-event' on channel 'test-channel' with data: {"message":"Hello from server at 16:42:36"}
+2025-03-28T16:42:36+07:00 ERR (3): [Pusher Exception] cURL error 6: Could not resolve host: api-pusher_app_cluster.pusher.com (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for https://api-pusher_app_cluster.pusher.com/apps/1902425/events?auth_key=d75e93f0b4304d5ebe5b&auth_timestamp=1743154956&auth_version=1.0&body_md5=d12d95b75215a0a7c7ec914c30b322aa&auth_signature=a105938edfb8bddbbfc6bb77781cf1629b445dd647fa014948df056cb50d9c6c
+2025-03-28T16:42:55+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T16:42:55+07:00 DEBUG (7): [Pusher] Triggering event 'test-event' on channel 'test-channel' with data: {"message":"Hello from server at 16:42:55"}
+2025-03-28T16:42:57+07:00 INFO (6): [Pusher] Event 'test-event' triggered successfully on 'test-channel'
+2025-03-28T16:43:01+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T16:43:03+07:00 INFO (6): Pusher initialized successfully
+2025-03-28T16:43:03+07:00 DEBUG (7): [Pusher] Triggering event 'test-event' on channel 'test-channel' with data: {"message":"Hello from server at 16:43:03"}
+2025-03-28T16:43:04+07:00 INFO (6): [Pusher] Event 'test-event' triggered successfully on 'test-channel'

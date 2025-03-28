@@ -16,7 +16,7 @@ class PagesController extends Louis_Controller_Action
 			die();
 		}
 		$viewScript = APPLICATION_PATH . "/modules/default/views/scripts/pages/{$slug}.phtml";
-
+		$this->view->pusherHelper = $this->_helper->PusherTest();
 		if (file_exists($viewScript)) {
 			$this->render($slug); // render file views/scripts/pages/{$slug}.phtml
 		} else {
