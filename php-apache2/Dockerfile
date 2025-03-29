@@ -12,9 +12,6 @@ RUN apt-get update && apt-get upgrade -y
 #     docker-php-ext-configure gd --with-freetype --with-jpeg && \
 #     docker-php-ext-install -j$(nproc) gd
 
-# Cập nhật hệ thống
-RUN apt-get update && apt-get upgrade -y libzip-dev zip unzip git && docker-php-ext-install zip
-
 # Cài đặt Composer
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
