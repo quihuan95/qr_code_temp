@@ -32,6 +32,7 @@ class Zend_Controller_Action_Helper_Pusher extends Zend_Controller_Action_Helper
                         error_log('[Pusher Debug] ' . $msg);
                     }
                 },
+                'timeout' => 5
             ];
 
             try {
