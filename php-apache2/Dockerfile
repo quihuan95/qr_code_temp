@@ -13,12 +13,12 @@ RUN apt-get update && apt-get upgrade -y
 #     docker-php-ext-install -j$(nproc) gd
 
 # Cài đặt Composer
-RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+# RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
-# Thiết lập quyền root cho Composer (tạm thời)
-ENV COMPOSER_ALLOW_SUPERUSER=1
+# # Thiết lập quyền root cho Composer (tạm thời)
+# ENV COMPOSER_ALLOW_SUPERUSER=1
 
-# Cài đặt gói phụ thuộc PHP bằng Composer (nếu có)
-#COPY composer.json composer.lock /var/www/html/
+# # Cài đặt gói phụ thuộc PHP bằng Composer (nếu có)
+# #COPY composer.json composer.lock /var/www/html/
 
-RUN /usr/local/bin/composer install --no-dev --optimize-autoloader --working-dir=/var/www/html
+# RUN /usr/local/bin/composer install --no-dev --optimize-autoloader --working-dir=/var/www/html
