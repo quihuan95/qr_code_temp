@@ -6,11 +6,11 @@ RUN a2enmod rewrite
 RUN docker-php-ext-install mysqli pdo pdo_mysql && docker-php-ext-enable mysqli pdo pdo_mysql
 RUN apt-get update && apt-get upgrade -y
 
-RUN echo "nameserver 8.8.8.8\nnameserver 1.1.1.1" > /etc/resolv.conf && \
-    apt-get update && \
-    apt-get install -y libpng-dev libjpeg-dev libfreetype6-dev && \
-    docker-php-ext-configure gd --with-freetype --with-jpeg && \
-    docker-php-ext-install gd
+# RUN echo "nameserver 8.8.8.8\nnameserver 1.1.1.1" > /etc/resolv.conf && \
+#     apt-get update && \
+#     apt-get install -y libpng-dev libjpeg-dev libfreetype6-dev && \
+#     docker-php-ext-configure gd --with-freetype --with-jpeg && \
+#     docker-php-ext-install gd
 # RUN apt-get update && \
 #     apt-get install -y libpng-dev libjpeg-dev libfreetype6-dev && \
 #     docker-php-ext-configure gd --with-freetype --with-jpeg && \
