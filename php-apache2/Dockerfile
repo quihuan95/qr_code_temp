@@ -1,6 +1,6 @@
 FROM php:7.4-apache
 
-COPY ./php-apache2/my-apache2.conf /etc/apache2/apach2.conf
+#COPY ./php-apache2/my-apache2.conf /etc/apache2/apach2.conf
 RUN a2enmod rewrite
 
 RUN docker-php-ext-install mysqli pdo pdo_mysql && docker-php-ext-enable mysqli pdo pdo_mysql
@@ -22,6 +22,6 @@ RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
 # Cài đặt gói phụ thuộc PHP bằng Composer (nếu có)
-COPY composer.json composer.lock /var/www/html/
+#COPY composer.json composer.lock /var/www/html/
 
 RUN /usr/local/bin/composer install --no-dev --optimize-autoloader --working-dir=/var/www/html
