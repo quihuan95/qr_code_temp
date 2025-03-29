@@ -11,6 +11,9 @@ services:
         ports:
             - 8000:80
             - 8443:443
+        dns:
+            - 8.8.8.8
+            - 1.1.1.1
 
     mailpit:
         image: axllent/mailpit:latest
