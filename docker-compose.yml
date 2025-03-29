@@ -34,4 +34,4 @@ services:
         ports:
             - "9906:3306"
         volumes:
-            - ./sources/database/qrcode2024_local-2025-03-26_00_01_01.sql:/docker-entrypoint-initdb.d/dump.sql
+            - ./sources/database/qrcode2024_local-2025-03-29_08_35_40.sql:/docker-entrypoint-initdb.d/dump.sql
