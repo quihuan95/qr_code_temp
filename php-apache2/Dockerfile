@@ -8,8 +8,8 @@ RUN apt-get update && apt-get upgrade -y
 
 # Cài đặt phần mở rộng GD và các thư viện hỗ trợ (libpng, libjpeg, libfreetype)
 RUN apt-get update && \
-    apt-get install -y libpng-dev libjpeg-turbo-dev libfreetype6-dev && \
-    docker-php-ext-configure gd --with-freetype --with-jpeg && \
+    apt-get install -y libpng-dev libjpeg-dev libfreetype6-dev zlib1g-dev && \
+    docker-php-ext-configure gd --with-freetype-dir=/usr/include/ --with-jpeg-dir=/usr/include/ && \
     docker-php-ext-install -j$(nproc) gd
 
 # Cập nhật hệ thống
