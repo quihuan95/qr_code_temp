@@ -1,60 +1,85 @@
 <!DOCTYPE html>
-<html>
+<html lang="vi" x-data="qrApp()">
 
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Generate QR Code</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.0/css/bootstrap.min.css" />
-    <style type="text/css">
-        body {
-            margin: 0px;
-            padding: 0px;
-        }
-
-        .h50 {
-            height: 50px;
-            width: 100%;
-            clear: both;
+    <meta charset="UTF-8">
+    <title>QR Code Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs" defer></script>
+    <style>
+        .max-w-screen-xl {
+            width: 800px;
         }
     </style>
-    <script type="text/javascript">
-        function downloadImage(url, name) {
-            fetch(url)
-                .then(resp => resp.blob())
-                .then(blob => {
-                    const url = window.URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.style.display = 'none';
-                    a.href = url;
-                    // the filename you want
-                    a.download = name;
-                    document.body.appendChild(a);
-                    a.click();
-                    window.URL.revokeObjectURL(url);
-                })
-                .catch(() => alert('An error sorry'));
-        }
-    </script>
 </head>
 
-<body>
-    <div class="container">
-        <div class="h50"></div>
-        <h2>Generate QR Code</h2>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center px-4 py-8">
 
-        <form method="get" action="">
-            <input type="text" name="data" placeholder="Nhập nội dung QR" value="<?= htmlspecialchars($this->data) ?>"
-                style="width:300px;" />
-            <button type="submit">Tạo QR</button>
-        </form>
+    <div x-data="qrApp()" class="p-8 w-full max-w-screen-xl bg-white rounded-2xl shadow-lg mt-10">
+        <h2 class="text-2xl font-bold mb-6">🎯 Trình tạo QR Code</h2>
 
-        <?php if ($this->qrUrl): ?>
-            <h3>Kết quả:</h3>
-            <img src="<?= $this->qrUrl ?>" alt="QR Code" style="margin-top: 10px; border:1px solid #ccc;" />
-            <p>URL: <code><?= $this->qrUrl ?></code></p>
-        <?php endif; ?>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- FORM BÊN TRÁI -->
+            <div class="space-y-4">
+                <div>
+                    <label class="font-semibold block mb-1">🔤 Nội dung QR</label>
+                    <input type="text" x-model="data" placeholder="Nhập nội dung..."
+                        class="w-full p-3 border rounded" />
+                </div>
+
+                <div>
+                    <label class="font-semibold block mb-1">📏 Kích thước (px)</label>
+                    <input type="number" x-model="size" min="100" max="1000" class="w-full p-2 border rounded" />
+                </div>
+
+                <div>
+                    <label class="font-semibold block mb-1">📐 Margin (viền)</label>
+                    <input type="number" x-model="margin" min="0" max="50" class="w-full p-2 border rounded" />
+                </div>
+
+                <div class="flex gap-4">
+                    <button @click="generateQr()"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded w-full">
+                        🔄 Tạo QR Code
+                    </button>
+                </div>
+            </div>
+
+            <!-- QR CODE BÊN PHẢI -->
+            <div class="text-center flex flex-col justify-center items-center">
+                <template x-if="qr">
+                    <div>
+                        <img :src="qr" alt="QR Code"
+                            class="border p-3 bg-white rounded-lg shadow mx-auto max-w-[200px]" />
+                        <a :href="qr" download="qr-code.png"
+                            class="mt-3 inline-block text-green-600 font-medium hover:underline">📥 Tải xuống QR</a>
+                    </div>
+                </template>
+
+                <template x-if="!qr">
+                    <div class="text-gray-400 italic">QR Code sẽ hiển thị tại đây</div>
+                </template>
+            </div>
+        </div>
     </div>
+
+    <script>
+        function qrApp() {
+            return {
+                data: '',
+                size: 300,
+                margin: 10,
+                qr: '',
+
+                async generateQr() {
+                    const url = `/qr/base64?data=${encodeURIComponent(this.data)}&size=${this.size}&margin=${this.margin}`;
+                    const response = await fetch(url);
+                    const result = await response.json();
+                    this.qr = result.image;
+                }
+            };
+        }
+    </script>
 </body>
 
 </html>

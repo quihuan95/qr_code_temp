@@ -1,54 +1,54 @@
-<h1 style="text-align: center;color: #337ab7;"><?php echo $this->row['fullname']; ?></h1>
+<h1 style="text-align: center;color: #337ab7;"><?php echo $this->invite['fullname']; ?></h1>
 <table style="width: 98%;margin: 0 auto;background-color: #ffffff;border-radius: 5px;">
     <tr>
         <td style="text-align: left;vertical-align: middle;width: 20%;">Name </td>
         <td style="text-align: left;vertical-align: middle;">
-            <?php echo $this->row['title'] . ' ' . $this->row['fullname']; ?>
+            <?php echo $this->invite['title'] . ' ' . $this->invite['fullname']; ?>
         </td>
     </tr>
     <tr>
         <td style="text-align: left;vertical-align: middle;width: 20%;">Title </td>
-        <td style="text-align: left;vertical-align: middle;"><?php echo $this->row['country']; ?></td>
+        <td style="text-align: left;vertical-align: middle;"><?php echo $this->invite['country']; ?></td>
     </tr>
     <tr>
         <td style="text-align: left;vertical-align: middle;width: 20%;">Organization </td>
-        <td style="text-align: left;vertical-align: middle;"><?php echo $this->row['organization']; ?></td>
+        <td style="text-align: left;vertical-align: middle;"><?php echo $this->invite['organization']; ?></td>
     </tr>
     <tr>
         <td style="text-align: left;vertical-align: middle;width: 20%;">Phone </td>
-        <td style="text-align: left;vertical-align: middle;"><?php echo $this->row['phone']; ?></td>
+        <td style="text-align: left;vertical-align: middle;"><?php echo $this->invite['phone']; ?></td>
     </tr>
     <tr>
         <td style="text-align: left;vertical-align: middle;width: 20%;">Email </td>
-        <td style="text-align: left;vertical-align: middle;"><?php echo $this->row['email']; ?></td>
+        <td style="text-align: left;vertical-align: middle;"><?php echo $this->invite['email']; ?></td>
     </tr>
     <tr>
         <td style="text-align: left;vertical-align: middle;width: 20%;">Address </td>
-        <td style="text-align: left;vertical-align: middle;"><?php echo $this->row['address']; ?></td>
+        <td style="text-align: left;vertical-align: middle;"><?php echo $this->invite['address']; ?></td>
     </tr>
     <tr>
         <td style="text-align: left;vertical-align: middle;width: 20%;">Conference Type </td>
-        <td style="text-align: left;vertical-align: middle;"><?php echo $this->row['delegate']; ?></td>
+        <td style="text-align: left;vertical-align: middle;"><?php echo $this->invite['delegate']; ?></td>
     </tr>
     <tr>
         <td style="text-align: left;vertical-align: middle;width: 20%;">Fee </td>
-        <td style="text-align: left;vertical-align: middle;"><?php echo $this->row['fee']; ?></td>
+        <td style="text-align: left;vertical-align: middle;"><?php echo $this->invite['fee']; ?></td>
     </tr>
     <!--<tr>
                      <td style="text-align: left;vertical-align: middle;width: 20%;">Create date </td>
-                     <td style="text-align: left;vertical-align: middle;"><?php echo $this->row['create_date']; ?></td>
+                     <td style="text-align: left;vertical-align: middle;"><?php echo $this->invite['create_date']; ?></td>
                   </tr>-->
     <tr>
         <td style="text-align: left;vertical-align: middle;width: 20%;">Status </td>
-        <td style="text-align: left;vertical-align: middle;"><?php echo $this->row['status']; ?></td>
+        <td style="text-align: left;vertical-align: middle;"><?php echo $this->invite['status']; ?></td>
     </tr>
     <tr>
         <td style="text-align: left;vertical-align: middle;width: 20%;">Birthday </td>
-        <td style="text-align: left;vertical-align: middle;"><?php echo $this->row['notes']; ?></td>
+        <td style="text-align: left;vertical-align: middle;"><?php echo $this->invite['notes']; ?></td>
     </tr>
     <tr>
         <td style="text-align: left;vertical-align: middle;width: 20%;">Ticket Code </td>
-        <td style="text-align: left;vertical-align: middle;"><?php echo $this->row['code']; ?></td>
+        <td style="text-align: left;vertical-align: middle;"><?php echo $this->invite['code']; ?></td>
     </tr>
     <tr>
         <td style="text-align: left;vertical-align: middle;width: 20%;"></td>
@@ -68,7 +68,7 @@
     <?php echo $this->print_card; ?>
 </table>
 <p style="text-align: center;margin-top: 35px;">
-    <a href="javascript:void(0);" onclick="fnCheckinDB(<?php echo $this->row['id']; ?>)" data-toggle="modal"
+    <a href="javascript:void(0);" onclick="fnCheckinDB(<?php echo $this->invite['id']; ?>)" data-toggle="modal"
         data-target="#defaultModal" class="btn btn-info manual-btnsearch">Check-in</a>
     <a href="javascript:void(0);" onclick="fnPrintDiv('<?php echo $this->card_template; ?>')"
         class="btn btn-danger manual-btnsearch"><i class="fa fa-print" aria-hidden="true"></i> Print</a>

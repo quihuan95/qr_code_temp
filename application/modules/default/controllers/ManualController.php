@@ -88,8 +88,8 @@ class ManualController extends Louis_Controller_Action
 			}
 
 			/*if(($invitee->qrcode=='ISTP30VN-024') || ($invitee->qrcode=='ISTP30-O023')){
-																																																																																																																																																																																																																																																																																																																																																																																									  $str_space1="margin-top: -20px!important;";
-																																																																																																																																																																																																																																																																																																																																																																																								  }*/
+																																																																																																																																																																																																																																																																																																																																																																																																											  $str_space1="margin-top: -20px!important;";
+																																																																																																																																																																																																																																																																																																																																																																																																										  }*/
 
 			if ($invitee->fk_event == '59') {
 				$html .= '<div class="print_card" id="print_card" style="display: none;text-align:center;overflow: hidden;">
@@ -281,8 +281,7 @@ class ManualController extends Louis_Controller_Action
 			'fk_event' => $this->session->event['id']
 		);
 
-		$mdlEvent = new Model_Events();
-		$event = $mdlEvent->get_one($this->session->event['id']);
+		$event = $this->getCurrentEvent();
 
 		$mdlInvitee = new Model_Invitee();
 		//$invitee=$mdlInvitee->get_one_where($options);
@@ -294,79 +293,40 @@ class ManualController extends Louis_Controller_Action
 		// die;
 		if ($invitee != null) {
 
-			$options_list = array(
-				'qrcode' => $invitee->qrcode,
-				'fk_event' => $this->session->event['id']
+			//echo $v['fullname'].'<br/>';
+			$data = array(
+				'checkedIn' => 1
 			);
-			$invitee_list = $mdlInvitee->get_details($options_list);
+			$invitee_updated = $mdlInvitee->update_where(
+				$data,
+				array('id' => $invitee['id'])
+			);
 
-			foreach ($invitee_list as $k => $v) {
-				//echo $v['fullname'].'<br/>';
-				$data = array(
-					'checkedIn' => 1
-				);
-				$invitee_updated = $mdlInvitee->update_where(
-					$data,
-					array('id' => $v['id'])
-				);
+			$qrcode = $this->_helper->domain()->fullUrl('api/qr-invitee/?data=' . $invitee['qrcode']);
 
-				$phone_address = '';
-				if ($v['phone'] != '') {
-					if ($v['address'] != '') {
-						$phone_address = $v['phone'] . ' | ' . $v['address'];
-					} else {
-						$phone_address = $v['phone'];
-					}
-				} else {
-					if ($v['address'] != '') {
-						$phone_address = $v['address'];
-					}
-				}
+			$print_data = [
+				'invite' => $invitee,
+				'qrcode' => $qrcode,
+			];
 
-				//$qrcode = '';
-
-				// $qrcode = $this->_helper->qr()
-				// 	->setData($v['qrcode'])
-				// 	->setAlt('Qr code')
-				// 	->setSize(160)
-				// 	->setMargin(0)
-				// 	->renderViaAjax();
-
-				// 	$this->_helper->domain()->fullUrl('api/qr-invitee/?data=' . $qrData)
-				//$qrcode = 2;
-				$qrcode = $this->_helper->domain()->fullUrl('api/qr-invitee/?data=' . $v['qrcode']);
-
-				$print_data = [
-					'invite' => $invitee,
-					'row' => $v,
-					'qrcode' => $qrcode,
-				];
-
-				if ($event->card_template) {
-					$print_data['print_card'] = $this->view->partial('prints/card_' . $event->card_template . '.phtml', $print_data);
-				} else {
-					$print_data['print_card'] = 'Template ' . $event->card_template . ' không hợp lệ!';
-				}
-				$print_data['card_template'] = $event->card_template;
-
-				$html = $this->view->partial('partials/invite-detail.phtml', $print_data);
-
-
-				// $this->getResponse()
-				// 	->setBody($html)
-				// 	->sendResponse();
-				if (PUSHER_ENABLED && $invitee_updated->id) {
-					$this->pushService->pushCheckinUpdate($invitee_updated);
-				}
-				//$this->_helper->json("Render time: " . (microtime(true) - $start) . "s");
-				$this->_helper->json($html);
-
-				exit;
-				//echo $html;
-				//die();
+			if ($event->card_template) {
+				$print_data['print_card'] = $this->_generatePrintHtml($invitee);
+			} else {
+				$print_data['print_card'] = 'Template ' . $event->card_template . ' không hợp lệ!';
 			}
+			$print_data['card_template'] = $event->card_template;
 
-			die();
+			$html = $this->view->partial('partials/invite-detail.phtml', $print_data);
+
+
+			if (PUSHER_ENABLED && $invitee_updated->id) {
+				$this->pushService->pushCheckinUpdate($invitee_updated);
+			}
+			//$this->_helper->json("Render time: " . (microtime(true) - $start) . "s");
+			$this->_helper->json($html);
+			exit;
+			//echo $html;
+			//die();
 		} else {
 			echo '0';
 			die();

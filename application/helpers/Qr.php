@@ -222,6 +222,23 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
     }
 
 
+    public function renderJson(): void
+    {
+        if ($this->data) {
+            try {
+                $base64 = $this->getBase64QrCode($this->data, $this->attributes);
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'image' => $base64
+                ]);
+            } catch (Exception $e) {
+                $this->handleError($e);
+            }
+        } else {
+            header('Content-Type: application/json');
+            echo json_encode(['error' => 'Thiếu dữ liệu QR']);
+        }
+    }
 
     private function buildImageTag(): string
     {

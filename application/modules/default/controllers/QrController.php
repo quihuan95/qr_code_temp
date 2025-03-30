@@ -5,7 +5,7 @@ class QrController extends Louis_Controller_Action
     {
         parent::init();
         /*
-         *  $this->_helper->layout->setLayout('new');
+          $this->_helper->layout->setLayout('new');
 
             $this->view->headLink()->setStylesheet(TEMPLATE_URL. '/default/css/news.css');
 
@@ -13,6 +13,29 @@ class QrController extends Louis_Controller_Action
             $this->view->headLink()->appendStylesheet(TEMPLATE_URL.'/uploadifive/uploadifive.css');
 
                 */
+    }
+
+    public function base64Action()
+    {
+        $this->_helper->viewRenderer->setNoRender(true);
+        $this->_helper->layout->disableLayout();
+
+        $data = isset($_GET['data']) ? $_GET['data'] : null;
+        $alt = isset($_GET['alt']) ? $_GET['alt'] : 'Qr code';
+        $size = isset($_GET['size']) ? $_GET['size'] : 160;
+        $margin = isset($_GET['margin']) ? $_GET['margin'] : 0;
+        $extension = isset($_GET['ext']) ? strtolower($_GET['ext']) : 'png';
+
+        if ($data) {
+
+            return $this->_helper->qr()
+                ->setExtension($extension)
+                ->setData($data)
+                ->setAlt($alt)
+                ->setSize($size)
+                ->setMargin($margin)
+                ->renderJson();
+        }
     }
 
     public function generatorAction()
