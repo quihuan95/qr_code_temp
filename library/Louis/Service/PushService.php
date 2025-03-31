@@ -24,6 +24,7 @@ class PushService
             $this->pusher->trigger('checkin-channel', 'CheckinUpdated', [
                 'id' => $inviteeUpdate->qrcode,
                 'name' => $eventId,
+                'invitee' => $inviteeUpdate->toArray(),
                 'inviteeCheckedInTotal' => $inviteeStats['inviteeCheckedInTotal'],
                 'inviteeTotal' => $inviteeStats['inviteeTotal'],
                 'checkedInStatByDelegate' => $inviteeStats['checkedInStatByDelegate'],

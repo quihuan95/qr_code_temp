@@ -4,6 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <title>Màn hình welcome</title>
+    <script type="text/javascript" src="https://code.jquery.com/jquery-1.9.1.js"></script>
+    <script type="text/javascript" src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+    <?php echo $this->headScript(); ?>
     <style>
         body {
             font-size: 40px;
@@ -17,10 +20,26 @@
             left: -1000px;
         }
 
+
         #welcome-message {
             transition: opacity 0.5s;
+            white-space: pre-wrap;
+            /* giữ nguyên cả khoảng trắng */
+            font-family: sans-serif;
+            /* hoặc monospace nếu muốn nhìn rõ hơn */
+            font-size: 50px;
         }
     </style>
+    <script type="text/javascript">
+
+        let environment = 'developer';
+        let PUSHER_APP_KEY = 'd75e93f0b4304d5ebe5b';
+        Pusher.logToConsole = environment == 'developer' ? true : false;
+
+        var pusher = new Pusher(PUSHER_APP_KEY, {
+            cluster: 'ap1',
+        });   
+    </script>
 </head>
 
 <body>
@@ -28,55 +47,83 @@
     <input id="qrcode-input" type="text" autofocus autocomplete="off">
     <div id="welcome-message">Mời quý khách quét mã QR...</div>
 
+
     <script>
-        const input = document.getElementById('qrcode-input');
+
+
         const message = document.getElementById('welcome-message');
 
-        input.focus();
+        // let name = 'Nguyễn Thị Quỳnh Hoa';
+        // message.innerText = name.charAt(5);
 
-        input.addEventListener('input', async function () {
-            const code = input.value.trim();
+        let channel = pusher.subscribe('checkin-channel');
+        channel.bind('CheckinUpdated', function (data) {
+            console.log('data', data);
+            // highlightUpdatedRow(data.id, data.checked_in);
+            if (data.invitee.fullname) {
+                message.innerText = '';
 
-            if (code.length < 5) {
-                return false;
-            }
-            console.log("Scanned code:", code);
+                // Get the fullname
+                const fullname = data.invitee.fullname;
+                console.log({ fullname });
 
-            // Gửi mã lên backend để lấy tên đại biểu
-            try {
-                const res = await fetch(`/manual/checkin-qrcode-welcome/code/${code}`);
-                const data = await res.json();
+                // Set up a character-by-character animation
+                let index = 0;
+                const typingSpeed = 100; // milliseconds per character
 
-                console.log('data name', data);
-                console.log('data 2', data.data);
-
-                if (data.status) {
-                    let fullname = data.data.fullname;
-                    message.innerHTML = `🎉 Xin chào <strong>${fullname}</strong> đã đến tham dự! 🎉`;
-                } else {
-                    message.innerHTML = `⚠️ Không tìm thấy mã đại biểu: <strong>${code}</strong>`;
+                // Function to add one character at a time
+                function typeNextChar() {
+                    if (index < fullname.length) {
+                        if (fullname.charAt(index) === '' || fullname.charAt(index) == false) {
+                            message.innerText += ' ';
+                        } else {
+                            message.innerText += fullname.charAt(index);
+                        }
+                        index++;
+                        setTimeout(typeNextChar, typingSpeed);
+                    }
                 }
-                input.value = ''; // reset input
-                input.focus();
-            } catch (e) {
-                console.log('data e', e);
-                message.innerHTML = `🚫 Lỗi kết nối đến server!`;
-                input.value = ''; // reset input
-                input.focus();
-            }
 
-            // Tự động reset sau 5 giây
-            // setTimeout(() => {
-            //     message.innerHTML = "Mời quý khách quét mã QR...";
-            // }, 5000);
+                // Start the typing animation after a small initial delay
+                setTimeout(typeNextChar, 500);
+            }
         });
 
-        // Giữ focus liên tục
-        setInterval(() => {
-            if (document.activeElement !== input) {
-                input.focus();
-            }
-        }, 1000);
+
+        // input.addEventListener('input', async function () {
+        //     const code = input.value.trim();
+
+        //     if (code.length < 5) {
+        //         return false;
+        //     }
+        //     console.log("Scanned code:", code);
+
+        //     // Gửi mã lên backend để lấy tên đại biểu
+        //     try {
+        //         const res = await fetch(`/manual/checkin-qrcode-welcome/code/${code}`);
+        //         const data = await res.json();
+
+        //         console.log('data name', data);
+        //         console.log('data 2', data.data);
+
+        //         if (data.status) {
+        //             let fullname = data.data.fullname;
+        //             message.innerHTML = `🎉 Xin chào <strong>${fullname}</strong> đã đến tham dự! 🎉`;
+        //         } else {
+        //             message.innerHTML = `⚠️ Không tìm thấy mã đại biểu: <strong>${code}</strong>`;
+        //         }
+        //         input.value = ''; // reset input
+        //         input.focus();
+        //     } catch (e) {
+        //         console.log('data e', e);
+        //         message.innerHTML = `🚫 Lỗi kết nối đến server!`;
+        //         input.value = ''; // reset input
+        //         input.focus();
+        //     }
+
+
+        // });
+
     </script>
 
 </body>
