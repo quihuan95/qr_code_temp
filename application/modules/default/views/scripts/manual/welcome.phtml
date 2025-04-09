@@ -9,9 +9,8 @@
     <?php echo $this->headScript(); ?>
     <style>
         body {
-            font-size: 40px;
             text-align: center;
-            padding-top: 100px;
+            padding-top: 10vh;
         }
 
         #qrcode-input {
@@ -24,10 +23,35 @@
         #welcome-message {
             transition: opacity 0.5s;
             white-space: pre-wrap;
-            /* giữ nguyên cả khoảng trắng */
             font-family: sans-serif;
-            /* hoặc monospace nếu muốn nhìn rõ hơn */
-            font-size: 50px;
+            font-size: 7vh;
+            text-transform: uppercase;
+            font-weight: bold;
+            position: absolute;
+            top: 42%;
+            left: 50%;
+            width: 100%;
+            transform: translateX(-50%);
+            color: #fbf3a0;
+            text-shadow: 1px 1px 0px #000, 1px -1px 0px #000, -1px 1px 0px #000, -1px -1px 0px #000;
+        }
+
+
+        body {
+            background: url('https://cdn.websitehoinghi.com/tong-hop/169Egis.jpg') no-repeat top center;
+            background-image: 100%;
+            background-size: cover;
+            background-attachment: fixed;
+            height: 100%;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                background: url('https://cdn.websitehoinghi.com/tong-hop/169Egis.jpg') no-repeat top center;
+                background-size: 100%;
+                background-attachment: scroll;
+            }
         }
     </style>
     <script type="text/javascript">
