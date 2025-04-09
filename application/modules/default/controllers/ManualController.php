@@ -8,7 +8,6 @@ class ManualController extends Louis_Controller_Action
 	public function init()
 	{
 		parent::init();
-
 	}
 
 	public function indexAction()
@@ -37,7 +36,6 @@ class ManualController extends Louis_Controller_Action
 	public function mainAction()
 	{
 		$this->view->headTitle('EGIS');
-
 	}
 
 	public function index3Action()
@@ -183,7 +181,6 @@ class ManualController extends Louis_Controller_Action
 			->setBody($html)
 			->sendResponse();
 		exit();
-
 	}
 
 	public function bindData($template, $data)
@@ -228,13 +225,15 @@ class ManualController extends Louis_Controller_Action
 		$this->_helper->viewRenderer->setNoRender(true);
 		$this->_helper->layout->disableLayout();
 
-		$customerCodes = ['EGIS25-000', 'EGIS25-001'];
+		$invitees = $this->invitee->get_details(['fk_event' => $this->session->event['id']]);
+		$customerCodes = array_column($invitees, 'code');
+		//$customerCodes = ['EGIS25-000', 'EGIS25-001'];
 
 		$this->_helper->Qr
 			->setSize(300)
 			->setMargin(10)
 			->setFgColor([0, 0, 0])
-			->saveQrCodesToFolder($customerCodes, 'png', '/var/www/html/qrcodes/' . $this->session->event['id']);
+			->saveQrCodesToFolder($customerCodes, 'png', APPLICATION_PATH . '/../qrcodes/' . $this->session->event['id']);
 	}
 	public function welcomeAction()
 	{
@@ -333,9 +332,7 @@ class ManualController extends Louis_Controller_Action
 		}
 	}
 
-	public function test2Action()
-	{
-	}
+	public function test2Action() {}
 
 	public function checkinautoasemcustomsAction()
 	{
@@ -480,12 +477,7 @@ class ManualController extends Louis_Controller_Action
 		}
 	}
 
-	public function viewAction()
-	{
-	}
+	public function viewAction() {}
 
-	public function responseAction()
-	{
-	}
-
+	public function responseAction() {}
 }

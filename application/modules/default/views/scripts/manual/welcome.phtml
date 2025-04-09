@@ -31,14 +31,13 @@
         }
     </style>
     <script type="text/javascript">
-
         let environment = 'developer';
         let PUSHER_APP_KEY = 'd75e93f0b4304d5ebe5b';
         Pusher.logToConsole = environment == 'developer' ? true : false;
 
         var pusher = new Pusher(PUSHER_APP_KEY, {
             cluster: 'ap1',
-        });   
+        });
     </script>
 </head>
 
@@ -49,23 +48,25 @@
 
 
     <script>
-
-
         const message = document.getElementById('welcome-message');
 
         // let name = 'Nguyễn Thị Quỳnh Hoa';
         // message.innerText = name.charAt(5);
 
         let channel = pusher.subscribe('checkin-channel');
-        channel.bind('CheckinUpdated', function (data) {
+        channel.bind('CheckinUpdated', function(data) {
             console.log('data', data);
             // highlightUpdatedRow(data.id, data.checked_in);
             if (data.invitee.fullname) {
                 message.innerText = '';
 
                 // Get the fullname
+                const title = data.invitee.title;
                 const fullname = data.invitee.fullname;
-                console.log({ fullname });
+                const fullnameTitle = title + ' ' + fullname
+                console.log({
+                    fullname
+                });
 
                 // Set up a character-by-character animation
                 let index = 0;
@@ -73,11 +74,11 @@
 
                 // Function to add one character at a time
                 function typeNextChar() {
-                    if (index < fullname.length) {
-                        if (fullname.charAt(index) === '' || fullname.charAt(index) == false) {
+                    if (index < fullnameTitle.length) {
+                        if (fullnameTitle.charAt(index) === '' || fullnameTitle.charAt(index) == false) {
                             message.innerText += ' ';
                         } else {
-                            message.innerText += fullname.charAt(index);
+                            message.innerText += fullnameTitle.charAt(index);
                         }
                         index++;
                         setTimeout(typeNextChar, typingSpeed);
@@ -123,7 +124,6 @@
 
 
         // });
-
     </script>
 
 </body>
