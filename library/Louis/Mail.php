@@ -127,13 +127,25 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		// 	];
 		// }, $options['bcc']);
 
+		// 		$payload = array(
+// 			'sending_server' => 26,
+// 			'email' => $to,
+// 			'from_email' => $from,
+// 			'from_name' => $from_name,
+// 			'subject' => $subject,
+// 			'reply_to' => 'vic@vnnic.vn',
+// 			'addCC' => $this->parseEmailList($options['emailCC']),
+// 			'addBcc' => $this->parseEmailList($options['emailBCC']),
+// 			'template' => $message
+// 		);
+
 		$payload = array(
-			'sending_server' => 25,
+			'sending_server' => 26,
 			'email' => $to,
-			'from_email' => $from,
-			'from_name' => $from_name,
+			'from_email' => 'vic@vnnic.vn',
+			'from_name' => 'VNNIC Internet Conference 2025',
 			'subject' => $subject,
-			'reply_to' => 'hn@hoabinh-group.com',
+			'reply_to' => 'vic@vnnic.vn',
 			'addCC' => $this->parseEmailList($options['emailCC']),
 			'addBcc' => $this->parseEmailList($options['emailBCC']),
 			'template' => $message
@@ -163,7 +175,8 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		// 	$payload['reply_to'] = ['email' => $reply];
 		// }
 
-		$ch = curl_init('https://hoabinhclub.com/api/email/service');
+		//$ch = curl_init('https://hoabinhclub.com/api/email/service');
+		$ch = curl_init('https://hoabinhclub.com/api/email/service-no-auth');
 		curl_setopt($ch, CURLOPT_POST, 1);
 		curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -174,6 +187,9 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		$response = curl_exec($ch);
 		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 		curl_close($ch);
+
+		// print_r()($httpCode);
+		// die();
 
 		return $httpCode >= 200 && $httpCode < 300;
 	}
@@ -256,5 +272,94 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		if (array_key_exists($key, $array)) {
 			return $array[$key];
 		}
+	}
+
+	public function sendEmailNoAuth($from, $from_name, $to, $subject, $message, $options)
+	{
+		// Cấu hình SMTP mặc định
+		$smtpHost = '203.119.8.115'; // Hoặc SMTP server của bạn
+		$smtpConf = array(
+			'auth' => null,
+			'port' => 25,
+		);
+
+		$connmail = new Zend_Mail_Transport_Smtp($smtpHost, $smtpConf);
+		Zend_Mail::setDefaultTransport($connmail);
+		$mail = new Zend_Mail('UTF-8');
+
+		$mail->setBodyHtml($message);
+		$mail->setFrom($from, $from_name);
+		$mail->addTo($to);
+		$mail->setSubject($subject);
+
+		// Xử lý CC
+		$cc = $this->get_array_value($options, "cc");
+		if ($cc) {
+			if (is_string($cc)) {
+				// Nếu là string, split bằng dấu phay
+				$ccList = explode(',', $cc);
+				foreach ($ccList as $emailCC) {
+					$mail->addCc(trim($emailCC));
+				}
+			} elseif (is_array($cc)) {
+				// Nếu là array
+				foreach ($cc as $emailCC) {
+					$mail->addCc(trim($emailCC));
+				}
+			}
+		}
+
+		// Xử lý BCC
+		$bcc = $this->get_array_value($options, "bcc");
+		if ($bcc) {
+			if (is_string($bcc)) {
+				// Nếu là string, split bằng dấu phay
+				$bccList = explode(',', $bcc);
+				foreach ($bccList as $emailBCC) {
+					$mail->addBcc(trim($emailBCC));
+				}
+			} elseif (is_array($bcc)) {
+				// Nếu là array
+				foreach ($bcc as $emailBCC) {
+					$mail->addBcc(trim($emailBCC));
+				}
+			}
+		}
+
+		// Xử lý Reply-To
+		$reply = $this->get_array_value($options, "reply");
+		if ($reply) {
+			$mail->setReplyTo($reply);
+		}
+
+		// Xử lý emailCC từ options (để tương thích với sendViaApi)
+		$emailCC = $this->get_array_value($options, "emailCC");
+		if ($emailCC) {
+			$ccParsed = $this->parseEmailList($emailCC);
+			foreach ($ccParsed as $ccEmail) {
+				$mail->addCc($ccEmail[0]); // Lấy email từ array [email, name]
+			}
+		}
+
+		// Xử lý emailBCC từ options (để tương thích với sendViaApi)
+		$emailBCC = $this->get_array_value($options, "emailBCC");
+		if ($emailBCC) {
+			$bccParsed = $this->parseEmailList($emailBCC);
+			foreach ($bccParsed as $bccEmail) {
+				$mail->addBcc($bccEmail[0]); // Lấy email từ array [email, name]
+			}
+		}
+
+		$sent = true;
+
+		try {
+			$mail->send($connmail);
+		} catch (Zend_Mail_Transport_Exception $e) {
+			$sent = false;
+			// Log lỗi nếu cần
+			error_log("Email sending failed: " . $e->getMessage());
+		}
+
+		return $sent;
 	}
 }
