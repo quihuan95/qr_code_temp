@@ -103,6 +103,7 @@
     async function setDataPrint(html) {
 
         await $('#print').html(html);
+        await $("#print_card").print();
     }
 
     async function fnPrint2() {
