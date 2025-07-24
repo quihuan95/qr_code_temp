@@ -66,14 +66,14 @@
                 dataType: "json",
             });
 
-            // let data = html.html
-            // console.log('html', html);
+            let data = html.html
+            console.log('html', html);
 
-            if (html != '0') {
+            if (data != '0') {
                 // $('#print').html(html);
                 //fnPrint333(); --> Đang dùng ngày 30/11/2023
                 //fnPrint333();
-                await setDataPrint(html);
+                await setDataPrint(data);
 
                 //fnPrint();
                 //fnPrint();
@@ -103,6 +103,13 @@
     async function setDataPrint(html) {
 
         await $('#print').html(html);
+        // Get template type from response if available, default to template_4
+        const templateType = html.template_type || 'template_4';
+
+        // Automatically trigger the print function with the correct template
+        setTimeout(() => {
+            fnPrintDiv(templateType);
+        }, 300); // Small delay to ensure content is fully rendered
         await $("#print_card").print();
     }
 

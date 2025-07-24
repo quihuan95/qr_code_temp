@@ -322,7 +322,7 @@ class ManualController extends Louis_Controller_Action
 				$this->pushService->pushCheckinUpdate($invitee_updated);
 			}
 			//$this->_helper->json("Render time: " . (microtime(true) - $start) . "s");
-			$this->_helper->json($html);
+			$this->_helper->json(['html' => $html, 'template' => $event->card_template, 'status' => 'success']);
 			exit;
 			//echo $html;
 			//die();
