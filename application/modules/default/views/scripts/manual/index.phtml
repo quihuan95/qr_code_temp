@@ -67,7 +67,7 @@
             });
 
             let data = html.html
-            console.log('html', html);
+            console.log('html', data);
 
             if (data != '0') {
                 // $('#print').html(html);
@@ -104,7 +104,7 @@
 
         await $('#print').html(html);
         // Get template type from response if available, default to template_4
-        const templateType = html.template_type || 'template_4';
+        const templateType = html.template || 'template_4';
 
         // Automatically trigger the print function with the correct template
         setTimeout(() => {
