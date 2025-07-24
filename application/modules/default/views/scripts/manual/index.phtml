@@ -90,10 +90,7 @@
 
         const templateType = html.template || 'template_4';
         await fnPrintDiv(templateType);
-
-        setTimeout(() => {
-            $("#print_card").print();
-        }, 500);
+        // Chỉ gọi fnPrintDiv - không gọi print thêm lần nữa
     }
 
     async function fnPrintDiv(card_template = 'template_1') {
