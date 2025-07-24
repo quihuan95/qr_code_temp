@@ -107,10 +107,10 @@
         const templateType = html.template || 'template_4';
 
         // Automatically trigger the print function with the correct template
+        await fnPrintDiv(templateType);
         setTimeout(() => {
-            fnPrintDiv(templateType);
-        }, 300); // Small delay to ensure content is fully rendered
-        await $("#print_card").print();
+            $("#print_card").print();
+        }, 500); // Small delay after fnPrintDiv completes
     }
 
     async function fnPrint2() {
