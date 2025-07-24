@@ -148,6 +148,8 @@ $this->headScript()->appendScript($inlineScript); ?>
                 dataType: "html",
             });
 
+            console.log('HTML Response:', html);
+
             let data = html.html
 
             if (data != '0') {
