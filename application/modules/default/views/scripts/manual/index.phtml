@@ -75,8 +75,6 @@
                 //fnPrint333();
                 await setDataPrint(data);
 
-                //fnPrint();
-                //fnPrint();
                 $("#txtMatheEdit").val("");
                 $("#txtMatheEdit").focus();
             }
@@ -84,41 +82,18 @@
             console.error('Error:', error);
         }
     }
-    // await $.ajax({
-    //     type: "POST",
-    //     url: "/manual/checkinauto",
-    //     data: "txtMatheEdit=" + $("#txtMatheEdit").val(),
-    //     dataType: "html",
-    //     success: function(html) {
-    //         console.log({
-    //             html
-    //         });
 
-    //         if (html != '0') {
-
-    //         }
-    //     }
-    // });
 
     async function setDataPrint(html) {
 
         await $('#print').html(html);
-        // Get template type from response if available, default to template_4
-        const templateType = html.template || 'template_4';
 
-        // Automatically trigger the print function with the correct template
+        const templateType = html.template || 'template_4';
         await fnPrintDiv(templateType);
+
         setTimeout(() => {
             $("#print_card").print();
-        }, 500); // Small delay after fnPrintDiv completes
-    }
-
-    async function fnPrint2() {
-        //
-        $(document).ready(function() {
-            $("#print_card").print();
-
-        });
+        }, 500);
     }
 
     async function fnPrintDiv(card_template = 'template_1') {
@@ -167,27 +142,6 @@
         // location.reload(); // Reload lại trang để tránh lỗi script bị mất
     }
 
-    function fnPrint333() {
-        //  $(document).ready(function() {
-        console.log('fnPrint333', $("#print_card"));
-        // $("#print_card").print();
-        window.print();
-        //   $("#print_card").print();
-
-        //  });
-        /*$(document).ready(function () {
-            $("#print_card").print();
-        
-        });*/
-    }
-
-
-    function fnPrint() {
-        //
-        $(document).ready(function() {
-            $("#print_card").print();
-        });
-    }
 
     function fnCheckinDB(id1) {
         $.ajax({
