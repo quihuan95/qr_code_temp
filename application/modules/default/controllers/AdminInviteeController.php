@@ -21,6 +21,8 @@ class AdminInviteeController extends Louis_Controller_Action
                 $emailtemp = new Model_Emailtemplate();
                 $mdlinvitee_type = new Model_Inviteetype();
                 $modelSmtpConfig = new Model_Smtpconfig();
+                $louismail = new Louis_Mail();
+                $servers = $louismail->getSmtpServers();
 
                 //$keywords = $this->_request->getParam('txtSearch');
 
@@ -41,6 +43,8 @@ class AdminInviteeController extends Louis_Controller_Action
 
                     ]
                 );
+
+                $this->view->smtp_servers = $servers;
 
                 $this->view->items_email = $items_email = $emailtemp->get_details();
                 $this->view->inviteeCheckedInTotal = $this->invitee->getInviteeCheckedInTotal($eventId);
@@ -525,10 +529,13 @@ class AdminInviteeController extends Louis_Controller_Action
             $emailTemplate = $this->getEmailTemplate($params["tmp_email"]);
 
             // Get SMTP config
+            // $smtpConfig = $this->getSmtpConfig($params['smtp']);
+
+            //Get Id SMTP
             $smtpConfig = $this->getSmtpConfig($params['smtp']);
 
             // Set up mail parameters
-            $mailParams = $this->getMailParameters($emailTemplate->title);
+            $mailParams = $this->getMailParameters($emailTemplate->title, $params);
 
             $inviteeIds = explode(',', $params["txtIDs"]);
 
@@ -550,21 +557,19 @@ class AdminInviteeController extends Louis_Controller_Action
         }
     }
 
-    private function getMailParameters($subject)
+    private function getMailParameters($subject, $params)
     {
         return [
-            'from' => "mkt@hoabinh-group.com",
-            'from_name' => 'QRcode',
+            'from' => $params['fromEmail'] ?? "mkt@hoabinh-group.com",
+            'from_name' => $params['fromName'] ?? 'QRcode',
             'subject' => $subject,
+            'reply_to' => $params['replyTo'] ?? '',
         ];
     }
 
     private function processInviteeEmail($inviteeId, $emailTemplate, $smtpConfig, $mailParams, $params)
     {
         $invitee = $this->getIntiteeByid($inviteeId);
-
-        // Update from name if event exists
-        $mailParams['from_name'] = $this->getEventName($invitee->fk_event) ?? $mailParams['from_name'];
 
         // Generate QR code and prepare email
         $qrCodeUrl = $this->generateQrCodeUrl($invitee);
@@ -625,17 +630,22 @@ class AdminInviteeController extends Louis_Controller_Action
         return $emailtemp->get_one_where(['id' => $templateId]);
     }
 
-    private function getSmtpConfig($smtpSelect)
+    private function getSmtpConfig($smtpConfig)
     {
-        $email_send = new Model_Smtpconfig();
-        $smtpDefault = $email_send->get_one_where(['status' => 1]);
-        if ($smtpSelect) {
-            $smtpConfig = $email_send->get_one_where(['id' => $smtpSelect]);
-        } else {
-            $smtpConfig = $smtpDefault;
-        }
-        return $smtpConfig;
+        return explode('-', $smtpConfig);
     }
+
+    // private function getSmtpConfig($smtpSelect)
+    // {
+    //     $email_send = new Model_Smtpconfig();
+    //     $smtpDefault = $email_send->get_one_where(['status' => 1]);
+    //     if ($smtpSelect) {
+    //         $smtpConfig = $email_send->get_one_where(['id' => $smtpSelect]);
+    //     } else {
+    //         $smtpConfig = $smtpDefault;
+    //     }
+    //     return $smtpConfig;
+    // }
 
     private function prepareEmailContent($template, $invitee, $qrCodeUrl)
     {
@@ -673,7 +683,8 @@ class AdminInviteeController extends Louis_Controller_Action
         //     $content,
         //     $this->getEmailOptions($params)
         // );
-        return $louismail->sendViaApi($mailParams['from'], $mailParams['from_name'], trim($recipientEmail), $mailParams['subject'], $content, $params);
+        $params['smtp_config'] = $smtpConfig;
+        return $louismail->sendViaApi(trim($recipientEmail), $mailParams, $content, $params);
         // return $louismail->sendEmailNoAuth($mailParams['from'], $mailParams['from_name'], trim($recipientEmail), $mailParams['subject'], $content, $params);
         //}
 

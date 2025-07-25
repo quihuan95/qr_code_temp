@@ -1,0 +1,934 @@
+<style type="text/css">
+    .dataTables_wrapper .row:first-child {
+        padding-top: 12px;
+        padding-bottom: 12px;
+        background-color: #EFF3F8;
+    }
+
+    input[type=search] {
+        width: 525px !important;
+        font-weight: normal;
+    }
+
+    #sendemails {
+        padding: 10px 0px;
+    }
+
+    .scrollable-list {
+        margin-top: 10px;
+        max-height: 500px;
+        overflow-y: auto;
+        line-height: 1.6;
+        border: 1px solid #ddd;
+        padding: 10px;
+    }
+
+    .send-mail-container {
+        display: grid;
+        grid-template-columns: 80% 20%;
+        column-gap: 8px;
+    }
+
+    #log-send-mail {
+        background-color: #f7f7f7;
+        min-height: auto;
+        margin: 0px;
+        padding: 10px;
+    }
+
+    .dataTables_filter {
+        padding: 10px;
+        background-color: #EFF3F8;
+        text-align: left !important;
+    }
+
+    .dataTables_length {
+        float: right !important;
+        padding: 10px;
+    }
+
+    .dataTables_wrapper label {
+        font-weight: bold !important;
+    }
+
+    .dataTables_info {
+        float: left;
+        padding: 5px 0px;
+    }
+
+    .dataTables_paginate {
+        padding: 10px;
+    }
+
+    .dataTables_paginate a {
+        padding: .1cm 9px;
+        cursor: pointer;
+    }
+
+    .widget-toolbar {
+        float: none;
+    }
+
+    .checkin_toolbar_wrapper {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .checkin_action_button {
+        order: 1;
+        flex: 1;
+        display: flex;
+        align-items: center;
+    }
+
+    .resetcheckinbox1 {
+        order: 3;
+        flex: 1;
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        column-gap: 10px;
+    }
+
+    .checkin_stats {
+        order: 2;
+        flex: 1;
+        display: flex;
+        justify-content: center;
+    }
+</style>
+<style type="text/css">
+    @media print {
+
+        /* Ngắt trang sau phần tử đầu tiên */
+        #print_card::after {
+            content: "";
+            display: block;
+            height: 0;
+            page-break-after: always;
+        }
+
+        /* Ẩn phần tử nằm sau print-limit */
+        #print_card~* {
+            display: none;
+        }
+    }
+</style>
+<style type="text/css">
+    .checkin_box {
+        cursor: pointer;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        height: auto;
+    }
+
+    /* .checkin_items {
+        position: absolute;
+        float: left;
+        width: 300px;
+        min-height: 50px;
+        height: auto;
+        left: 320px;
+        top: 0px;
+        background-color: darkcyan;
+        color: #fff;
+        border-radius: 5px;
+        padding: 10px 15px;
+        border: solid 1px #fff;
+        display: none;
+    } */
+
+    /* .checkin_box:hover .checkin_items {
+                        display: block;
+                    } */
+
+    .checkin_box_reset {
+        position: relative;
+        float: left;
+        width: 100%;
+        height: auto;
+    }
+
+    .resetcheckinbox {
+        position: absolute;
+        float: left;
+        min-height: 30px;
+    }
+
+    .resetcheckinbox1 li {
+        list-style-type: none;
+    }
+
+    .resetcheckinbox1 a {
+        background-color: red;
+        padding: 3px;
+        border-radius: 3px;
+        color: #fff;
+    }
+
+    .checkin-button-stat {
+        background: #00a65a !important;
+        padding: 10px;
+        color: #fff;
+        float: left;
+        border-radius: 5px;
+        margin-top: 0px;
+    }
+
+    .checkedInNumber {
+        font-size: 5rem;
+        color: red;
+    }
+
+    .list-checkedInByDelegate {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 30px;
+        row-gap: 30px;
+    }
+
+    .list-checkedInByDelegateItem {
+        display: flex;
+        justify-content: space-between;
+        flex-direction: column;
+        width: calc((100%/3) - 20px);
+
+    }
+
+    .list-checkedInByDelegateItem .delegateName {
+        flex: 2;
+        align-items: start;
+    }
+
+    .list-checkedInByDelegateItem .checkedInNumber {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        color: #00a65a;
+    }
+
+    .delegateName {
+        display: flex;
+        justify-content: start;
+        align-items: center;
+        column-gap: 10px;
+    }
+</style>
+<div id="loadding_gh" style="display:none;">
+</div>
+<input type="hidden" id="hdIDInvitee" name="hdIDInvitee" value="" />
+<div class="row">
+    <div class="col-xs-12">
+        <h3 class="header smaller lighter blue">
+            Khai báo danh mục » Danh mục khách mời</h3>
+        <div class="checkin_toolbar_wrapper">
+            <div class="checkin_stats">
+
+                <div class="checkin_box">
+                    <h2 class="checkin-button-stat fancy-box" data-fancybox data-src="#dialog-checkin-stat">
+                        Checkin: <span id="inviteeCheckedInTotal">
+                            <?php echo $this->inviteeCheckedInTotal; ?></span> /
+                        <span id="inviteeTotal">
+                            <?php echo $this->inviteeTotal; ?></span>
+                    </h2>
+                </div>
+
+
+                <div id="dialog-checkin-stat" style="display:none;width:1200px;">
+                    <div id="dialog-checkin-stat-wrapper">
+                        <?php if (!empty($this->checkedInByDelegate)) { ?>
+                            <ul class="list-group list-checkedInByDelegate">
+                                <?php foreach ($this->checkedInByDelegate as $checkedInByDelegate) { ?>
+                                    <li class="list-group-item list-checkedInByDelegateItem">
+                                        <span class="checkedInNumber"><?php echo $checkedInByDelegate['value']; ?></span>
+                                        <span class="delegateName">
+                                            <i class="fa fa-check-circle"></i> <?php echo $checkedInByDelegate['delegate']; ?>:
+                                        </span>
+                                    </li>
+                                <?php } ?>
+                            </ul>
+                        <?php } ?>
+                    </div>
+                </div>
+            </div>
+            <div class="resetcheckinbox1">
+
+                <li><a class="btn btn-danger btn-sm" onclick="fnResetCheckin();" href="avascript:void(0);"><i
+                            class="ace-icon fa fa-refresh bigger-120"></i> Reset Checkin</a></li>
+                <li>
+                    <a class="btn btn-danger btn-sm" title="Xóa" onclick="DelAll()" href="javascript:void(0);"><i
+                            class="ace-icon fa fa-trash-o bigger-120"></i> Xóa các dòng đã chọn</a>
+                </li>
+                <li><a class="btn btn-primary btn-sm" style="cursor:pointer" data-toggle="modal"
+                        data-target="#hanoi05day"><i class="fa fa-paper-plane" aria-hidden="true"></i> Gửi Email</a>
+                </li>
+            </div>
+            <div class="checkin_action_button">
+
+                <!--
+                                                    <a class="btn btn-info btn-sm" style="margin-right: 5px;" href="javascript:void(0);">Import Excel</a>
+                                                    <a class="btn btn-info btn-sm" href="/admin/invitee/create">Thêm mới</a>
+                                                    -->
+                <div class="widget-toolbar no-border">
+                    <a style="padding: 0 5px;" class="btn btn-primary btn-sm" href="/admin/invitee/create"><i
+                            class="fa fa-plus" aria-hidden="true"></i> Thêm mới</a>
+                    <a style="padding: 0 5px;" class="btn btn-primary btn-sm" href="/admin/import"><i
+                            class="fa fa-file-excel-o" aria-hidden="true"></i> Import</a>
+                    <a style="padding: 0 5px;" class="btn btn-primary btn-sm" href="/admin/import/export"><i
+                            class="fa fa-file-excel-o" aria-hidden="true"></i> Export</a>
+
+
+                </div>
+            </div>
+        </div>
+        <p style="margin-top: 1px;width: 100%;"></p>
+
+        <?php
+        if ($this->products != null) {
+            ?>
+            <div class="table-responsive">
+                <table id="table_events222" class="table table-striped table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th style="width:8%;text-align:center;">ID No.</th>
+                            <th>HH/HV (Title)</th>
+                            <th>Họ & tên</th>
+                            <th>Đơn vị công tác</th>
+                            <th style="width:10%;">Loại đại biểu</th>
+                            <th>Email</th>
+                            <th style="text-align: center;vertical-align: middle;">Checkin</th>
+                            <th style="width: 10%;vertical-align: middle;text-align: center;">Thao tác</th>
+                            <th style="text-align: center;vertical-align: middle;">
+                                <label><input onClick="toggle(this)" name="chkXoaAll" type="checkbox" class="ace" /><span
+                                        class="lbl"></span></label>
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <?php
+                        if (!empty($this->products)) {
+                            $count = 0;
+                            echo $this->partialLoop('_invitee-row.phtml', $this->products);
+                        } ?>
+
+                    </tbody>
+                </table>
+            </div>
+        <?php } else { ?>
+            <p>Bạn chưa có bài nào!</p>
+        <?php } ?>
+
+    </div>
+</div>
+<br />
+<div id="print">
+
+</div>
+
+<!-- Central Modal Large Info-->
+<div class="modal fade" id="hanoi05day" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-notify modal-info" role="document">
+        <!--Content-->
+        <div class="modal-content">
+            <!--Header-->
+            <div class="modal-header">
+                <i class="fa fa-envelope" aria-hidden="true"></i> Send Email Template
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true" class="white-text">&times;</span>
+                </button>
+            </div>
+            <!--Body-->
+            <div class="modal-body">
+                <div class="send-mail-container">
+                    <div id="send-mail-section">
+                        <div class="form-group">
+                            <label for="smtp">Chọn tài khoản gửi:</label>
+                            <select onchange="fnSmtpChange(this)" id="smtp" name="smtp" class="form-control">
+                                <?php if (!empty($this->smtp_config)) { ?>
+                                    <?php
+                                    foreach ($this->smtp_config as $smtp):
+                                        ?>
+                                        <option value="<?php echo $smtp['id']; ?>" <?php echo ($smtp['status']) ? ' selected' : ''; ?>><?php echo $smtp['SmtpUsername']; ?></option>
+                                    <?php endforeach;
+                                } ?>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="emailCC">Email CC:</label>
+                            <input type="text" class="form-control" id="emailCC" name="emailCC"
+                                placeholder="Email1|Tên hiển thị1, email2|Tên hiển thị2">
+                        </div>
+                        <div class="form-group">
+                            <label for="emailCC">Email BCC:</label>
+                            <input type="text" class="form-control" id="emailBCC" name="emailBCC"
+                                placeholder="Email1|Tên hiển thị1, email2|Tên hiển thị2">
+                        </div>
+                        <div class="form-group">
+                            <select onchange="fnLoadContentEmail()" id="emailtmp" name="emailtmp" class="form-control">
+                                <option value="0">Chọn mẫu thư mời</option>
+                                <?php if (count($this->items_email) > 0) { ?>
+                                    <?php
+                                    foreach ($this->items_email as $val):
+                                        ?>
+                                        <option value="<?php echo $val['id']; ?>"><?php echo $val['title']; ?></option>
+                                    <?php endforeach;
+                                } ?>
+                            </select>
+                        </div>
+                        <div id="sendemails">
+                            <button onclick="fnSendMail()" style="float: right;margin: 10px 0;" class="btn btn-primary"
+                                id="btnGui" name="btnGui"><i class="fa fa-paper-plane" aria-hidden="true"></i>
+                                Send</button>
+                        </div>
+
+                        <div style="width: 100%;height:auto;max-height: 500px;overflow: auto;" id="content_email">
+
+                        </div>
+                    </div>
+                    <ul id="log-send-mail"></ul>
+                </div>
+
+            </div>
+
+
+            <!--Footer-->
+            <div class="modal-footer" style="clear: both;" id="register_process">
+                <input type="button" value="Close" class="btn btn-outline-info waves-effect" data-dismiss="modal">
+            </div>
+        </div>
+        <!--/.Content-->
+    </div>
+</div>
+<!-- Central Modal Large Info-->
+
+<!-- Default Size -->
+<div class="modal fade" id="defaultModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="defaultModalLabel">QR CODE DETAIL</h3>
+            </div>
+            <div class="modal-body">
+                <div class="error_message"></div>
+                <div class="table-responsive">
+                    <table class="table no-margin">
+                        <tbody class="success">
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link waves-effect" data-dismiss="modal">CLOSE</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php
+$environment = APPLICATION_ENV;
+$PUSHER_APP_KEY = PUSHER_APP_KEY;
+$inlineScript = <<<JS
+    let environment = '{$environment}';
+    let PUSHER_APP_KEY = '{$PUSHER_APP_KEY}';
+    Pusher.logToConsole = environment == 'developer' ? true : false;
+
+    var pusher = new Pusher(PUSHER_APP_KEY, {
+        cluster: 'ap1',
+    });
+JS;
+$this->headScript()->appendScript($inlineScript); ?>
+
+<script type="text/javascript">
+    let listCheckedInByDelegateItem = '';
+    var inviteeCheckedInTotal = document.getElementById('inviteeCheckedInTotal');
+    var inviteeTotal = document.getElementById('inviteeTotal');
+
+
+    function updateCheckedInChannel() {
+
+        let channel = pusher.subscribe('checkin-channel');
+        channel.bind('CheckinUpdated', function (data) {
+            console.log('data', data);
+            updateTotals(data);
+            highlightUpdatedRow(data.id, data.checked_in);
+            updateCheckedInByDelegate(data.checkedInStatByDelegate);
+
+        });
+    }
+
+    updateCheckedInChannel()
+
+    function updateTotals(data) {
+        inviteeCheckedInTotal.textContent = data.inviteeCheckedInTotal;
+        inviteeTotal.textContent = data.inviteeTotal;
+    }
+
+    function updateCheckedInByDelegate(checkedInStatByDelegate) {
+        listCheckedInByDelegateItem = '';
+
+        checkedInStatByDelegate.map(function (item) {
+            listCheckedInByDelegateItem +=
+                `<li class="list-group-item list-checkedInByDelegateItem">
+                    <span class="checkedInNumber">${item.value}</span>
+                    <span class="delegateName">
+                        <i class="fa fa-check-circle"></i> ${item.delegate}:
+                    </span>
+                 </li>`
+        });
+
+        listCheckedInByDelegateItem = `<ul class="list-group list-checkedInByDelegate"> ${listCheckedInByDelegateItem} </ul`;
+
+        document.getElementById('dialog-checkin-stat-wrapper').innerHTML = listCheckedInByDelegateItem;
+    }
+
+    function highlightUpdatedRow(inviteeId, checkInStatus) {
+        if (!inviteeId) return;
+
+        console.log({ inviteeId });
+        console.log({ checkInStatus });
+
+
+        const tableRow = document.querySelector(`tr[data-invitee-id="${inviteeId}"]`);
+
+        console.log({ tableRow });
+
+        if (!tableRow) return;
+
+        const statusCell = tableRow.querySelector('input[type="checkbox"]');
+        statusCell.checked = checkInStatus === "1" || checkInStatus === true;
+        console.log(' statusCell.checked', statusCell.checked);
+
+
+        // Visual feedback
+        tableRow.style.backgroundColor = '#d2f7e6';
+        setTimeout(() => {
+            tableRow.style.backgroundColor = '';
+        }, 1000);
+    }
+
+    function toggle(source) {
+        var strv3 = '';
+        checkboxes = document.getElementsByName('chkXoa');
+        for (var i = 0, n = checkboxes.length; i < n; i++) {
+            checkboxes[i].checked = source.checked;
+            if (source.checked == true) {
+                strv3 = strv3 + checkboxes[i].value + ',';
+            } else {
+                strv3 = '';
+            }
+
+        }
+        document.getElementById('hdIDInvitee').value = strv3;
+    }
+
+    function MaKHDel() {
+        var strv3 = '';
+        try {
+            for (var i = 0; i < document.getElementsByName('chkXoa').length; i++) {
+                if (document.getElementsByName('chkXoa')[i].checked == true) {
+                    strvalue = document.getElementsByName('chkXoa')[i].value;
+                    strv3 = strv3 + strvalue + ',';
+                }
+            }
+        } catch (e) {
+            strv3 = e.Message;
+        }
+
+        document.getElementById('hdIDInvitee').value = strv3;
+
+    }
+
+    function formatEmailListWithScroll(ids) {
+        return ids.map(id => `<li>- ${id}</li>`).join('');
+    }
+
+
+    function submitDetailsForm() {
+        $("#formId").submit();
+    }
+
+    async function fnSendMail() {
+        if (CheckKH_EMAIL_All()) {
+            let smtp = $("#smtp").val();
+
+            console.log(smtp);
+            // Lấy danh sách ID và mẫu email
+            let idInviteeList = $("#hdIDInvitee").val().trim(); // Danh sách ID
+            if (idInviteeList.endsWith(",")) {
+                idInviteeList = idInviteeList.slice(0, -1);
+            }
+            idInviteeList = idInviteeList.split(",");
+            console.log({
+                idInviteeList
+            });
+            const emailTemplate = $("#emailtmp").val(); // Mẫu email
+            let sentEmails = []; // Lưu danh sách email đã gửi thành công
+            // Cập nhật giao diện để hiển thị trạng thái "loading"
+            $('#sendemails').html(
+                `<span>Đang chuẩn bị gửi email... <i class="fa fa-spinner fa-spin"></i></span>`
+            );
+
+            // Hàm gửi email
+            async function sendEmail(id) {
+
+                let params = {
+                    txtIDs: id,
+                    tmp_email: emailTemplate,
+                    smtp,
+                    emailCC: $("#emailCC").val(),
+                    emailBCC: $("#emailBCC").val(),
+                };
+
+                console.log({
+                    params
+                });
+
+                try {
+                    const response = await $.ajax({
+                        type: "POST",
+                        url: "/admin/invitee/sendmail",
+                        data: params,
+                        dataType: "json",
+                    });
+
+                    // console.log({
+                    //     response
+                    // });
+
+                    //console.log(response.payload);
+
+
+                    if (response !== '0') {
+                        return `${response.payload}`;
+                    } else {
+                        throw new Error(`Lỗi gửi email cho ID: ${id}`);
+                    }
+                } catch (error) {
+                    console.log({
+                        error
+                    });
+
+                    throw new Error(`Lỗi mạng khi gửi email ID: ${id}`);
+                }
+            }
+
+            // Gửi email lần lượt
+            for (let i = 0; i < idInviteeList.length; i++) {
+                const currentId = idInviteeList[i];
+                try {
+                    const result = await sendEmail(currentId);
+                    console.log('result', result);
+
+                    // Lưu ID đã gửi thành công
+                    sentEmails.push(result);
+
+                    // Cập nhật giao diện trong quá trình gửi
+                    $('#sendemails').html(`
+                    <span>Đang gửi cho ID: ${result}... <i class="fa fa-spinner fa-spin"></i></span>     
+                `);
+                    $('#log-send-mail').html(`<span style="color:darkgreen;">Đã gửi đến ID:</span> <br/> 
+                    <div class="scrollable-list">
+                            ${formatEmailListWithScroll(sentEmails)}
+                    </div>`);
+                } catch (error) {
+                    console.error(error.message);
+                    $('#sendemails').append(
+                        `<br/><span style="color:red;">${error.message}</span>`
+                    );
+                }
+
+                await new Promise((resolve) => setTimeout(resolve, 3000));
+            }
+
+            // Kết thúc: Cập nhật giao diện khi hoàn tất
+            $('#sendemails').html(`
+            <button onclick="fnSendMail()" style="float: right; margin: 10px 0;" class="btn btn-primary" id="btnGui" name="btnGui">
+                <i class="fa fa-paper-plane" aria-hidden="true"></i> Send
+            </button>
+            <br/>
+        `);
+            $('#log-send-mail').html(`<span style="color:darkgreen;">Quá trình gửi hoàn tất.<br/>Đã gửi đến:
+            </span> <br/> 
+             <div class="scrollable-list">
+                    ${formatEmailListWithScroll(sentEmails)}
+             </div>`);
+        } else {
+            alert("Vui lòng kiểm tra danh sách email trước khi gửi!");
+        }
+    }
+
+    async function fnCheckin(o) {
+        let inviteeId = o.dataset.invitee_id;
+        let checked = o.checked;
+
+        const data = await $.ajax({
+            type: "POST",
+            url: "/admin/invitee/checkin-invitee",
+            data: {
+                inviteeId,
+                checked
+            },
+            dataType: "json"
+        });
+
+        let payload = data.payload;
+        let inviteeStats = payload.inviteeStats;
+        if (payload.inviteeStats) {
+            inviteeCheckedInTotal.innerHTML = inviteeStats.inviteeCheckedInTotal;
+            inviteeTotal.innerHTML = inviteeStats.inviteeTotal;
+            updateCheckedInByDelegate(inviteeStats.checkedInStatByDelegate);
+        }
+    }
+
+
+    function DelAll() {
+        if (CheckKHDelAll()) {
+            var answer = confirm("Bạn có thật sự muốn xóa toàn bộ khách hàng đã chọn?");
+            if (!answer)
+                return;
+
+            hoabinh_loading(1);
+
+            $.getJSON("/admin/invitee/deleteall", "txtIDs=" + $("#hdIDInvitee").val(), function (msg) {
+                if (msg.errCode == "0") {
+                    //Search();
+                    $("#hdIDInvitee").val("");
+                }
+            });
+            hoabinh_loading(0);
+        } else {
+            return;
+        }
+
+
+    }
+
+    function CheckKH_EMAIL_All() {
+        if ($("#hdIDInvitee").val() == "") {
+            alert("Bạn phải chọn ít nhất một khách mời để gửi Email");
+            return false;
+        }
+        return true
+    };
+
+    function CheckKHDelAll() {
+        if ($("#hdIDInvitee").val() == "") {
+            alert("Bạn phải chọn ít nhất một khách mời để xóa");
+            return false;
+        }
+        return true
+    };
+
+
+    function fnResetCheckin() {
+        if (window.confirm("Bạn có thật sự muốn thiết lập check-in của đại biểu về trạng thái ban đầu?")) {
+            $.ajax({
+                type: "POST", // phương thức gởi đi
+                url: "/admin/invitee/resetcheckin", // nơi mà dữ liệu sẽ chuyển đến khi submit
+                data: "id=0", // giá trị post
+                success: function (answer) { // if everything goes well
+                    alert('Danh sách đại biểu check-in đã được thiết lập về vị trí ban đầu');
+                    location.reload();
+                }
+            });
+            return false;
+        }
+    }
+
+    function fnViewQR(id) {
+        $.ajax({
+            type: "POST", // phương thức gởi đi
+            url: "/admin/invitee/viewqr", // nơi mà dữ liệu sẽ chuyển đến khi submit
+            data: "id=" + id, // giá trị post
+            success: function (answer) { // if everything goes well
+                if (answer == "1") {
+                    $('div.error_message').html('<div id="message_pop_box" class="error_box" style="display: block;">Process Error !</div>');
+                } else {
+                    $('tbody.success').fadeIn(); // hiển thị thẻ div success
+                    $('tbody.success').html(answer); // đặt kết quả trả về từ test.php vào thẻ div success
+                }
+            }
+        });
+        return false;
+    }
+
+    function fnSmtpChange(o) {
+        console.log('o.value: ' + o.value);
+        smtp = o.value;
+
+    }
+
+    function fnLoadContentEmail() {
+        $.ajax({
+            type: "POST",
+            url: "/admin/invitee/findemailcontent",
+            data: "emailtmp=" + $("#emailtmp").val(),
+            dataType: "html",
+            success: function (html) {
+                if (html != '0') {
+                    $('#content_email').html(html);
+                }
+            }
+        });
+    }
+
+    function hoabinh_loading($show) {
+        if ($show == 1) {
+            $('#loadding_gh').show();
+        }
+        if ($show == 0) {
+            $('#loadding_gh').hide();
+        }
+    }
+
+    async function fnAutoCheckin(o, inviteeId) {
+        try {
+            const data = await $.ajax({
+                type: "POST",
+                url: "/manual/print-by-invitee-id",
+                data: "id=" + inviteeId,
+                dataType: "json",
+            });
+
+            console.log('html: ', data.html);
+
+            if (data.status) {
+                if (data.html == 'error') {
+                    alert('Bạn không có quyền sử dụng chức năng này của hệ thống!');
+                    location.reload();
+                } else {
+                    await checkInviteeStatus(inviteeId)
+                    //prepare print
+                    await setDataPrint(data.html, data.template);
+                    //await fnPrint();
+                }
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    // async function setDataPrint(html) {
+    //     await $('#print').html(html);
+
+    //     const printContent = document.getElementById("print").innerHTML;
+    //     const originalContent = document.body.innerHTML;
+
+    //     window.onafterprint = function () {
+    //         document.body.innerHTML = originalContent;
+    //         window.onafterprint = null; // Clear để tránh lặp lại
+    //         $("#txtMatheEdit").focus();
+    //     };
+
+    //     document.body.innerHTML = `
+    //     <html>
+    //     <head>
+    //         <title>Print</title>
+    //        <link rel="stylesheet" type="text/css" href="/css/print_template_2.css" media="print" />
+    //        <style>
+    //        @media screen {
+    //             body * {
+    //                 visibility: hidden;
+    //             }
+    //             .print_card {
+    //                 visibility: visible;
+    //                 position: absolute;
+    //                 left: 0;
+    //                 top: 0;
+    //             }
+    //         }
+    //     </style>
+    //     </head>
+    //     <body>
+    //        ${printContent}
+    //     </body>
+    //     </html>
+    //      `;
+    //     await new Promise(resolve => setTimeout(resolve, 100));
+
+    //     // In nội dung mới
+    //     window.print();
+    // }
+
+    async function setDataPrint(html, template) {
+        return new Promise((resolve) => {
+            // Tạo iframe tạm thời
+            const iframe = document.createElement('iframe');
+            iframe.style.position = 'absolute';
+            iframe.style.top = '-9999px';
+            document.body.appendChild(iframe);
+
+            let iframeDoc = iframe.contentWindow || iframe.contentDocument;
+            if (iframeDoc.document) iframeDoc = iframeDoc.document;
+
+            // Chuẩn bị HTML đầy đủ vào iframe
+            iframeDoc.open();
+            iframeDoc.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Print</title>
+                <link rel="stylesheet" href="/css/print_${template}.css" type="text/css" media="all">
+                <style>
+                    @media screen {
+                        body {
+                            margin:0;
+                            padding:0;
+                        }
+                    }
+                </style>
+            </head>
+            <body>${html}</body>
+            </html>
+        `);
+            iframeDoc.close();
+
+            // Chờ một chút cho CSS tải xong
+            setTimeout(() => {
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+
+                iframe.contentWindow.onafterprint = () => {
+                    document.body.removeChild(iframe);
+                    $("#txtMatheEdit").focus();
+                    resolve();
+                };
+            }, 300);
+        });
+    }
+
+    async function checkInviteeStatus(inviteeId) {
+        const checkbox = document.querySelector(`input[data-invitee_id="${inviteeId}"]`);
+        const isChecked = checkbox.checked;
+        if (!isChecked) {
+            checkbox.checked = true;
+            await fnCheckin(checkbox)
+        }
+    }
+
+    async function fnPrint() {
+        await $("#print_card").print();
+    }
+</script>
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        Fancybox.bind("[data-fancybox]", {
+            hideScrollbar: false,
+            on: {
+                done: (fancybox, slide) => {
+
+                    updateCheckedInChannel()
+
+                },
+            },
+        });
+
+    });
+</script>

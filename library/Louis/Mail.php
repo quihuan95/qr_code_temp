@@ -80,103 +80,27 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		return $result;
 	}
 
-	public function sendViaApi($from, $from_name, $to, $subject, $message, $options)
+	public function sendViaApi($to, $mailParams, $message, $options)
 	{
-
-
-		// $payload = [
-		// 	'sending_server' => 13,
-		// 	'from' => [
-		// 		'email' => 'webmaster@hoabinh-group.com',
-		// 		'name' => $from_name
-		// 	],
-		// 	'to' => [
-		// 		'email' => $to
-		// 	],
-		// 	'subject' => $subject,
-		// 	'content' => [
-		// 		'type' => 'text/html',
-		// 		'value' => $message
-		// 	]
-		// ];
-
-		// private function getEmailOptions($params)
-		// {
-		// 	$options = [];
-		// 	if ($params['emailCC']) {
-		// 		$options['cc'] = explode(',', $params['emailCC']);
-		// 	}
-		// 	if ($params['emailBCC']) {
-		// 		$options['bcc'] = explode(',', $params['emailBCC']);
-		// 	}
-
-		// 	return $options;
-		// }
-
-		// $options['addCC'] = array_map(function ($recipient) {
-		// 	return [
-		// 		$recipient['email'],
-		// 		$recipient['email']
-		// 	];
-		// }, $options['cc']);
-
-		// $options['addBCC'] = array_map(function ($recipient) {
-		// 	return [
-		// 		$recipient['email'],
-		// 		$recipient['email']
-		// 	];
-		// }, $options['bcc']);
-
-		// 		$payload = array(
-// 			'sending_server' => 26,
-// 			'email' => $to,
-// 			'from_email' => $from,
-// 			'from_name' => $from_name,
-// 			'subject' => $subject,
-// 			'reply_to' => 'vic@vnnic.vn',
-// 			'addCC' => $this->parseEmailList($options['emailCC']),
-// 			'addBcc' => $this->parseEmailList($options['emailBCC']),
-// 			'template' => $message
-// 		);
-
+		$curl_url = '';
 		$payload = array(
-			'sending_server' => 26,
+			'sending_server' => $options['smtp_config'][0], // Sử dụng ID SMTP từ options
 			'email' => $to,
-			'from_email' => 'vic@vnnic.vn',
-			'from_name' => 'VNNIC Internet Conference 2025',
-			'subject' => $subject,
-			'reply_to' => 'vic@vnnic.vn',
+			'from_email' => $mailParams['from'],
+			'from_name' => $mailParams['from_name'],
+			'subject' => $mailParams['subject'],
+			'reply_to' => $mailParams['reply_to'],
 			'addCC' => $this->parseEmailList($options['emailCC']),
 			'addBcc' => $this->parseEmailList($options['emailBCC']),
 			'template' => $message
 		);
 
-
-
-		// Add CC recipients if present
-		// $cc = $this->get_array_value($options, "cc");
-		// if ($cc) {
-		// 	$payload['cc'] = array_map(function ($email) {
-		// 		return ['email' => trim($email)];
-		// 	}, $cc);
-		// }
-
-		// // Add BCC recipients if present
-		// $bcc = $this->get_array_value($options, "bcc");
-		// if ($bcc) {
-		// 	$payload['bcc'] = array_map(function ($email) {
-		// 		return ['email' => trim($email)];
-		// 	}, $bcc);
-		// }
-
-		// // Add reply-to if present
-		// $reply = $this->get_array_value($options, "reply");
-		// if ($reply) {
-		// 	$payload['reply_to'] = ['email' => $reply];
-		// }
-
-		//$ch = curl_init('https://hoabinhclub.com/api/email/service');
-		$ch = curl_init('https://hoabinhclub.com/api/email/service-no-auth');
+		if ($options['smtp_config'][1] == 1) {
+			$curl_url = 'https://hoabinhclub.com/api/email/service';
+		} else {
+			$curl_url = 'https://hoabinhclub.com/api/email/service-no-auth';
+		}
+		$ch = curl_init($curl_url);
 		curl_setopt($ch, CURLOPT_POST, 1);
 		curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -192,6 +116,178 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		// die();
 
 		return $httpCode >= 200 && $httpCode < 300;
+	}
+
+
+	public function getSmtpServers()
+	{
+		// api url: https://hoabinhclub.com/api/email-servers
+
+		// 		{
+		//   "success": true,
+		//   "message": "Servers retrieved successfully",
+		//   "data": {
+		//     "servers": [
+		//       {
+		//         "id": 18,
+		//         "name": "AOSRA-PM2024",
+		//         "host": null,
+		//         "port": null,
+		//         "username": null,
+		//         "encryption": null,
+		//         "is_auth": 1,
+		//         "status": "published",
+		//         "created_at": "2024-03-29 09:44:02",
+		//         "updated_at": "2024-03-29 09:44:02",
+		//         "password_set": false
+		//       },
+		//       {
+		//         "id": 19,
+		//         "name": "Isama2024",
+		//         "host": null,
+		//         "port": null,
+		//         "username": null,
+		//         "encryption": null,
+		//         "is_auth": 1,
+		//         "status": "published",
+		//         "created_at": "2024-03-29 09:44:02",
+		//         "updated_at": "2024-03-29 09:44:02",
+		//         "password_set": false
+		//       },
+		//       {
+		//         "id": 26,
+		//         "name": "VNNIC",
+		//         "host": null,
+		//         "port": null,
+		//         "username": null,
+		//         "encryption": null,
+		//         "is_auth": 0,
+		//         "status": "published",
+		//         "created_at": "2024-03-29 09:44:02",
+		//         "updated_at": "2024-03-29 09:44:02",
+		//         "password_set": false
+		//       },
+		//       {
+		//         "id": 27,
+		//         "name": "VNNIC",
+		//         "host": null,
+		//         "port": null,
+		//         "username": null,
+		//         "encryption": null,
+		//         "is_auth": 1,
+		//         "status": "published",
+		//         "created_at": "2024-03-29 09:44:02",
+		//         "updated_at": "2024-03-29 09:44:02",
+		//         "password_set": false
+		//       },
+		//       {
+		//         "id": 28,
+		//         "name": "VNNIC",
+		//         "host": null,
+		//         "port": null,
+		//         "username": null,
+		//         "encryption": null,
+		//         "is_auth": 0,
+		//         "status": "published",
+		//         "created_at": "2024-03-29 09:44:02",
+		//         "updated_at": "2024-03-29 09:44:02",
+		//         "password_set": false
+		//       },
+		//       {
+		//         "id": 17,
+		//         "name": "hc2",
+		//         "host": null,
+		//         "port": null,
+		//         "username": null,
+		//         "encryption": null,
+		//         "is_auth": 1,
+		//         "status": "published",
+		//         "created_at": "2024-01-06 04:35:00",
+		//         "updated_at": "2024-01-06 04:35:00",
+		//         "password_set": false
+		//       },
+		//       {
+		//         "id": 13,
+		//         "name": "webmaster",
+		//         "host": null,
+		//         "port": null,
+		//         "username": null,
+		//         "encryption": null,
+		//         "is_auth": 1,
+		//         "status": "published",
+		//         "created_at": "2023-03-22 03:13:54",
+		//         "updated_at": "2023-07-20 13:45:59",
+		//         "password_set": false
+		//       },
+		//       {
+		//         "id": 14,
+		//         "name": "C&B",
+		//         "host": null,
+		//         "port": null,
+		//         "username": null,
+		//         "encryption": null,
+		//         "is_auth": 1,
+		//         "status": "published",
+		//         "created_at": "2023-03-22 03:13:54",
+		//         "updated_at": "2023-07-20 13:45:59",
+		//         "password_set": false
+		//       },
+		//       {
+		//         "id": 15,
+		//         "name": "AVNET",
+		//         "host": null,
+		//         "port": null,
+		//         "username": null,
+		//         "encryption": null,
+		//         "is_auth": 1,
+		//         "status": "published",
+		//         "created_at": "2023-03-22 03:13:54",
+		//         "updated_at": "2023-07-20 13:45:59",
+		//         "password_set": false
+		//       },
+		//       {
+		//         "id": 16,
+		//         "name": "iwamsn2024",
+		//         "host": null,
+		//         "port": null,
+		//         "username": null,
+		//         "encryption": null,
+		//         "is_auth": 1,
+		//         "status": "published",
+		//         "created_at": "2023-03-22 03:13:54",
+		//         "updated_at": "2023-07-20 13:45:59",
+		//         "password_set": false
+		//       }
+		//     ],
+		//     "pagination": {
+		//       "current_page": 1,
+		//       "per_page": 10,
+		//       "total": 27,
+		//       "last_page": 3,
+		//       "from": 1,
+		//       "to": 10
+		//     }
+		//   }
+		// }
+		$ch = curl_init('https://hoabinhclub.com/api/email-servers');
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, [
+			'Content-Type: application/json'
+		]);
+
+		$response = curl_exec($ch);
+		curl_close($ch);
+
+		if ($response === false) {
+			return [];
+		}
+
+		$data = json_decode($response, true);
+		if (isset($data['success']) && $data['success'] && isset($data['data']['servers'])) {
+			return $data['data']['servers'];
+		}
+
+		return [];
 	}
 
 	public function send_test($to, $subject, $template, $options)
