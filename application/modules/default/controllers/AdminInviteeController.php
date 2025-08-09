@@ -561,7 +561,7 @@ class AdminInviteeController extends Louis_Controller_Action
     {
         return [
             'from' => $params['fromEmail'] ?? "mkt@hoabinh-group.com",
-            'from_name' => $params['fromName'] ?? 'QRcode',
+            'from_name' => $params['fromName'] ?? 'GOMCC 2025',
             'subject' => $subject,
             'reply_to' => $params['replyTo'] ?? '',
         ];
