@@ -560,7 +560,7 @@ class AdminInviteeController extends Louis_Controller_Action
     private function getMailParameters($subject, $params)
     {
         return [
-            'from' => $params['fromEmail'] ?? "mkt@hoabinh-group.com",
+            'from' => $params['fromEmail'],
             'from_name' => $params['fromName'],
             'subject' => $subject,
             'reply_to' => $params['replyTo'] ?? '',
