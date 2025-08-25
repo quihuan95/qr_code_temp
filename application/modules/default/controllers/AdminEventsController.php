@@ -42,6 +42,7 @@ class AdminEventsController extends Louis_Controller_Action
 		$this->view->unit_chair = $event->unit_chair;
 		$this->view->email = $event->email;
 		$this->view->facebook_page = $event->facebook_page;
+		$this->view->autoprint = $event->autoprint;
 		$this->view->card_template = $event->card_template;
 		$this->view->card_template_html = $event->card_template_html;
 	}
