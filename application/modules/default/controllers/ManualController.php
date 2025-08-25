@@ -30,6 +30,8 @@ class ManualController extends Louis_Controller_Action
 		// 	echo '</pre>';
 		// 	die();
 		// }
+		$event = $this->getCurrentEvent();
+		$this->view->autoprint = $event->autoprint;
 		$this->view->headTitle('Search & Check-in');
 	}
 
@@ -281,6 +283,7 @@ class ManualController extends Louis_Controller_Action
 		);
 
 		$event = $this->getCurrentEvent();
+
 
 		$mdlInvitee = new Model_Invitee();
 		//$invitee=$mdlInvitee->get_one_where($options);

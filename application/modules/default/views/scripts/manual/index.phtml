@@ -12,6 +12,7 @@
     }
 </style>
 <script type="text/javascript">
+    const autoprint = <?php echo $this->view->autoprint; ?>;
     window.onload = function() {
         const input = document.getElementById('txtMatheEdit');
         input.focus();
@@ -90,6 +91,9 @@
 
         const templateType = html.template || 'template_4';
         // tạm ẩm
+        if (autoprint) {
+            await fnPrintDiv(templateType);
+        }
         // await fnPrintDiv(templateType);
         // Chỉ gọi fnPrintDiv - không gọi print thêm lần nữa
     }
