@@ -98,6 +98,7 @@ class AdminEventsController extends Louis_Controller_Action
 			'unit_chair' => $params['txtTendaidien'],
 			'email' => $params['txtEmaildvtochuc'],
 			'facebook_page' => $params['txtPageFacebook'],
+			'autoprint' => $params['chkAutoPrint'],
 			'card_template' => $params['txtCardTemplate'],
 			'card_template_html' => $params['txtCardTemplateHtml'],
 		);

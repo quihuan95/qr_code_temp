@@ -227,6 +227,8 @@
                     </td>
                 </tr>
             </table>
+            Bật / Tắt tự động in khi quét mã qrcode
+            <input type="checkbox" name="chkAutoPrint" value="1" <?php if ($this->autoprint == 1) echo 'checked'; ?>>
         </fieldset>
     </div>
     <div class="submit-buttons">
@@ -238,7 +240,6 @@
 </form>
 
 <script>
-
     function loadTemplateContent() {
         // const templates = {
         //     'template_1': '<div>Template 1 Content</div>',
