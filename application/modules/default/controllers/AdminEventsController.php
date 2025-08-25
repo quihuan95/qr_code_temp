@@ -87,7 +87,10 @@ class AdminEventsController extends Louis_Controller_Action
 
 		$default_events = new Model_Events();
 		$params = $this->_request->getParams();
-
+		echo '<pre>';
+		print_r($params);
+		echo '</pre>';
+		die();
 		$data = array(
 			'eventname' => $params['txtTensukien'],
 			'url' => $params['txtUrl'],
