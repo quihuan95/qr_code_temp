@@ -603,6 +603,9 @@ $this->headScript()->appendScript($inlineScript); ?>
                     txtIDs: id,
                     tmp_email: emailTemplate,
                     smtp,
+                    fromEmail: $("#fromEmail").val(),
+                    fromName: $("#fromName").val(),
+                    replyTo: $("#replyTo").val(),
                     emailCC: $("#emailCC").val(),
                     emailBCC: $("#emailBCC").val(),
                 };

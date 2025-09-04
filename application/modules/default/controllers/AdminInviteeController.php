@@ -522,6 +522,7 @@ class AdminInviteeController extends Louis_Controller_Action
         $this->_helper->layout->disableLayout();
 
         $params = $this->_request->getParams();
+
         $success = true;
 
         try {
@@ -536,6 +537,9 @@ class AdminInviteeController extends Louis_Controller_Action
 
             // Set up mail parameters
             $mailParams = $this->getMailParameters($emailTemplate->title, $params);
+
+
+
 
             $inviteeIds = explode(',', $params["txtIDs"]);
 
