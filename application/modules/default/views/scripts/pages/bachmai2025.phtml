@@ -28,13 +28,18 @@
             margin: 0;
             padding: 0;
             height: 100%;
+            background: hsl(182.14deg 38.89% 28.24%) !important;
             font-family: 'SVN-Gotham', 'Roboto', Arial, sans-serif;
         }
 
+        #registrationSection .back-btn {
+            text-align: center;
+            margin: 10px auto 0px;
+            display: block;
+        }
 
-
-        #bg-wrapper {
-            background-image: url('https://cdn.websitehoinghi.com/qrcode/thu-moi-online.jpg');
+        #registrationSection {
+            /* background-image: url('https://cdn.websitehoinghi.com/qrcode/thu-moi-online.jpg');
             background-size: 100% 100%;
             background-position: center;
             background-repeat: no-repeat;
@@ -42,7 +47,7 @@
             text-align: center;
             width: 100%;
             height: 100%;
-            padding-bottom: 100px;
+            padding-bottom: 100px; */
         }
 
         .container {
@@ -124,8 +129,8 @@
         }
 
         .btn-submit {
-            background: linear-gradient(135deg, #3498db, #2980b9);
-            color: white;
+            background: #efc95a;
+            color: #000;
             padding: 15px 40px;
             border: none;
             border-radius: 8px;
@@ -134,11 +139,10 @@
             cursor: pointer;
             transition: all 0.3s ease;
             width: 100%;
-            margin-top: 20px;
         }
 
         .btn-submit:hover {
-            background: linear-gradient(135deg, #2980b9, #1f639a);
+            background: linear-gradient(135deg, #efc95a, #c79d20ff);
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
         }
@@ -199,84 +203,272 @@
         .required {
             color: #e74c3c;
         }
+
+        /* Menu buttons styles */
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            position: relative;
+            top: 20px;
+            max-width: 400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .menu-btn {
+            background: rgba(255, 255, 255, 0.95);
+            border: 3px solid #2c3e50;
+            border-radius: 15px;
+            padding: 20px 30px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-family: 'SVN-Gotham', 'Roboto', Arial, sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .menu-btn:hover {
+            background: #2c3e50;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(44, 62, 80, 0.3);
+        }
+
+        .menu-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #3498db;
+            border-radius: 25px;
+            padding: 10px 20px;
+            color: #3498db;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: #3498db;
+            color: white;
+        }
+
+        .map-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        .map-container h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .map-frame {
+            width: 100%;
+            height: 400px;
+            border: 0;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .address-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .address-info h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .address-info p {
+            color: #495057;
+            margin: 5px 0;
+            font-size: 16px;
+        }
     </style>
 </head>
 
 <body>
     <div id="bg-wrapper">
-        <h1>Bach Mai 2025</h1>
-        <p>Đăng ký tham dự sự kiện Bach Mai 2025</p>
+        <img src="https://cdn.websitehoinghi.com/qrcode/Artboard2.png" alt="Background Image" style="width: 100%;">
 
-        <div class="registration-form">
-            <form id="registrationForm" method="POST" action="">
-                <div class="form-group">
-                    <label for="fullName">Họ và Tên <span class="required">*</span></label>
-                    <input type="text" id="fullName" name="fullName" class="form-control" required placeholder="Nhập họ và tên đầy đủ">
-                </div>
+        <!-- Menu chính -->
+        <div id="mainMenu" class="menu-buttons">
+            <button class="menu-btn" onclick="showRegistrationForm()">
+                XÁC NHẬN THAM DỰ
+            </button>
+            <button class="menu-btn" onclick="showMap()">
+                BẢN ĐỒ CHỈ ĐƯỜNG
+            </button>
+        </div>
 
-                <div class="form-group">
-                    <label for="phone">Số Điện Thoại <span class="required">*</span></label>
-                    <input type="tel" id="phone" name="phone" class="form-control" required placeholder="Nhập số điện thoại">
-                </div>
+        <!-- Form đăng ký -->
+        <div id="registrationSection" class="content-section">
+            <button class="back-btn" onclick="showMainMenu()">
+                ← Quay lại
+            </button>
 
-                <div class="form-group">
-                    <label for="email">Email <span class="required">*</span></label>
-                    <input type="email" id="email" name="email" class="form-control" required placeholder="Nhập địa chỉ email">
-                </div>
+            <div class="registration-form">
+                <h2 style="color: #fff; text-align: center; margin-bottom: 30px;">Đăng ký tham dự sự kiện</h2>
+                <form id="registrationForm" method="POST" action="">
+                    <div class="form-group">
+                        <label for="fullName">Họ và Tên <span class="required">*</span></label>
+                        <input type="text" id="fullName" name="fullName" class="form-control" required placeholder="Nhập họ và tên đầy đủ">
+                    </div>
 
-                <div class="form-group">
-                    <label for="participants">Số Lượng Tham Dự <span class="required">*</span></label>
-                    <select id="participants" name="participants" class="form-control" required>
-                        <option value="">Chọn số lượng người tham dự</option>
-                        <option value="1">1 người</option>
-                        <option value="2">2 người</option>
-                        <option value="3">3 người</option>
-                        <option value="4">4 người</option>
-                        <option value="5">5 người</option>
-                        <option value="6">6 người</option>
-                        <option value="7">7 người</option>
-                        <option value="8">8 người</option>
-                        <option value="9">9 người</option>
-                        <option value="10">10 người</option>
-                    </select>
-                </div>
+                    <div class="form-group">
+                        <label for="phone">Chức vụ/Đơn vị hoạt động: <span class="required">*</span></label>
+                        <input type="text" id="job" name="job" class="form-control" required placeholder="Nhập chức vụ/đơn vị hoạt động">
+                    </div>
 
-                <div class="form-group">
-                    <label>Phương Tiện Di Chuyển <span class="required">*</span></label>
-                    <div class="radio-group">
-                        <div class="radio-item">
-                            <input type="radio" id="withDriver" name="transportation" value="with_driver" required>
-                            <label for="withDriver">Có tài xế</label>
-                        </div>
-                        <div class="radio-item">
-                            <input type="radio" id="selfDriving" name="transportation" value="self_driving" required>
-                            <label for="selfDriving">Tự đi</label>
+
+                    <div class="form-group">
+                        <label for="participants">Số Lượng Tham Dự <span class="required">*</span></label>
+                        <select id="participants" name="participants" class="form-control" required>
+                            <option value="">Chọn số lượng người tham dự</option>
+                            <option value="1">1 người</option>
+                            <option value="2">2 người</option>
+                            <option value="3">3 người</option>
+                            <option value="4">4 người</option>
+                            <option value="5">5 người</option>
+                            <option value="6">6 người</option>
+                            <option value="7">7 người</option>
+                            <option value="8">8 người</option>
+                            <option value="9">9 người</option>
+                            <option value="10">10 người</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phương Tiện Di Chuyển <span class="required">*</span></label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="withDriver" name="transportation" value="with_driver" required>
+                                <label for="withDriver">Có tài xế</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="selfDriving" name="transportation" value="self_driving" required>
+                                <label for="selfDriving">Tự đi</label>
+                            </div>
                         </div>
                     </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <span id="submitText">Đăng Ký Ngay</span>
+                        <div class="loading" id="loading">
+                            <div class="spinner"></div>
+                            <span>Đang gửi...</span>
+                        </div>
+                    </button>
+                </form>
+
+                <div id="successMessage" class="success-message">
+                    ✅ Đăng ký thành công! Cảm ơn bạn đã tham gia. Chúng tôi sẽ liên hệ sớm nhất.
                 </div>
 
-                <button type="submit" class="btn-submit" id="submitBtn">
-                    <span id="submitText">Đăng Ký Ngay</span>
-                    <div class="loading" id="loading">
-                        <div class="spinner"></div>
-                        <span>Đang gửi...</span>
-                    </div>
-                </button>
-            </form>
-
-            <div id="successMessage" class="success-message">
-                ✅ Đăng ký thành công! Cảm ơn bạn đã tham gia. Chúng tôi sẽ liên hệ sớm nhất.
+                <div id="errorMessage" class="error-message">
+                    ❌ Có lỗi xảy ra khi gửi thông tin. Vui lòng thử lại sau.
+                </div>
             </div>
+            <img src="https://cdn.websitehoinghi.com/qrcode/bg2.png" alt="Background Image" style="width: 100%;">
+        </div>
 
-            <div id="errorMessage" class="error-message">
-                ❌ Có lỗi xảy ra khi gửi thông tin. Vui lòng thử lại sau.
+        <!-- Bản đồ chỉ đường -->
+        <div id="mapSection" class="content-section">
+            <button class="back-btn" onclick="showMainMenu()">
+                ← Quay lại
+            </button>
+
+            <div class="map-container">
+                <h2>Bản Đồ Chỉ Đường</h2>
+
+                <!-- Google Maps Embed -->
+                <iframe
+                    class="map-frame"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3724.6962807158715!2d105.8408239153207!3d21.006397586011746!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135ac145fec0e47%3A0x81f2e8b0c6d8d5c4!2zQsG7h25oIHZp4buHbiBCYWNoIE1haQ!5e0!3m2!1svi!2s!4v1631234567890!5m2!1svi!2s"
+                    allowfullscreen=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+
+                <div class="address-info">
+                    <h3>🚗 Hướng dẫn đi đường</h3>
+                    <p><strong>Từ sân bay Nội Bài:</strong> Đi theo đường Phạm Hùng → Cầu Nhật Tân → Đường Láng → Đống Đa → Giải Phóng</p>
+                    <p><strong>Từ ga Hà Nội:</strong> Đi theo Trần Hưng Đạo → Hai Bà Trưng → Giải Phóng</p>
+                    <p><strong>Từ bến xe Mỹ Đình:</strong> Đi theo Phạm Hùng → Cầu Nhật Tân → Đường Láng → Giải Phóng</p>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyw9X_yX2CL-oHLCPiORipJK5OHcYyY3gW2NWoCPcmygSkSBfX4s3wUSgwY3z_PqTeF/exec';
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzuwDP2pyRpO1a8sRMMPOxgtCeetOPzx4xOol2GSvdQIOCGV_2Wih1cE1Ss_rfbQwjQ/exec';
 
+        // Navigation functions
+        function showMainMenu() {
+            document.getElementById('mainMenu').style.display = 'flex';
+            document.getElementById('registrationSection').classList.remove('active');
+            document.getElementById('mapSection').classList.remove('active');
+        }
+
+        function showRegistrationForm() {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('registrationSection').classList.add('active');
+            document.getElementById('mapSection').classList.remove('active');
+        }
+
+        function showMap() {
+
+            // redirect đến https://maps.app.goo.gl/zN2PiKMRkEmYVFvv5?g_st=com.google.maps.preview.copy
+            window.location.href = 'https://maps.app.goo.gl/zN2PiKMRkEmYVFvv5?g_st=com.google.maps.preview.copy';
+            // document.getElementById('mainMenu').style.display = 'none';
+            // document.getElementById('registrationSection').classList.remove('active');
+            // document.getElementById('mapSection').classList.add('active');
+        }
+
+        // Form submission
         document.getElementById('registrationForm').addEventListener('submit', async function(e) {
             e.preventDefault();
 
@@ -292,8 +484,7 @@
             const formData = {
                 timestamp: new Date().toLocaleString('vi-VN'),
                 fullName: document.getElementById('fullName').value,
-                phone: document.getElementById('phone').value,
-                email: document.getElementById('email').value,
+                job: document.getElementById('job').value,
                 participants: document.getElementById('participants').value,
                 transportation: document.querySelector('input[name="transportation"]:checked').value
             };
