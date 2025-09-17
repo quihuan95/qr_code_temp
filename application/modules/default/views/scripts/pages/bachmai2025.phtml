@@ -394,6 +394,23 @@
                         </div>
                     </div>
 
+                    <!-- thêm Quý khách có sẵn sàng tham dự tiệc trưa không?  -->
+                    <div class="form-group">
+                        <label>Quý khách có sẵn sàng tham dự tiệc trưa không? <span class="required">*</span></label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="yesLunch" name="lunch" value="yes" required>
+                                <label for="yesLunch">Có</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="noLunch" name="lunch" value="no" required>
+                                <label for="noLunch">Không</label>
+
+                            </div>
+                        </div>
+                    </div>
+
+
                     <button type="submit" class="btn-submit" id="submitBtn">
                         <span id="submitText">Đăng Ký Ngay</span>
                         <div class="loading" id="loading">
@@ -444,7 +461,7 @@
     </div>
 
     <script>
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzuwDP2pyRpO1a8sRMMPOxgtCeetOPzx4xOol2GSvdQIOCGV_2Wih1cE1Ss_rfbQwjQ/exec';
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKmib1KXKuVmGy2CY8nq0PHPTeio1WkPrBJhJ8ChbjW8VPPv53bmH-yZjjWsADDghH/exec';
 
         // Navigation functions
         function showMainMenu() {
@@ -485,6 +502,7 @@
                 timestamp: new Date().toLocaleString('vi-VN'),
                 fullName: document.getElementById('fullName').value,
                 job: document.getElementById('job').value,
+                launch_party: document.querySelector('input[name="lunch"]:checked').value,
                 participants: document.getElementById('participants').value,
                 transportation: document.querySelector('input[name="transportation"]:checked').value
             };
