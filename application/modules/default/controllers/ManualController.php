@@ -232,7 +232,7 @@ class ManualController extends Louis_Controller_Action
 		//$customerCodes = ['EGIS25-000', 'EGIS25-001'];
 
 		$this->_helper->Qr
-			->setSize(300)
+			->setSize(600)
 			->setMargin(10)
 			->setFgColor([0, 0, 0])
 			->saveQrCodesToFolder($customerCodes, 'png', APPLICATION_PATH . '/../qrcodes/' . $this->session->event['id']);
