@@ -108,10 +108,198 @@ if ($this->session->event['lead'] == 'customer') {
                         <textarea name="txtNoidung"><?php echo $this->contents ?></textarea>
                         <script>
                             tinymce.init({
-                                selector: 'textarea', // Chọn các phần tử mà bạn muốn TinyMCE áp dụng (ví dụ: textarea)
-                                plugins: 'advlist autolink lists link image charmap preview anchor pagebreak code',
-                                toolbar_mode: 'floating',
-                                toolbar: 'undo redo | formatselect | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | code | help'
+                                selector: 'textarea[name="txtNoidung"]', // Chỉ định cụ thể textarea cho email template
+                                height: 400,
+                                plugins: 'advlist autolink lists link image charmap preview anchor table code codesample emoticons template',
+                                toolbar_mode: 'scrolling',
+                                toolbar: 'undo redo | formatselect fontselect fontsizeselect | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist | link image table | customtemplate placeholder code preview',
+
+                                // Cấu hình cho email template
+                                forced_root_block: 'div', // Sử dụng div thay vì p cho email
+                                content_style: 'body { font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; }',
+
+                                // Format options phù hợp email
+                                block_formats: 'Paragraph=p; Heading 1=h1; Heading 2=h2; Heading 3=h3; Div=div',
+                                font_formats: 'Arial=arial,helvetica,sans-serif; Georgia=georgia,serif; Times New Roman=times new roman,times,serif; Courier New=courier new,courier,monospace; Verdana=verdana,geneva,sans-serif',
+                                fontsize_formats: '8px 10px 12px 14px 16px 18px 20px 24px 30px 36px 48px',
+
+                                // Template mẫu cho email
+                                templates: [{
+                                        title: 'Mẫu email cơ bản',
+                                        description: 'Email template cơ bản với header và footer',
+                                        content: '<div style="max-width: 600px; margin: 0 auto; font-family: Arial, sans-serif;"><div style="background-color: #f8f9fa; padding: 20px; text-align: center;"><h2 style="color: #333; margin: 0;">{title}</h2></div><div style="padding: 20px; background-color: #ffffff;"><p>Xin chào {fullname},</p><p>Cảm ơn bạn đã đăng ký tham dự hội nghị của chúng tôi.</p><p><strong>Thông tin đăng ký:</strong></p><ul><li>Email: {email}</li><li>Điện thoại: {phone}</li><li>Tổ chức: {organization}</li><li>Quốc gia: {country}</li></ul><p>Trân trọng,<br>Ban tổ chức</p></div><div style="background-color: #f8f9fa; padding: 10px; text-align: center; font-size: 12px; color: #666;"><p>© 2024 Hội nghị. Tất cả quyền được bảo lưu.</p></div></div>'
+                                    },
+                                    {
+                                        title: 'Thư xác nhận đăng ký',
+                                        description: 'Template xác nhận đăng ký tham dự hội nghị',
+                                        content: '<div style="max-width: 600px; margin: 0 auto; font-family: Arial, sans-serif; border: 1px solid #ddd;"><div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center;"><h1 style="margin: 0; font-size: 28px;">Xác Nhận Đăng Ký</h1></div><div style="padding: 30px; background-color: #ffffff;"><p style="font-size: 16px; margin-bottom: 20px;">Kính gửi {fullname},</p><p style="font-size: 14px; line-height: 1.6;">Chúng tôi xác nhận đăng ký tham dự hội nghị của bạn với thông tin:</p><div style="background-color: #f8f9fa; padding: 20px; margin: 20px 0; border-left: 4px solid #667eea;"><h3 style="color: #333; margin-top: 0;">{title}</h3><p><strong>Họ tên:</strong> {fullname}</p><p><strong>Email:</strong> {email}</p><p><strong>Điện thoại:</strong> {phone}</p><p><strong>Tổ chức:</strong> {organization}</p><p><strong>Quốc gia:</strong> {country}</p><p><strong>Loại hội nghị:</strong> {conference_type}</p><p><strong>Phí tham dự:</strong> {fee}</p><p><strong>Trạng thái thanh toán:</strong> {payment_status}</p><p><strong>Mã đơn hàng:</strong> {order_id}</p><p><strong>Mã QR tham dự:</strong></p><div style="text-align: center; margin: 15px 0;">{qrcode}</div></div><p style="font-size: 14px;">Vui lòng mang theo mã QR này khi tham dự hội nghị.</p><div style="background-color: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; margin: 15px 0; border-radius: 4px;"><p style="margin: 0; font-weight: bold; color: #856404;">Ghi chú:</p><p style="margin: 5px 0 0 0; color: #856404;">{notes}</p></div><p style="margin-top: 30px;">Trân trọng,<br>Ban tổ chức hội nghị</p></div><div style="background-color: #f1f1f1; padding: 15px; text-align: center; font-size: 12px; color: #666;"><p style="margin: 0;">Liên hệ hỗ trợ: support@conference.com</p></div></div>'
+                                    }
+                                ],
+
+                                // Cấu hình image upload (nếu cần)
+                                image_title: true,
+                                automatic_uploads: true,
+                                file_picker_types: 'image',
+
+                                // Style cho email (inline CSS)
+                                valid_elements: '*[*]', // Cho phép tất cả các thuộc tính HTML
+                                extended_valid_elements: 'div[*],span[*],img[*],table[*],tr[*],td[*],th[*]',
+
+                                // Xóa các thẻ không cần thiết cho email
+                                invalid_elements: 'script,style,link,meta',
+
+                                // Callback khi khởi tạo
+                                setup: function(editor) {
+                                    // Thêm button template trực tiếp vào toolbar
+                                    editor.ui.registry.addButton('customtemplate', {
+                                        text: 'Template',
+                                        tooltip: 'Chọn template mẫu',
+                                        onAction: function() {
+                                            var templates = [{
+                                                    title: 'Mẫu email cơ bản',
+                                                    description: 'Email template cơ bản với header và footer',
+                                                    content: '<div style="max-width: 600px; margin: 0 auto; font-family: Arial, sans-serif;"><div style="background-color: #f8f9fa; padding: 20px; text-align: center;"><h2 style="color: #333; margin: 0;">{title}</h2></div><div style="padding: 20px; background-color: #ffffff;"><p>Xin chào {fullname},</p><p>Cảm ơn bạn đã đăng ký tham dự hội nghị của chúng tôi.</p><p><strong>Thông tin đăng ký:</strong></p><ul><li>Email: {email}</li><li>Điện thoại: {phone}</li><li>Tổ chức: {organization}</li><li>Quốc gia: {country}</li></ul><p>Trân trọng,<br>Ban tổ chức</p></div><div style="background-color: #f8f9fa; padding: 10px; text-align: center; font-size: 12px; color: #666;"><p>© 2024 Hội nghị. Tất cả quyền được bảo lưu.</p></div></div>'
+                                                },
+                                                {
+                                                    title: 'Thư xác nhận đăng ký',
+                                                    description: 'Template xác nhận đăng ký tham dự hội nghị',
+                                                    content: '<div style="max-width: 600px; margin: 0 auto; font-family: Arial, sans-serif; border: 1px solid #ddd;"><div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center;"><h1 style="margin: 0; font-size: 28px;">Xác Nhận Đăng Ký</h1></div><div style="padding: 30px; background-color: #ffffff;"><p style="font-size: 16px; margin-bottom: 20px;">Kính gửi {fullname},</p><p style="font-size: 14px; line-height: 1.6;">Chúng tôi xác nhận đăng ký tham dự hội nghị của bạn với thông tin:</p><div style="background-color: #f8f9fa; padding: 20px; margin: 20px 0; border-left: 4px solid #667eea;"><h3 style="color: #333; margin-top: 0;">{title}</h3><p><strong>Họ tên:</strong> {fullname}</p><p><strong>Email:</strong> {email}</p><p><strong>Điện thoại:</strong> {phone}</p><p><strong>Tổ chức:</strong> {organization}</p><p><strong>Quốc gia:</strong> {country}</p><p><strong>Loại hội nghị:</strong> {conference_type}</p><p><strong>Phí tham dự:</strong> {fee}</p><p><strong>Trạng thái thanh toán:</strong> {payment_status}</p><p><strong>Mã đơn hàng:</strong> {order_id}</p><p><strong>Mã QR tham dự:</strong></p><div style="text-align: center; margin: 15px 0;">{qrcode}</div></div><p style="font-size: 14px;">Vui lòng mang theo mã QR này khi tham dự hội nghị.</p><div style="background-color: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; margin: 15px 0; border-radius: 4px;"><p style="margin: 0; font-weight: bold; color: #856404;">Ghi chú:</p><p style="margin: 5px 0 0 0; color: #856404;">{notes}</p></div><p style="margin-top: 30px;">Trân trọng,<br>Ban tổ chức hội nghị</p></div><div style="background-color: #f1f1f1; padding: 15px; text-align: center; font-size: 12px; color: #666;"><p style="margin: 0;">Liên hệ hỗ trợ: support@conference.com</p></div></div>'
+                                                }
+                                            ];
+
+                                            var selectItems = [{
+                                                text: '-- Chọn template --',
+                                                value: ''
+                                            }];
+                                            templates.forEach(function(template, index) {
+                                                selectItems.push({
+                                                    text: template.title + ' - ' + template.description,
+                                                    value: index.toString()
+                                                });
+                                            });
+
+                                            editor.windowManager.open({
+                                                title: 'Chọn Template',
+                                                body: {
+                                                    type: 'panel',
+                                                    items: [{
+                                                        type: 'selectbox',
+                                                        name: 'template',
+                                                        label: 'Chọn template muốn sử dụng:',
+                                                        items: selectItems
+                                                    }]
+                                                },
+                                                buttons: [{
+                                                        type: 'submit',
+                                                        text: 'Chèn Template',
+                                                        primary: true
+                                                    },
+                                                    {
+                                                        type: 'cancel',
+                                                        text: 'Hủy'
+                                                    }
+                                                ],
+                                                onSubmit: function(api) {
+                                                    var data = api.getData();
+                                                    if (data.template && data.template !== '') {
+                                                        var selectedTemplate = templates[parseInt(data.template)];
+                                                        editor.setContent(selectedTemplate.content);
+                                                    }
+                                                    api.close();
+                                                }
+                                            });
+                                        }
+                                    });
+
+                                    // Thêm button custom để chèn placeholder
+                                    editor.ui.registry.addButton('placeholder', {
+                                        text: 'Placeholder',
+                                        tooltip: 'Chèn placeholder',
+                                        onAction: function() {
+                                            editor.windowManager.open({
+                                                title: 'Chọn Placeholder',
+                                                body: {
+                                                    type: 'panel',
+                                                    items: [{
+                                                        type: 'selectbox',
+                                                        name: 'placeholder',
+                                                        label: 'Chọn placeholder muốn chèn:',
+                                                        items: [{
+                                                                text: '-- Chọn placeholder --',
+                                                                value: ''
+                                                            },
+                                                            {
+                                                                text: 'Tiêu đề',
+                                                                value: '{title}'
+                                                            },
+                                                            {
+                                                                text: 'Họ và tên',
+                                                                value: '{fullname}'
+                                                            },
+                                                            {
+                                                                text: 'Số điện thoại',
+                                                                value: '{phone}'
+                                                            },
+                                                            {
+                                                                text: 'Email',
+                                                                value: '{email}'
+                                                            },
+                                                            {
+                                                                text: 'Phí tham dự',
+                                                                value: '{fee}'
+                                                            },
+                                                            {
+                                                                text: 'Trạng thái thanh toán',
+                                                                value: '{payment_status}'
+                                                            },
+                                                            {
+                                                                text: 'Tổ chức',
+                                                                value: '{organization}'
+                                                            },
+                                                            {
+                                                                text: 'Quốc gia',
+                                                                value: '{country}'
+                                                            },
+                                                            {
+                                                                text: 'Mã QR',
+                                                                value: '{qrcode}'
+                                                            },
+                                                            {
+                                                                text: 'Mã đơn hàng',
+                                                                value: '{order_id}'
+                                                            },
+                                                            {
+                                                                text: 'Loại hội nghị',
+                                                                value: '{conference_type}'
+                                                            },
+                                                            {
+                                                                text: 'Ghi chú',
+                                                                value: '{notes}'
+                                                            }
+                                                        ]
+                                                    }]
+                                                },
+                                                buttons: [{
+                                                        type: 'submit',
+                                                        text: 'Chèn',
+                                                        primary: true
+                                                    },
+                                                    {
+                                                        type: 'cancel',
+                                                        text: 'Hủy'
+                                                    }
+                                                ],
+                                                onSubmit: function(api) {
+                                                    var data = api.getData();
+                                                    if (data.placeholder && data.placeholder !== '') {
+                                                        editor.insertContent(data.placeholder);
+                                                    }
+                                                    api.close();
+                                                }
+                                            });
+                                        }
+                                    });
+                                }
                             });
                         </script>
                     </td>
