@@ -58,98 +58,128 @@ class AdminImportController extends Louis_Controller_Action
     {
         $this->_helper->viewRenderer->setNoRender(true);
         $this->_helper->layout->disableLayout();
-        require_once(APPLICATION_PATH . '/../library/PHPExcel.php');
 
-        //$filename=rand(0,100000);
-        $mdl_event = new Model_Events();
-        $mdl_invitee = new Model_Invitee();
+        try {
+            require_once(APPLICATION_PATH . '/../library/PHPExcel.php');
 
-        $events_id = $this->session->event['id'];
+            $mdl_event = new Model_Events();
+            $mdl_invitee = new Model_Invitee();
 
-        $options2 = array('fk_event' => $events_id);
-        $options = array('id' => $events_id);
+            $events_id = $this->session->event['id'];
 
-        $event = $mdl_event->get_details($options);
+            $options2 = array('fk_event' => $events_id);
+            $options = array('id' => $events_id);
 
-        $name_rewrite = $mdl_invitee->vn_to_str($event[0]['eventname']);
+            $event = $mdl_event->get_details($options);
 
+            // Kiểm tra event có tồn tại không
+            if (empty($event)) {
+                throw new Exception('Event not found');
+            }
 
-        $invitee_list = $mdl_invitee->get_details($options2);
-        $leng_invitee = count($invitee_list);
+            $name_rewrite = $mdl_invitee->vn_to_str($event[0]['eventname']);
 
-        $PHPExcel = new PHPExcel();
-        $PHPExcel = PHPExcel_IOFactory::load(APPLICATION_PATH . '/../source/HN_TMP.xls');
-        //"Aala2019-Reg-Excel-VN.xls"
+            $invitee_list = $mdl_invitee->get_details($options2);
+            $leng_invitee = count($invitee_list);
 
-        //$invitee_list
-        /*echo "<pre>";
+            // Kiểm tra có dữ liệu không
+            if ($leng_invitee == 0) {
+                throw new Exception('No invitees found for this event');
+            }
+
+            $PHPExcel = new PHPExcel();
+            $PHPExcel = PHPExcel_IOFactory::load(APPLICATION_PATH . '/../source/HN_TMP.xls');
+            //"Aala2019-Reg-Excel-VN.xls"
+
+            //$invitee_list
+            /*echo "<pre>";
        print_r($invitee_list);
        echo "</pre>";
          die();*/
 
-        // Bước 4: Chọn sheet - sheet bắt đầu từ 0
-        $PHPExcel->setActiveSheetIndex(0);
-        $TitleExcel = 'HN-' . $event[0]['id'] . '_HBG';
-        // Bước 5: Tạo tiêu đề cho sheet hiện tại
-        $PHPExcel->getActiveSheet()->setTitle($TitleExcel);
+            // Bước 4: Chọn sheet - sheet bắt đầu từ 0
+            $PHPExcel->setActiveSheetIndex(0);
+            $TitleExcel = 'HN-' . $event[0]['id'] . '_HBG';
+            // Bước 5: Tạo tiêu đề cho sheet hiện tại
+            $PHPExcel->getActiveSheet()->setTitle($TitleExcel);
 
-        $rowNumber = 2;
-        $baseFont = array(
-            'font' => array(
-                'name' => 'Arial Cyr',
-                'size' => '10',
-                'bold' => false
-            )
-        );
-        $center = array(
-            'alignment' => array(
-                'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                'vertical' => PHPExcel_Style_Alignment::VERTICAL_TOP
-            )
-        );
-        $stt = 0;
-        $i = 0;
+            $rowNumber = 2;
+            $baseFont = array(
+                'font' => array(
+                    'name' => 'Arial Cyr',
+                    'size' => '10',
+                    'bold' => false
+                )
+            );
+            $center = array(
+                'alignment' => array(
+                    'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
+                    'vertical' => PHPExcel_Style_Alignment::VERTICAL_TOP
+                )
+            );
+            $stt = 0;
+            $i = 0;
 
 
-        for ($i = 0; $i < $leng_invitee; $i++) {
-            $stt++;
-            $check_in = '';
-            $chucdanh = '';
-            if (($invitee_list[$i]['country'] == 'VIỆT NAM') || ($invitee_list[$i]['country'] == 'VN') || ($invitee_list[$i]['country'] == 'Việt Nam')) {
+            for ($i = 0; $i < $leng_invitee; $i++) {
+                $stt++;
+                $check_in = '';
                 $chucdanh = '';
-            } else {
-                $chucdanh = $invitee_list[$i]['country'];
+
+                // Kiểm tra và xử lý dữ liệu an toàn
+                $country = isset($invitee_list[$i]['country']) ? trim($invitee_list[$i]['country']) : '';
+                $qrcode = isset($invitee_list[$i]['qrcode']) ? $invitee_list[$i]['qrcode'] : '';
+                $title = isset($invitee_list[$i]['title']) ? $invitee_list[$i]['title'] : '';
+                $fullname = isset($invitee_list[$i]['fullname']) ? $invitee_list[$i]['fullname'] : '';
+                $organization = isset($invitee_list[$i]['organization']) ? $invitee_list[$i]['organization'] : '';
+                $delegate = isset($invitee_list[$i]['delegate']) ? $invitee_list[$i]['delegate'] : '';
+                $email = isset($invitee_list[$i]['email']) ? $invitee_list[$i]['email'] : '';
+                $checkedIn = isset($invitee_list[$i]['checkedIn']) ? $invitee_list[$i]['checkedIn'] : 0;
+
+                // Xử lý country
+                if (($country == 'VIỆT NAM') || ($country == 'VN') || ($country == 'Việt Nam')) {
+                    $chucdanh = '';
+                } else {
+                    $chucdanh = $country;
+                }
+
+                // Xử lý check-in status
+                if ($checkedIn == 0) {
+                    $check_in = 'No';
+                } else {
+                    $check_in = 'Yes';
+                }
+
+                $PHPExcel->getActiveSheet()->setCellValue('A' . $rowNumber, $stt); // NO		 
+                $PHPExcel->getActiveSheet()->setCellValue('B' . $rowNumber, $qrcode); //Code		
+                $PHPExcel->getActiveSheet()->setCellValue('C' . $rowNumber, $title); //HH/HV (Title)
+                $PHPExcel->getActiveSheet()->setCellValue('D' . $rowNumber, $fullname); //Fullname
+                $PHPExcel->getActiveSheet()->setCellValue('E' . $rowNumber, $chucdanh); //Country
+                $PHPExcel->getActiveSheet()->setCellValue('F' . $rowNumber, $organization); //Organization
+                $PHPExcel->getActiveSheet()->setCellValue('G' . $rowNumber, $delegate); //Loại đại biểu
+                $PHPExcel->getActiveSheet()->setCellValue('H' . $rowNumber, $email); //Email
+                $PHPExcel->getActiveSheet()->setCellValue('I' . $rowNumber, $check_in); //Checkin
+                $rowNumber++;
             }
-            if ($invitee_list[$i]['checkedIn'] == 0) {
-                $check_in = 'No';
-            } else {
-                $check_in = 'Yes';
+
+
+
+            // Bước 8: Khởi tạo đối tượng Writer
+            $objWriter = PHPExcel_IOFactory::createWriter($PHPExcel, 'Excel5');
+
+            // Bước 9: Trả file về cho client download
+            header('Content-Type: application/vnd.ms-excel');
+            header('Content-Disposition: attachment;filename="' . $TitleExcel . '.xls"');
+            header('Cache-Control: max-age=0');
+            if (isset($objWriter)) {
+                $objWriter->save('php://output');
             }
-            $PHPExcel->getActiveSheet()->setCellValue('A' . $rowNumber, $stt); // NO		 
-            $PHPExcel->getActiveSheet()->setCellValue('B' . $rowNumber, $invitee_list[$i]['qrcode']); //Code		
-            $PHPExcel->getActiveSheet()->setCellValue('C' . $rowNumber, $invitee_list[$i]['title']); //HH/HV (Title)
-            $PHPExcel->getActiveSheet()->setCellValue('D' . $rowNumber, $invitee_list[$i]['fullname']); //Chức danh
-            $PHPExcel->getActiveSheet()->setCellValue('E' . $rowNumber, $chucdanh);
-            //Đơn vị công tác
-            $PHPExcel->getActiveSheet()->setCellValue('F' . $rowNumber, $invitee_list[$i]['organization']);
-            //Đơn vị công tác
-            $PHPExcel->getActiveSheet()->setCellValue('G' . $rowNumber, $invitee_list[$i]['delegate']); //Loại đại biểu
-            $PHPExcel->getActiveSheet()->setCellValue('H' . $rowNumber, $invitee_list[$i]['email']); //Email
-            $PHPExcel->getActiveSheet()->setCellValue('I' . $rowNumber, $check_in); //Checkin
-            $rowNumber++;
-        }
-
-
-
-        // Bước 8: Khởi tạo đối tượng Writer
-        $objWriter = PHPExcel_IOFactory::createWriter($PHPExcel, 'Excel5');
-
-        // Bước 9: Trả file về cho client download
-        header('Content-Type: application/vnd.ms-excel');
-        header('Content-Disposition: attachment;filename="' . $TitleExcel . '.xls"');
-        header('Cache-Control: max-age=0');
-        if (isset($objWriter)) {
-            $objWriter->save('php://output');
+        } catch (Exception $e) {
+            // Log lỗi và trả về thông báo lỗi
+            error_log('Export Error: ' . $e->getMessage());
+            header('Content-Type: text/html; charset=utf-8');
+            echo "<script>alert('Có lỗi xảy ra khi xuất file: " . $e->getMessage() . "'); history.back();</script>";
+            exit;
         }
     }
 
