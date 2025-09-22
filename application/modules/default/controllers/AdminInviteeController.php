@@ -611,7 +611,7 @@ class AdminInviteeController extends Louis_Controller_Action
     private function generateQrCodeUrl($invitee)
     {
         $qrData = trim($invitee->qrcode ?? $invitee->email);
-        return $this->_helper->domain()->fullUrl('api/qr-invitee/?data=' . $qrData);
+        return $this->_helper->domain()->fullUrl('api/qr-invitee/?size=400&data=' . $qrData);
     }
 
     private function generateQrCodeBase64($invitee)
