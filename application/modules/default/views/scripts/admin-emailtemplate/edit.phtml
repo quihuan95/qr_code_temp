@@ -143,10 +143,10 @@ if ($this->session->event['lead'] == 'customer') {
 
                                 // Style cho email (inline CSS)
                                 valid_elements: '*[*]', // Cho phép tất cả các thuộc tính HTML
-                                extended_valid_elements: 'div[*],span[*],img[*],table[*],tr[*],td[*],th[*]',
+                                extended_valid_elements: 'div[*],span[*],img[*],table[*],tr[*],td[*],th[*],style[*]',
 
-                                // Xóa các thẻ không cần thiết cho email
-                                invalid_elements: 'script,style,link,meta',
+                                // Xóa các thẻ không cần thiết cho email (loại bỏ style khỏi danh sách)
+                                invalid_elements: 'script,link,meta',
 
                                 // Callback khi khởi tạo
                                 setup: function(editor) {
