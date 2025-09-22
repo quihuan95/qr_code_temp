@@ -196,7 +196,7 @@ class AdminImportController extends Louis_Controller_Action
         $this->_helper->layout->disableLayout();
         require_once(APPLICATION_PATH . '/../library/PHPExcel.php');
 
-        $path = 'public/file_excel/';
+        $path = 'file_excel/';
         $filename = rand(0, 100000);
         $events_id = $this->session->event['id'];
         if ($_FILES['file']['name'] != NULL) { // Đã chọn file
