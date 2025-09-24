@@ -11,10 +11,10 @@ class Louis_Session
         if (!Zend_Session::isStarted()) {
             $defaultOptions = [
                 'name'            => 'louis_session',
-                'cookie_lifetime' => 3600,
+                'cookie_lifetime' => isset($options['cookie_lifetime']) ? $options['cookie_lifetime'] : 3600,
                 'use_cookies'     => true,
-                'cookie_secure'   => false, // Bảo mật nếu dùng HTTPS
-                'cookie_httponly' => false, // Ngăn JS truy cập cookie
+                'cookie_secure'   => true, // Bảo mật nếu dùng HTTPS
+                'cookie_httponly' => true, // Ngăn JS truy cập cookie
             ];
 
             $configOptions = array_merge($defaultOptions, $options);

@@ -1,4 +1,5 @@
 <?php
+
 use Louis\Service\PushService;
 
 class Louis_Controller_Action extends Zend_Controller_Action
@@ -38,7 +39,9 @@ class Louis_Controller_Action extends Zend_Controller_Action
 																																		  */
 	public function init()
 	{
-		$this->session = new Louis_Session('event');
+
+		$options['cookie_lifetime'] = 3600 * 24;
+		$this->session = new Louis_Session('event', $options);
 		$this->view->session = $this->session;
 		$moduleName = $this->_request->getModuleName();
 		$controllerName = $this->_request->getControllerName();
