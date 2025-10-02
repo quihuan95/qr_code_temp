@@ -37,6 +37,14 @@
     word-wrap: break-word;
   }
 
+  .card_content_inner .fullname {
+    font-weight: bold;
+  }
+
+  .card_content_inner .country {
+    font-weight: bold;
+  }
+
   .print_card img {
     width: 22mm;
     height: 22mm;
