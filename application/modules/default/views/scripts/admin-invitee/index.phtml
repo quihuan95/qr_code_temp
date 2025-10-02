@@ -899,7 +899,7 @@ $this->headScript()->appendScript($inlineScript); ?>
             <html>
             <head>
                 <title>Print</title>
-                <link rel="stylesheet" href="/css/print_${template}.css" type="text/css" media="all">
+                <link rel="stylesheet" href="/css/print_${template}.css?v=${new Date().getTime()}" type="text/css" media="all">
                 <style>
                     @media screen {
                         body {
