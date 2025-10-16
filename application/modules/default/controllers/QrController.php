@@ -26,15 +26,95 @@ class QrController extends Louis_Controller_Action
         $margin = isset($_GET['margin']) ? $_GET['margin'] : 0;
         $extension = isset($_GET['ext']) ? strtolower($_GET['ext']) : 'png';
 
-        if ($data) {
+        // Logo parameters
+        $logoPath = isset($_GET['logoPath']) ? $_GET['logoPath'] : null;
+        $logoWidth = isset($_GET['logoWidth']) ? (int)$_GET['logoWidth'] : null;
+        $logoHeight = isset($_GET['logoHeight']) ? (int)$_GET['logoHeight'] : null;
+        $logoPunchout = isset($_GET['logoPunchout']) ? (bool)$_GET['logoPunchout'] : false;
 
-            return $this->_helper->qr()
+        if ($data) {
+            $qr = $this->_helper->qr()
                 ->setExtension($extension)
                 ->setData($data)
                 ->setAlt($alt)
                 ->setSize($size)
-                ->setMargin($margin)
-                ->renderJson();
+                ->setMargin($margin);
+
+            // Set logo if provided
+            if ($logoPath && file_exists(APPLICATION_PATH . '/../public/' . $logoPath)) {
+                $qr->setLogoPath(APPLICATION_PATH . '/../public/' . $logoPath);
+
+                if ($logoWidth) {
+                    $qr->setLogoWidth($logoWidth);
+                }
+
+                if ($logoHeight) {
+                    $qr->setLogoHeight($logoHeight);
+                }
+
+                $qr->setLogoPunchoutBackground($logoPunchout);
+            }
+
+            return $qr->renderJson();
+        }
+    }
+
+    public function uploadLogoAction()
+    {
+        $this->_helper->viewRenderer->setNoRender(true);
+        $this->_helper->layout->disableLayout();
+
+        header('Content-Type: application/json');
+
+        try {
+            if (!isset($_FILES['logo']) || $_FILES['logo']['error'] !== UPLOAD_ERR_OK) {
+                throw new Exception('Không có file được upload hoặc có lỗi upload');
+            }
+
+            $file = $_FILES['logo'];
+            $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/svg+xml'];
+            $maxSize = 2 * 1024 * 1024; // 2MB
+
+            // Validate file type
+            if (!in_array($file['type'], $allowedTypes)) {
+                throw new Exception('Chỉ chấp nhận file ảnh (JPG, PNG, GIF, SVG)');
+            }
+
+            // Validate file size
+            if ($file['size'] > $maxSize) {
+                throw new Exception('File quá lớn. Tối đa 2MB');
+            }
+
+            // Create upload directory if not exists
+            $uploadDir = APPLICATION_PATH . '/../public/uploads/logos/';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0777, true);
+            }
+
+            // Generate unique filename
+            $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+            $filename = 'logo_' . time() . '_' . uniqid() . '.' . $extension;
+            $filepath = $uploadDir . $filename;
+
+            // Move uploaded file
+            if (!move_uploaded_file($file['tmp_name'], $filepath)) {
+                throw new Exception('Không thể lưu file upload');
+            }
+
+            // Return success response
+            echo json_encode([
+                'success' => true,
+                'filename' => $filename,
+                'path' => 'uploads/logos/' . $filename,
+                'url' => '/uploads/logos/' . $filename,
+                'size' => $file['size'],
+                'type' => $file['type']
+            ]);
+        } catch (Exception $e) {
+            echo json_encode([
+                'success' => false,
+                'error' => $e->getMessage()
+            ]);
         }
     }
 
@@ -79,8 +159,8 @@ class QrController extends Louis_Controller_Action
                 if ($invitee) {
                     $success = true;
 
-                    $og = strtolower($invitee->organization);//strtolower($mdlInvitee->vn_to_str($invitee->organization));
-                    $fullname_low = strtolower($invitee->fullname);//strtolower($mdlInvitee->vn_to_str($invitee->fullname));
+                    $og = strtolower($invitee->organization); //strtolower($mdlInvitee->vn_to_str($invitee->organization));
+                    $fullname_low = strtolower($invitee->fullname); //strtolower($mdlInvitee->vn_to_str($invitee->fullname));
 
                     $sokytu_fullname = strlen($fullname_low);
                     $sokytu_og = strlen($og);
@@ -181,16 +261,9 @@ class QrController extends Louis_Controller_Action
         }
     }
 
-    public function viewAction()
-    {
+    public function viewAction() {}
 
-
-    }
-
-    public function responseAction()
-    {
-
-    }
+    public function responseAction() {}
 
     public function checkinautoAction()
     {
@@ -218,15 +291,15 @@ class QrController extends Louis_Controller_Action
                 array('id' => $invitee['id'])
             );
 
-            $og = strtolower($invitee->organization);//strtolower($mdlInvitee->vn_to_str($invitee->organization));
-            $fullname_low = strtolower($invitee->fullname);//strtolower($mdlInvitee->vn_to_str($invitee->fullname));
+            $og = strtolower($invitee->organization); //strtolower($mdlInvitee->vn_to_str($invitee->organization));
+            $fullname_low = strtolower($invitee->fullname); //strtolower($mdlInvitee->vn_to_str($invitee->fullname));
 
             $sokytu_fullname = strlen($fullname_low);
             $sokytu_og = strlen($og);
             $str_space = '';
             if ($sokytu_fullname <= 18) {
                 if ($sokytu_og <= 30) {
-                    $str_space = '';//'<div style="width:100%;height:7px;clear: both;"></div>';
+                    $str_space = ''; //'<div style="width:100%;height:7px;clear: both;"></div>';
                 }
             }
 
@@ -312,7 +385,6 @@ class QrController extends Louis_Controller_Action
 
 
             echo $html;
-
         } else {
             echo '0';
         }
@@ -383,7 +455,6 @@ class QrController extends Louis_Controller_Action
             }
 
             $mail->send();
-
         } catch (Zend_Exception $e) {
             $errors = array(
                 "Caught exception" => get_class($e),
@@ -394,13 +465,10 @@ class QrController extends Louis_Controller_Action
                 "Backtrace" => $e->getTraceAsString()
             );
             $this->_helper->json($errors);
-
         }
 
         //	echo $id;
         return true;
-
-
     }
 
 
@@ -433,19 +501,12 @@ class QrController extends Louis_Controller_Action
                 if (move_uploaded_file($tempFile, $targetFile)) {
 
                     echo json_encode($_FILES);
-
                 }
-
-
             } else {
 
                 // Duoi mo rong khong hop le
                 echo output_message("Đuôi mở rộng không hợp lệ");
-
             }
-
         }
-
     }
-
 }

@@ -1,0 +1,4 @@
+# Ignore uploaded logo files but keep directory structure
+*
+!.gitignore
+!.htaccess

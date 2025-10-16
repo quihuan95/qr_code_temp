@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Demo QR Code với Logo - Endroid\QrCode</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f7fa;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #2c5aa0;
+            text-align: center;
+            border-bottom: 3px solid #007cba;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #34495e;
+            margin-top: 40px;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .demo-card {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .demo-card h3 {
+            color: #495057;
+            margin-bottom: 15px;
+        }
+
+        .qr-display {
+            margin: 15px 0;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 6px;
+            border: 2px dashed #dee2e6;
+        }
+
+        .qr-display img {
+            max-width: 100%;
+            border-radius: 4px;
+        }
+
+        button {
+            background: #007cba;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        .error {
+            color: #dc3545;
+            font-weight: 500;
+        }
+
+        .success {
+            color: #28a745;
+            font-weight: 500;
+        }
+
+        .controls {
+            background: #e9f4fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .controls label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .controls input,
+        .controls select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            border: 1px solid #b6d7ff;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .info-box h3 {
+            color: #0c5460;
+            margin-top: 0;
+        }
+
+        .info-box ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .info-box li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎯 Demo QR Code với Logo</h1>
+        <p style="text-align: center; color: #6c757d; font-size: 16px;">
+            Sử dụng thư viện <strong>Endroid\QrCode</strong> để tạo QR Code có chèn logo
+        </p>
+
+        <div class="info-box">
+            <h3>📋 Hướng dẫn sử dụng</h3>
+            <ul>
+                <li><strong>QR Code cơ bản:</strong> Tạo QR code không có logo</li>
+                <li><strong>QR Code với logo:</strong> Chèn logo vào giữa QR code</li>
+                <li><strong>Tùy chỉnh kích thước:</strong> Điều chỉnh kích thước logo theo ý muốn</li>
+                <li><strong>Punchout Background:</strong> Tạo nền trắng cho logo để nổi bật hơn</li>
+                <li><strong>Tạo động:</strong> Tạo QR code với các tham số tùy chỉnh</li>
+            </ul>
+        </div>
+
+        <h2>🎮 Các ví dụ demo</h2>
+        <div class="demo-grid">
+            <!-- QR Code cơ bản -->
+            <div class="demo-card">
+                <h3>🔹 QR Code cơ bản</h3>
+                <div class="qr-display" id="basic-qr">
+                    <span class="loading">Nhấn nút để tạo...</span>
+                </div>
+                <button onclick="loadBasicQr()">Tạo QR Code cơ bản</button>
+            </div>
+
+            <!-- QR Code với logo -->
+            <div class="demo-card">
+                <h3>🔸 QR Code với Logo</h3>
+                <div class="qr-display" id="logo-qr">
+                    <span class="loading">Nhấn nút để tạo...</span>
+                </div>
+                <button onclick="loadLogoQr()">Tạo QR Code có Logo</button>
+            </div>
+
+            <!-- QR Code logo kích thước tùy chỉnh -->
+            <div class="demo-card">
+                <h3>🔶 Logo kích thước lớn</h3>
+                <div class="qr-display" id="custom-qr">
+                    <span class="loading">Nhấn nút để tạo...</span>
+                </div>
+                <button onclick="loadCustomQr()">Tạo Logo lớn</button>
+            </div>
+
+            <!-- QR Code với punchout -->
+            <div class="demo-card">
+                <h3>🔷 Logo với Punchout Background</h3>
+                <div class="qr-display" id="punchout-qr">
+                    <span class="loading">Nhấn nút để tạo...</span>
+                </div>
+                <button onclick="loadPunchoutQr()">Tạo với Punchout</button>
+            </div>
+        </div>
+
+        <h2>⚙️ Tạo QR Code tùy chỉnh</h2>
+        <div class="controls">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div>
+                    <label>📝 Nội dung QR Code:</label>
+                    <input type="text" id="custom-data" value="https://hoabinhgroup.vn" placeholder="Nhập URL hoặc text...">
+                </div>
+                <div>
+                    <label>📏 Kích thước QR (px):</label>
+                    <input type="number" id="custom-size" value="300" min="100" max="600" step="50">
+                </div>
+                <div>
+                    <label>📐 Chiều rộng Logo (px):</label>
+                    <input type="number" id="custom-logo-width" value="60" min="20" max="200" step="10">
+                </div>
+                <div>
+                    <label>📐 Chiều cao Logo (px):</label>
+                    <input type="number" id="custom-logo-height" value="60" min="20" max="200" step="10">
+                </div>
+                <div>
+                    <label>🎨 Punchout Background:</label>
+                    <select id="custom-punchout">
+                        <option value="false">Không</option>
+                        <option value="true">Có</option>
+                    </select>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="loadCustomAjaxQr()" style="font-size: 16px; padding: 15px 30px;">
+                    🚀 Tạo QR Code tùy chỉnh
+                </button>
+            </div>
+        </div>
+
+        <!-- Hiển thị QR tùy chỉnh -->
+        <div class="demo-card" style="margin-top: 20px;">
+            <h3>🎯 Kết quả QR Code tùy chỉnh</h3>
+            <div class="qr-display" id="ajax-qr" style="min-height: 350px;">
+                <span class="loading">Điền thông tin và nhấn nút để tạo...</span>
+            </div>
+            <div id="ajax-info" style="margin-top: 15px; font-size: 14px; color: #6c757d;"></div>
+        </div>
+
+        <div class="info-box">
+            <h3>⚠️ Lưu ý khi sử dụng Logo trong QR Code</h3>
+            <ul>
+                <li><strong>Error Correction Level:</strong> Sử dụng mức High để QR code vẫn đọc được khi có logo</li>
+                <li><strong>Kích thước logo:</strong> Không nên vượt quá 30% kích thước QR code</li>
+                <li><strong>Định dạng logo:</strong> PNG với nền trong suốt cho kết quả tốt nhất</li>
+                <li><strong>Vị trí logo:</strong> Logo sẽ được đặt ở giữa QR code</li>
+                <li><strong>Punchout Background:</strong> Tạo nền trắng cho logo, hữu ích với logo có màu sáng</li>
+            </ul>
+        </div>
+
+        <h2>💻 Code example</h2>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #007cba;">
+            <pre style="margin: 0; overflow-x: auto;"><code>// Sử dụng helper trong controller
+$qr = $this->_helper->Qr();
+$qr->setData('https://hoabinhgroup.vn')
+   ->setSize(300)
+   ->setMargin(10)
+   ->setLogoPath('public/images/logo.png')
+   ->setLogoWidth(80)
+   ->setLogoHeight(80)
+   ->setLogoPunchoutBackground(true);
+
+// Tạo base64 để hiển thị
+$base64 = $qr->getBase64QrCode('https://hoabinhgroup.vn');
+
+// Hoặc xuất trực tiếp
+$qr->generateQrCodeUrl('https://hoabinhgroup.vn');</code></pre>
+        </div>
+    </div>
+
+    <script>
+        function loadBasicQr() {
+            const container = document.getElementById('basic-qr');
+            container.innerHTML = '<span class="loading">Đang tạo...</span>';
+
+            const img = new Image();
+            img.onload = function() {
+                container.innerHTML = '';
+                container.appendChild(img);
+            };
+            img.onerror = function() {
+                container.innerHTML = '<span class="error">Lỗi khi tải QR code</span>';
+            };
+            img.src = '/default/qrlogo/basic?t=' + Date.now();
+        }
+
+        function loadLogoQr() {
+            const container = document.getElementById('logo-qr');
+            container.innerHTML = '<span class="loading">Đang tạo...</span>';
+
+            const img = new Image();
+            img.onload = function() {
+                container.innerHTML = '';
+                container.appendChild(img);
+            };
+            img.onerror = function() {
+                container.innerHTML = '<span class="error">Lỗi khi tải QR code</span>';
+            };
+            img.src = '/default/qrlogo/with-logo?t=' + Date.now();
+        }
+
+        function loadCustomQr() {
+            const container = document.getElementById('custom-qr');
+            container.innerHTML = '<span class="loading">Đang tạo...</span>';
+
+            const img = new Image();
+            img.onload = function() {
+                container.innerHTML = '';
+                container.appendChild(img);
+            };
+            img.onerror = function() {
+                container.innerHTML = '<span class="error">Lỗi khi tải QR code</span>';
+            };
+            img.src = '/default/qrlogo/custom-size?t=' + Date.now();
+        }
+
+        function loadPunchoutQr() {
+            const container = document.getElementById('punchout-qr');
+            container.innerHTML = '<span class="loading">Đang tạo...</span>';
+
+            const img = new Image();
+            img.onload = function() {
+                container.innerHTML = '';
+                container.appendChild(img);
+            };
+            img.onerror = function() {
+                container.innerHTML = '<span class="error">Lỗi khi tải QR code</span>';
+            };
+            img.src = '/default/qrlogo/punchout?t=' + Date.now();
+        }
+
+        function loadCustomAjaxQr() {
+            const container = document.getElementById('ajax-qr');
+            const infoDiv = document.getElementById('ajax-info');
+
+            const data = document.getElementById('custom-data').value;
+            const size = document.getElementById('custom-size').value;
+            const logoWidth = document.getElementById('custom-logo-width').value;
+            const logoHeight = document.getElementById('custom-logo-height').value;
+            const punchout = document.getElementById('custom-punchout').value;
+
+            container.innerHTML = '<span class="loading">Đang tạo QR code tùy chỉnh...</span>';
+            infoDiv.innerHTML = '';
+
+            const params = new URLSearchParams({
+                data: data,
+                size: size,
+                logoWidth: logoWidth,
+                logoHeight: logoHeight,
+                punchout: punchout
+            });
+
+            fetch('/default/qrlogo/ajax?' + params)
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        const img = new Image();
+                        img.onload = function() {
+                            container.innerHTML = '';
+                            container.appendChild(img);
+                        };
+                        img.src = result.image;
+
+                        infoDiv.innerHTML = `
+                            <div class="success">✅ Tạo thành công!</div>
+                            <div><strong>Nội dung:</strong> ${result.data}</div>
+                            <div><strong>Logo:</strong> ${result.logoWidth}×${result.logoHeight}px</div>
+                            <div><strong>Punchout:</strong> ${result.punchout ? 'Có' : 'Không'}</div>
+                        `;
+                    } else {
+                        container.innerHTML = `<span class="error">❌ ${result.error}</span>`;
+                    }
+                })
+                .catch(error => {
+                    container.innerHTML = '<span class="error">❌ Lỗi kết nối</span>';
+                    console.error('Error:', error);
+                });
+        }
+    </script>
+</body>
+
+</html>

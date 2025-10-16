@@ -12,6 +12,7 @@ use Endroid\QrCode\Writer\PdfWriter;
 use Endroid\QrCode\Color\Color;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelLow;
+use Endroid\QrCode\Logo\Logo;
 
 
 class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abstract
@@ -27,6 +28,10 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
     protected $view;
     protected $data;
     protected $options;
+    protected $logoPath;
+    protected $logoWidth;
+    protected $logoHeight;
+    protected $logoPunchoutBackground = false;
 
     public function __construct()
     {
@@ -47,9 +52,10 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
         try {
             $writer = new PngWriter();
             $qrCode = $this->createQrCodeInstance($data, $options);
+            $logo = $this->createLogoInstance();
 
             header('Content-Type: image/png');
-            $result = $writer->write($qrCode);
+            $result = $writer->write($qrCode, $logo);
             echo $result->getString();
         } catch (Exception $e) {
             $this->handleError($e);
@@ -62,7 +68,8 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
     {
         $writer = new PngWriter();
         $qrCode = $this->createQrCodeInstance($data, $options);
-        $result = $writer->write($qrCode);
+        $logo = $this->createLogoInstance();
+        $result = $writer->write($qrCode, $logo);
 
         return 'data:image/png;base64,' . base64_encode($result->getString());
     }
@@ -87,6 +94,29 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
         }
 
         return $qrCode;
+    }
+
+    private function createLogoInstance()
+    {
+        if (!$this->logoPath) {
+            return null;
+        }
+
+        $logo = Logo::create($this->logoPath);
+
+        if ($this->logoWidth) {
+            $logo->setResizeToWidth($this->logoWidth);
+        }
+
+        if ($this->logoHeight) {
+            $logo->setResizeToHeight($this->logoHeight);
+        }
+
+        if ($this->logoPunchoutBackground) {
+            $logo->setPunchoutBackground($this->logoPunchoutBackground);
+        }
+
+        return $logo;
     }
 
     private function handleError(Exception $e)
@@ -171,6 +201,30 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
         return $this;
     }
 
+    public function setLogoPath($logoPath)
+    {
+        $this->logoPath = $logoPath;
+        return $this;
+    }
+
+    public function setLogoWidth($width)
+    {
+        $this->logoWidth = $width;
+        return $this;
+    }
+
+    public function setLogoHeight($height)
+    {
+        $this->logoHeight = $height;
+        return $this;
+    }
+
+    public function setLogoPunchoutBackground($punchout)
+    {
+        $this->logoPunchoutBackground = $punchout;
+        return $this;
+    }
+
 
     public function render(): string
     {
@@ -191,12 +245,28 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
                 ->errorCorrectionLevel(new ErrorCorrectionLevelLow()); // Mức độ sửa lỗi
 
             if ($this->ext) {
-
                 $result = $result->writer($this->ext);
             }
 
             if ($this->labelText !== 'HBG') {
                 $result = $result->labelText($this->labelText);
+            }
+
+            // Thêm logo nếu có
+            if ($this->logoPath) {
+                $result = $result->logoPath($this->logoPath);
+
+                if ($this->logoWidth) {
+                    $result = $result->logoResizeToWidth($this->logoWidth);
+                }
+
+                if ($this->logoHeight) {
+                    $result = $result->logoResizeToHeight($this->logoHeight);
+                }
+
+                if ($this->logoPunchoutBackground) {
+                    $result = $result->logoPunchoutBackground($this->logoPunchoutBackground);
+                }
             }
 
             $result = $result->build();
@@ -284,7 +354,8 @@ class Zend_Controller_Action_Helper_Qr extends Zend_Controller_Action_Helper_Abs
             list($r, $g, $b) = $this->fgColor;
             $qrCode->setForegroundColor(new Color($r, $g, $b));
 
-            $result = $writer->write($qrCode);
+            $logo = $this->createLogoInstance();
+            $result = $writer->write($qrCode, $logo);
             $filename = $savePath . '/' . $code . '.' . $ext;
             file_put_contents($filename, $result->getString());
         }

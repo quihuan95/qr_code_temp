@@ -1,0 +1,17 @@
+# Prevent execution of PHP files in upload directory
+
+<Files "\*.php">
+Order Allow,Deny
+Deny from all
+</Files>
+
+# Allow only image files
+
+<FilesMatch "\.(jpg|jpeg|png|gif|svg)$">
+Order Allow,Deny
+Allow from all
+</FilesMatch>
+
+# Prevent directory browsing
+
+Options -Indexes

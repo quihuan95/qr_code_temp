@@ -8,7 +8,45 @@
     <script src="https://unpkg.com/alpinejs" defer></script>
     <style>
         .max-w-screen-xl {
-            width: 800px;
+            width: 900px;
+        }
+
+        /* Custom transitions for logo options */
+        [x-cloak] {
+            display: none !important;
+        }
+
+        .logo-section {
+            transition: all 0.3s ease-in-out;
+        }
+
+        .qr-preview {
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .qr-preview:hover {
+            transform: scale(1.02);
+        }
+
+        /* Loading animation */
+        .loading-spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
     </style>
 </head>
@@ -16,7 +54,10 @@
 <body class="bg-gray-100 min-h-screen flex items-center justify-center px-4 py-8">
 
     <div x-data="qrApp()" class="p-8 w-full max-w-screen-xl bg-white rounded-2xl shadow-lg mt-10">
-        <h2 class="text-2xl font-bold mb-6">🎯 Trình tạo QR Code</h2>
+        <div class="text-center mb-6">
+            <h2 class="text-3xl font-bold text-gray-800">🎯 QR Code Generator với Logo</h2>
+            <p class="text-gray-600 mt-2">Tạo QR Code với logo tùy chỉnh - Upload logo từ máy tính của bạn</p>
+        </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             <!-- FORM BÊN TRÁI -->
@@ -37,6 +78,73 @@
                     <input type="number" x-model="margin" min="0" max="50" class="w-full p-2 border rounded" />
                 </div>
 
+                <!-- Logo Options -->
+                <div class="border-t pt-4 mt-4">
+                    <h3 class="font-semibold mb-3 text-lg">🖼️ Logo Options</h3>
+
+                    <div>
+                        <label class="font-semibold block mb-1">📁 Upload Logo</label>
+                        <div class="relative">
+                            <input type="file"
+                                @change="uploadLogo($event)"
+                                accept="image/*"
+                                :disabled="uploadingLogo"
+                                class="w-full p-2 border rounded file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50" />
+
+                            <!-- Upload progress -->
+                            <div x-show="uploadingLogo" class="mt-2 flex items-center gap-2 text-sm text-blue-600">
+                                <div class="animate-spin w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full"></div>
+                                Đang upload logo...
+                            </div>
+
+                            <div class="text-xs text-gray-500 mt-1" x-show="!uploadingLogo">
+                                Hỗ trợ: JPG, PNG, GIF, SVG (tối đa 2MB)
+                            </div>
+                        </div>
+                    </div>
+
+                    <template x-show="logoPath && !uploadingLogo">
+                        <div class="grid grid-cols-2 gap-3 mt-3">
+                            <div>
+                                <label class="font-semibold block mb-1">📏 Chiều rộng Logo</label>
+                                <input type="number" x-model="logoWidth" min="20" max="200" step="10"
+                                    @change="watchLogo()" class="w-full p-2 border rounded" placeholder="60" />
+                            </div>
+
+                            <div>
+                                <label class="font-semibold block mb-1">📐 Chiều cao Logo</label>
+                                <input type="number" x-model="logoHeight" min="20" max="200" step="10"
+                                    @change="watchLogo()" class="w-full p-2 border rounded" placeholder="60" />
+                            </div>
+                        </div>
+
+                        <!-- Logo Preview -->
+                        <div class="mt-3 p-3 bg-gray-50 rounded-lg" x-show="logoPreviewUrl">
+                            <div class="flex items-center gap-3">
+                                <div class="text-sm font-semibold text-gray-700">Preview Logo:</div>
+                                <img :src="logoPreviewUrl" alt="Logo preview"
+                                    class="w-12 h-12 border rounded object-cover" />
+                                <div class="flex-1">
+                                    <div class="text-xs text-gray-700" x-text="logoFileName"></div>
+                                    <div class="text-xs text-gray-500" x-text="logoFileSize"></div>
+                                </div>
+                                <button @click="clearLogo()"
+                                    class="text-red-500 hover:text-red-700 text-xs font-medium">
+                                    ❌ Xóa
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="flex items-center">
+                                <input type="checkbox" x-model="logoPunchout" @change="watchLogo()" class="mr-2" />
+                                <span class="font-semibold">🎨 Nền trắng cho logo (Punchout Background)</span>
+                            </label>
+                            <p class="text-sm text-gray-600 mt-1">Tạo nền tròn màu trắng cho logo để nổi bật hơn</p>
+                        </div>
+                    </template>
+                </div>
+
                 <div class="flex gap-4">
                     <button @click="generateQr()"
                         class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded w-full">
@@ -46,18 +154,76 @@
             </div>
 
             <!-- QR CODE BÊN PHẢI -->
-            <div class="text-center flex flex-col justify-center items-center">
-                <template x-if="qr">
-                    <div>
-                        <img :src="qr" alt="QR Code"
-                            class="border p-3 bg-white rounded-lg shadow mx-auto max-w-[200px]" />
-                        <a :href="qr" download="qr-code.png"
-                            class="mt-3 inline-block text-green-600 font-medium hover:underline">📥 Tải xuống QR</a>
+            <div class="text-center flex flex-col justify-center items-center min-h-[400px]">
+
+                <!-- Loading State -->
+                <template x-if="loading">
+                    <div class="flex flex-col items-center">
+                        <div class="loading-spinner"></div>
+                        <div class="text-blue-600 font-medium mt-2">
+                            <span x-text="logoPath ? 'Đang tạo QR Code với logo...' : 'Đang tạo QR Code...'"></span>
+                        </div>
                     </div>
                 </template>
 
-                <template x-if="!qr">
-                    <div class="text-gray-400 italic">QR Code sẽ hiển thị tại đây</div>
+                <!-- Error State -->
+                <template x-if="error && !loading">
+                    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+                        <div class="font-medium">❌ Lỗi</div>
+                        <div x-text="error" class="text-sm mt-1"></div>
+                    </div>
+                </template>
+
+                <!-- Success State - QR Code -->
+                <template x-if="qr && !loading && !error">
+                    <div>
+                        <div class="relative qr-preview">
+                            <img :src="qr" alt="QR Code"
+                                class="border-2 p-4 bg-white rounded-xl shadow-lg mx-auto max-w-[280px] transition-all hover:shadow-xl" />
+
+                            <!-- Logo indicator if logo is present -->
+                            <template x-if="logoPath">
+                                <div class="absolute -top-2 -right-2 bg-gradient-to-r from-green-500 to-green-600 text-white text-xs px-3 py-1 rounded-full shadow-lg">
+                                    🖼️ Logo
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- QR Info -->
+                        <div class="mt-4 p-3 bg-gray-50 rounded-lg text-sm text-gray-700">
+                            <div class="grid grid-cols-1 gap-1">
+                                <div>📏 <strong>Kích thước:</strong> <span x-text="size"></span>px</div>
+                                <template x-if="logoPath">
+                                    <div>🖼️ <strong>Logo:</strong> <span x-text="logoFileName || 'Logo đã upload'"></span></div>
+                                </template>
+                                <template x-if="logoPath">
+                                    <div>📐 <strong>Kích thước logo:</strong> <span x-text="logoWidth + '×' + logoHeight"></span>px</div>
+                                </template>
+                                <template x-if="logoPath && logoPunchout">
+                                    <div>🎨 <strong>Nền trắng:</strong> Có</div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <a :href="qr" :download="'qrcode-' + (logoPath ? 'with-logo-' : '') + size + 'px.png'"
+                            class="mt-4 inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            📥 Tải xuống QR <span x-text="logoPath ? '(có logo)' : ''"></span>
+                        </a>
+                    </div>
+                </template>
+
+                <!-- Default State -->
+                <template x-if="!qr && !loading && !error">
+                    <div class="text-gray-400 text-center">
+                        <div class="text-7xl mb-3">📱</div>
+                        <div class="text-lg font-medium">QR Code Generator</div>
+                        <div class="text-sm mt-2">Nhập nội dung và nhấn "Tạo QR Code"</div>
+                        <template x-if="logoPath">
+                            <div class="text-xs mt-2 text-blue-600">
+                                ✨ Đã upload logo - QR Code sẽ có logo nhúng
+                            </div>
+                        </template>
+                    </div>
                 </template>
             </div>
         </div>
@@ -70,12 +236,150 @@
                 size: 300,
                 margin: 10,
                 qr: '',
+                loading: false,
+                error: '',
+                // Logo options
+                logoPath: '',
+                logoPreviewUrl: '',
+                logoFileName: '',
+                logoFileSize: '',
+                uploadingLogo: false,
+                logoWidth: 60,
+                logoHeight: 60,
+                logoPunchout: false,
 
                 async generateQr() {
-                    const url = `/qr/base64?data=${encodeURIComponent(this.data)}&size=${this.size}&margin=${this.margin}`;
-                    const response = await fetch(url);
-                    const result = await response.json();
-                    this.qr = result.image;
+                    if (!this.data.trim()) {
+                        this.error = 'Vui lòng nhập nội dung QR code';
+                        return;
+                    }
+
+                    this.loading = true;
+                    this.error = '';
+                    this.qr = '';
+
+                    // Build URL with parameters
+                    let url = `/qr/base64?data=${encodeURIComponent(this.data)}&size=${this.size}&margin=${this.margin}`;
+
+                    // Add logo parameters if logo is selected
+                    if (this.logoPath) {
+                        url += `&logoPath=${encodeURIComponent(this.logoPath)}`;
+                        url += `&logoWidth=${this.logoWidth || 60}`;
+                        url += `&logoHeight=${this.logoHeight || 60}`;
+                        url += `&logoPunchout=${this.logoPunchout ? '1' : '0'}`;
+                    }
+
+                    try {
+                        const response = await fetch(url);
+                        const result = await response.json();
+
+                        if (result.image) {
+                            this.qr = result.image;
+                            this.error = '';
+                        } else if (result.error) {
+                            this.error = 'Lỗi: ' + result.error;
+                        } else {
+                            this.error = 'Không thể tạo QR code';
+                        }
+                    } catch (error) {
+                        console.error('Error generating QR:', error);
+                        this.error = 'Có lỗi xảy ra khi tạo QR code. Vui lòng thử lại.';
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                // Upload logo file
+                async uploadLogo(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+
+                    // Validate file type
+                    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/svg+xml'];
+                    if (!allowedTypes.includes(file.type)) {
+                        this.error = 'Chỉ chấp nhận file ảnh (JPG, PNG, GIF, SVG)';
+                        event.target.value = '';
+                        return;
+                    }
+
+                    // Validate file size (2MB)
+                    if (file.size > 2 * 1024 * 1024) {
+                        this.error = 'File quá lớn. Tối đa 2MB';
+                        event.target.value = '';
+                        return;
+                    }
+
+                    this.uploadingLogo = true;
+                    this.error = '';
+
+                    try {
+                        // Create preview URL
+                        this.logoPreviewUrl = URL.createObjectURL(file);
+                        this.logoFileName = file.name;
+                        this.logoFileSize = this.formatFileSize(file.size);
+
+                        // Upload file
+                        const formData = new FormData();
+                        formData.append('logo', file);
+
+                        const response = await fetch('/qr/upload-logo', {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        const result = await response.json();
+
+                        if (result.success) {
+                            this.logoPath = result.path;
+
+                            // Auto generate QR if data exists
+                            if (this.data.trim()) {
+                                this.generateQr();
+                            }
+                        } else {
+                            throw new Error(result.error || 'Upload thất bại');
+                        }
+
+                    } catch (error) {
+                        this.error = 'Lỗi upload: ' + error.message;
+                        this.clearLogo();
+                        event.target.value = '';
+                    } finally {
+                        this.uploadingLogo = false;
+                    }
+                },
+
+                // Clear logo
+                clearLogo() {
+                    this.logoPath = '';
+                    this.logoPreviewUrl = '';
+                    this.logoFileName = '';
+                    this.logoFileSize = '';
+
+                    // Clear file input
+                    const fileInput = document.querySelector('input[type="file"]');
+                    if (fileInput) fileInput.value = '';
+
+                    // Regenerate QR without logo if data exists
+                    if (this.data.trim()) {
+                        this.generateQr();
+                    }
+                },
+
+                // Format file size
+                formatFileSize(bytes) {
+                    if (bytes === 0) return '0 Bytes';
+                    const k = 1024;
+                    const sizes = ['Bytes', 'KB', 'MB'];
+                    const i = Math.floor(Math.log(bytes) / Math.log(k));
+                    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+                },
+
+                // Tự động tạo QR khi thay đổi logo
+                watchLogo() {
+                    if (this.data.trim() && this.logoPath) {
+                        this.generateQr();
+                    }
                 }
             };
         }
