@@ -3,12 +3,109 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>QR Code Generator</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/alpinejs" defer></script>
     <style>
         .max-w-screen-xl {
             width: 900px;
+        }
+
+        /* Mobile responsive adjustments */
+        @media (max-width: 768px) {
+            .max-w-screen-xl {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            /* Mobile padding and spacing */
+            .mobile-container {
+                padding: 1rem !important;
+                margin-top: 1rem !important;
+            }
+
+            /* Mobile form adjustments */
+            .mobile-form>*+* {
+                margin-top: 0.75rem;
+            }
+
+            /* Mobile grid layout */
+            .mobile-grid {
+                grid-template-columns: 1fr !important;
+                gap: 1.5rem !important;
+            }
+
+            /* Mobile QR preview */
+            .mobile-qr-preview img {
+                max-width: 250px !important;
+                width: 100% !important;
+            }
+
+            /* Mobile buttons */
+            .mobile-btn {
+                width: 100% !important;
+                padding: 0.75rem 1rem !important;
+                font-size: 0.95rem !important;
+            }
+
+            /* Mobile input adjustments */
+            .mobile-input {
+                padding: 0.75rem !important;
+                font-size: 16px !important;
+                /* Prevent zoom on iOS */
+            }
+
+            /* Mobile file input */
+            .mobile-file-input {
+                padding: 0.5rem !important;
+                font-size: 14px !important;
+            }
+
+            /* Mobile logo grid */
+            .mobile-logo-grid {
+                grid-template-columns: 1fr !important;
+                gap: 1rem !important;
+            }
+
+            /* Mobile preview section */
+            .mobile-preview-section {
+                min-height: 300px !important;
+                padding: 1rem !important;
+            }
+        }
+
+        /* Small mobile devices */
+        @media (max-width: 480px) {
+
+            /* Even smaller adjustments for very small screens */
+            .mobile-container {
+                padding: 0.75rem !important;
+                margin-top: 0.5rem !important;
+            }
+
+            .mobile-qr-preview img {
+                max-width: 200px !important;
+            }
+
+            /* Touch-friendly buttons */
+            .mobile-btn {
+                padding: 1rem 1rem !important;
+                min-height: 48px !important;
+            }
+
+            /* Smaller text on very small screens */
+            .mobile-text-sm {
+                font-size: 0.875rem !important;
+            }
+
+            .mobile-title {
+                font-size: 1.5rem !important;
+            }
+
+            .mobile-subtitle {
+                font-size: 0.875rem !important;
+            }
         }
 
         /* Custom transitions for logo options */
@@ -26,6 +123,13 @@
 
         .qr-preview:hover {
             transform: scale(1.02);
+        }
+
+        /* Disable hover effects on mobile */
+        @media (max-width: 768px) {
+            .qr-preview:hover {
+                transform: none;
+            }
         }
 
         /* Loading animation */
@@ -48,34 +152,76 @@
                 transform: rotate(360deg);
             }
         }
+
+        /* Mobile-specific improvements */
+        @media (max-width: 768px) {
+
+            /* Better touch targets */
+            input[type="checkbox"] {
+                width: 1.2rem;
+                height: 1.2rem;
+                margin-right: 0.75rem;
+            }
+
+            /* Better spacing for mobile */
+            .space-y-4>*+* {
+                margin-top: 0.75rem !important;
+            }
+
+            /* Mobile-friendly file upload area */
+            input[type="file"] {
+                padding: 0.75rem !important;
+                border: 2px dashed #d1d5db !important;
+                border-radius: 0.5rem !important;
+                background: #f9fafb !important;
+            }
+
+            /* Better mobile typography */
+            body {
+                font-size: 14px;
+                line-height: 1.5;
+            }
+        }
+
+        /* Landscape mobile adjustments */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .mobile-container {
+                margin-top: 0.5rem !important;
+                padding: 1rem !important;
+            }
+
+            .mobile-preview-section {
+                min-height: 250px !important;
+            }
+        }
     </style>
 </head>
 
-<body class="bg-gray-100 min-h-screen flex items-center justify-center px-4 py-8">
+<body class="bg-gray-100 min-h-screen flex items-center justify-center px-2 sm:px-4 py-4 sm:py-8">
 
-    <div x-data="qrApp()" class="p-8 w-full max-w-screen-xl bg-white rounded-2xl shadow-lg mt-10">
-        <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-gray-800">🎯 QR Code Generator với Logo</h2>
-            <p class="text-gray-600 mt-2">Tạo QR Code với logo tùy chỉnh - Upload logo từ máy tính của bạn</p>
+    <div x-data="qrApp()" class="p-4 sm:p-8 w-full max-w-screen-xl bg-white rounded-lg sm:rounded-2xl shadow-lg mt-2 sm:mt-10 mobile-container">
+        <div class="text-center mb-4 sm:mb-6">
+            <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mobile-title">🎯 QR Code Generator với Logo</h2>
+            <p class="text-sm sm:text-base text-gray-600 mt-2 mobile-subtitle">Tạo QR Code với logo tùy chỉnh - Upload logo từ máy tính của bạn</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8 mobile-grid">
             <!-- FORM BÊN TRÁI -->
-            <div class="space-y-4">
+            <div class="space-y-3 sm:space-y-4 mobile-form">
                 <div>
                     <label class="font-semibold block mb-1">🔤 Nội dung QR</label>
                     <input type="text" x-model="data" placeholder="Nhập nội dung..."
-                        class="w-full p-3 border rounded" />
+                        class="w-full p-2 sm:p-3 border rounded mobile-input" />
                 </div>
 
                 <div>
                     <label class="font-semibold block mb-1">📏 Kích thước (px)</label>
-                    <input type="number" x-model="size" min="100" max="1000" class="w-full p-2 border rounded" />
+                    <input type="number" x-model="size" min="100" max="1000" class="w-full p-2 border rounded mobile-input" />
                 </div>
 
                 <div>
                     <label class="font-semibold block mb-1">📐 Margin (viền)</label>
-                    <input type="number" x-model="margin" min="0" max="50" class="w-full p-2 border rounded" />
+                    <input type="number" x-model="margin" min="0" max="50" class="w-full p-2 border rounded mobile-input" />
                 </div>
 
                 <!-- Logo Options -->
@@ -89,7 +235,7 @@
                                 @change="uploadLogo($event)"
                                 accept="image/*"
                                 :disabled="uploadingLogo"
-                                class="w-full p-2 border rounded file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50" />
+                                class="w-full p-2 border rounded file:mr-2 sm:file:mr-3 file:py-1 file:px-2 sm:file:px-3 file:rounded file:border-0 file:text-xs sm:file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50 mobile-file-input" />
 
                             <!-- Upload progress -->
                             <div x-show="uploadingLogo" class="mt-2 flex items-center gap-2 text-sm text-blue-600">
@@ -104,17 +250,17 @@
                     </div>
 
                     <template x-show="logoPath && !uploadingLogo">
-                        <div class="grid grid-cols-2 gap-3 mt-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mt-3 mobile-logo-grid">
                             <div>
                                 <label class="font-semibold block mb-1">📏 Chiều rộng Logo</label>
                                 <input type="number" x-model="logoWidth" min="20" max="200" step="10"
-                                    @change="watchLogo()" class="w-full p-2 border rounded" placeholder="60" />
+                                    @change="watchLogo()" class="w-full p-2 border rounded mobile-input" placeholder="60" />
                             </div>
 
                             <div>
                                 <label class="font-semibold block mb-1">📐 Chiều cao Logo</label>
                                 <input type="number" x-model="logoHeight" min="20" max="200" step="10"
-                                    @change="watchLogo()" class="w-full p-2 border rounded" placeholder="60" />
+                                    @change="watchLogo()" class="w-full p-2 border rounded mobile-input" placeholder="60" />
                             </div>
                         </div>
 
@@ -145,16 +291,16 @@
                     </template>
                 </div>
 
-                <div class="flex gap-4">
+                <div class="flex gap-2 sm:gap-4">
                     <button @click="generateQr()"
-                        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded w-full">
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-2 sm:py-2 rounded w-full mobile-btn text-sm sm:text-base">
                         🔄 Tạo QR Code
                     </button>
                 </div>
             </div>
 
             <!-- QR CODE BÊN PHẢI -->
-            <div class="text-center flex flex-col justify-center items-center min-h-[400px]">
+            <div class="text-center flex flex-col justify-center items-center min-h-[300px] sm:min-h-[400px] mobile-preview-section">
 
                 <!-- Loading State -->
                 <template x-if="loading">
@@ -177,9 +323,9 @@
                 <!-- Success State - QR Code -->
                 <template x-if="qr && !loading && !error">
                     <div>
-                        <div class="relative qr-preview">
+                        <div class="relative qr-preview mobile-qr-preview">
                             <img :src="qr" alt="QR Code"
-                                class="border-2 p-4 bg-white rounded-xl shadow-lg mx-auto max-w-[280px] transition-all hover:shadow-xl" />
+                                class="border-2 p-3 sm:p-4 bg-white rounded-lg sm:rounded-xl shadow-lg mx-auto max-w-[220px] sm:max-w-[280px] w-full transition-all hover:shadow-xl" />
 
                             <!-- Logo indicator if logo is present -->
                             <template x-if="logoPath">
@@ -190,7 +336,7 @@
                         </div>
 
                         <!-- QR Info -->
-                        <div class="mt-4 p-3 bg-gray-50 rounded-lg text-sm text-gray-700">
+                        <div class="mt-3 sm:mt-4 p-2 sm:p-3 bg-gray-50 rounded-lg text-xs sm:text-sm text-gray-700 mobile-text-sm">
                             <div class="grid grid-cols-1 gap-1">
                                 <div>📏 <strong>Kích thước:</strong> <span x-text="size"></span>px</div>
                                 <template x-if="logoPath">
@@ -206,7 +352,7 @@
                         </div>
 
                         <a :href="qr" :download="'qrcode-' + (logoPath ? 'with-logo-' : '') + size + 'px.png'"
-                            class="mt-4 inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            class="mt-3 sm:mt-4 inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-3 sm:px-4 py-2 rounded-lg font-medium transition-colors mobile-btn text-sm sm:text-base">
                             📥 Tải xuống QR <span x-text="logoPath ? '(có logo)' : ''"></span>
                         </a>
                     </div>
@@ -215,9 +361,9 @@
                 <!-- Default State -->
                 <template x-if="!qr && !loading && !error">
                     <div class="text-gray-400 text-center">
-                        <div class="text-7xl mb-3">📱</div>
-                        <div class="text-lg font-medium">QR Code Generator</div>
-                        <div class="text-sm mt-2">Nhập nội dung và nhấn "Tạo QR Code"</div>
+                        <div class="text-5xl sm:text-7xl mb-2 sm:mb-3">📱</div>
+                        <div class="text-base sm:text-lg font-medium">QR Code Generator</div>
+                        <div class="text-xs sm:text-sm mt-1 sm:mt-2 mobile-text-sm">Nhập nội dung và nhấn "Tạo QR Code"</div>
                         <template x-if="logoPath">
                             <div class="text-xs mt-2 text-blue-600">
                                 ✨ Đã upload logo - QR Code sẽ có logo nhúng
