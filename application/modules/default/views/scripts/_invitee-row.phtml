@@ -24,7 +24,7 @@ $_checkin = '<div id="lbl_' . $this->id . '"><label><input onclick="fnCheckin(th
     <td><?php echo $this->organization; ?></td>
     <td style="text-align:center;vertical-align: middle;"><?php echo $this->delegate; ?></td>
     <td><?php echo $this->email; ?></td>
-    <td style="text-align: center;vertical-align: middle;"><?php echo $_checkin; ?></td>
+    <td style="display:flex; column-gap: 10px; align-items: center;"><?php echo $_checkin; ?> <span class="checkInDate"> <?php echo $this->checkin_date ? date('d/m/Y H:i:s', strtotime($this->checkin_date)) : '' ?></span></td>
     <td style="text-align: center;vertical-align: middle;">
         <a title="Print" onclick="fnAutoCheckin(this,<?php echo $this->id; ?>)" href="javascript:void(0);"><i
                 style="font-size: large;margin: 0 5px;" style="font-size: large;" class="fa fa-print"

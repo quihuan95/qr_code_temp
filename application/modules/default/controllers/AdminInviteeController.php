@@ -728,8 +728,9 @@ class AdminInviteeController extends Louis_Controller_Action
 
         $inviteeId = $params["inviteeId"];
         $checked = $params["checked"] == "true" ? 1 : 0;
+        $checkinDate = $checked ? date("Y-m-d H:i:s") : null;
 
-        $invitee = $this->invitee->save(['checkedIn' => $checked], $inviteeId, true);
+        $invitee = $this->invitee->save(['checkedIn' => $checked, 'checkin_date' => $checkinDate], $inviteeId, true);
 
         $options = array(
             "success" => true,

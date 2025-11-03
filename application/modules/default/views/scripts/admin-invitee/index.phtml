@@ -49,6 +49,8 @@
 
     .dataTables_wrapper label {
         font-weight: bold !important;
+        margin-bottom: 0px;
+
     }
 
     .dataTables_info {
@@ -298,7 +300,7 @@
                             <th>Đơn vị công tác</th>
                             <th style="width:10%;">Loại đại biểu</th>
                             <th>Email</th>
-                            <th style="text-align: center;vertical-align: middle;">Checkin</th>
+                            <th style="width: 10%;text-align: left;vertical-align: middle;">Checkin</th>
                             <th style="width: 10%;vertical-align: middle;text-align: center;">Thao tác</th>
                             <th style="text-align: center;vertical-align: middle;">
                                 <label><input onClick="toggle(this)" name="chkXoaAll" type="checkbox" class="ace" /><span
@@ -472,7 +474,7 @@ $this->headScript()->appendScript($inlineScript); ?>
         channel.bind('CheckinUpdated', function(data) {
             console.log('data', data);
             updateTotals(data);
-            highlightUpdatedRow(data.id, data.checked_in);
+            highlightUpdatedRow(data.id, data.checked_in, data.invitee.checkin_date);
             updateCheckedInByDelegate(data.checkedInStatByDelegate);
 
         });
@@ -503,7 +505,7 @@ $this->headScript()->appendScript($inlineScript); ?>
         document.getElementById('dialog-checkin-stat-wrapper').innerHTML = listCheckedInByDelegateItem;
     }
 
-    function highlightUpdatedRow(inviteeId, checkInStatus) {
+    function highlightUpdatedRow(inviteeId, checkInStatus, checkInDate) {
         if (!inviteeId) return;
 
         console.log({
@@ -512,10 +514,12 @@ $this->headScript()->appendScript($inlineScript); ?>
         console.log({
             checkInStatus
         });
-
+        console.log({
+            checkInDate
+        });
 
         const tableRow = document.querySelector(`tr[data-invitee-id="${inviteeId}"]`);
-
+        const checkinDateCell = tableRow.querySelector('td:nth-child(7) .checkInDate');
         console.log({
             tableRow
         });
@@ -526,6 +530,13 @@ $this->headScript()->appendScript($inlineScript); ?>
         statusCell.checked = checkInStatus === "1" || checkInStatus === true;
         console.log(' statusCell.checked', statusCell.checked);
 
+        if (checkInDate) {
+            const date = new Date(checkInDate);
+            const formattedDate = `${date.getDate().toString().padStart(2, '0')}/${(date.getMonth() + 1).toString().padStart(2, '0')}/${date.getFullYear()} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}:${date.getSeconds().toString().padStart(2, '0')}`;
+            checkinDateCell.innerHTML = `${statusCell.outerHTML} ${formattedDate}`;
+        } else {
+            checkinDateCell.innerHTML = ``;
+        }
 
         // Visual feedback
         tableRow.style.backgroundColor = '#d2f7e6';
