@@ -533,9 +533,9 @@ $this->headScript()->appendScript($inlineScript); ?>
         if (checkInDate) {
             const date = new Date(checkInDate);
             const formattedDate = `${date.getDate().toString().padStart(2, '0')}/${(date.getMonth() + 1).toString().padStart(2, '0')}/${date.getFullYear()} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}:${date.getSeconds().toString().padStart(2, '0')}`;
-            checkinDateCell.innerHTML = `${statusCell.outerHTML} ${formattedDate}`;
+            checkinDateCell.innerHTML = `${checkinDateCell.outerHTML} ${formattedDate}`;
         } else {
-            checkinDateCell.innerHTML = ``;
+            checkinDateCell.innerHTML = '';
         }
 
         // Visual feedback

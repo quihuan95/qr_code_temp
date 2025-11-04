@@ -429,6 +429,9 @@ class ManualController extends Louis_Controller_Action
 		$this->_helper->layout->disableLayout();
 		$params = $this->_request->getParams();
 		$id = $params['id'];
+		$checked_in = $params['checked_in'];
+
+		$checkin_date = $checked_in ? date("Y-m-d H:i:s") : null;
 
 		$options = array();
 		$options = array(
@@ -441,7 +444,8 @@ class ManualController extends Louis_Controller_Action
 		//die;
 		if ($invitee != null) {
 			$data = array(
-				'checkedIn' => 1
+				'checkedIn' => $checked_in,
+				'checkin_date' => $checkin_date
 			);
 
 			try {
