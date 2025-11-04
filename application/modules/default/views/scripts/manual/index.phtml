@@ -214,9 +214,14 @@
         <div class="form-group">
             <div class="row" style="margin-top: 10px;">
                 <div class="col-md-10 col-sm-10 col-xs-12">
-                    <input type="text" onkeypress="return KeyPressSearchHome(event);" class="form-control manual-cm"
-                        required="" id="txtMatheEdit" name="txtMatheEdit"
-                        placeholder="Enter Ticket No." /><!-- onkeypress="return KeyPressSearchHome(event);"-->
+                    <div class="input-group">
+                        <input type="text" onkeypress="return KeyPressSearchHome(event);" class="form-control manual-cm"
+                            required="" id="txtMatheEdit" name="txtMatheEdit"
+                            placeholder="Enter Ticket No." />
+                        <span class="input-group-addon" style="cursor: pointer;" onclick="document.getElementById('txtMatheEdit').value=''; document.getElementById('txtMatheEdit').focus();">
+                            <i class="fa fa-times" aria-hidden="true"></i>
+                        </span>
+                    </div>
                 </div>
                 <div class="col-md-2 col-sm-2 col-xs-12" style="text-align: center;">
                     <input onclick="fnAutoCheckin();" type="button" class="btn btn-primary manual-btnsearch"
