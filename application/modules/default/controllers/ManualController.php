@@ -297,12 +297,14 @@ class ManualController extends Louis_Controller_Action
 
 			//echo $v['fullname'].'<br/>';
 			$data = array(
-				'checkedIn' => 1
+				'checkedIn' => 1,
+				'checkin_date' => date('Y-m-d H:i:s')
 			);
 			$invitee_updated = $mdlInvitee->update_where(
 				$data,
 				array('id' => $invitee['id'])
 			);
+
 
 			$qrcode = $this->_helper->domain()->fullUrl('api/qr-invitee/?data=' . $invitee['qrcode']);
 
