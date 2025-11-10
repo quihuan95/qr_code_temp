@@ -52,7 +52,7 @@
     font-weight: bold !important;
     font-size: 19px;
     word-wrap: break-word;
-    margin-bottom: 2mm;
+    margin-bottom: 0mm;
   }
 
   .print_card .country {
@@ -61,6 +61,7 @@
 
   .print_card .card_content_inner .country {
     font-weight: bold !important;
+    margin-bottom: 0mm;
   }
 
   .print_card .organization {
