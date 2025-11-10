@@ -13,36 +13,48 @@
 </style>
 <script type="text/javascript">
     const autoprint = <?php echo $this->autoprint; ?>;
-    window.onload = function() {
+
+    function initializeInputListener() {
         const input = document.getElementById('txtMatheEdit');
+        if (!input) return;
+
         input.focus();
-        //setInterval(function(){ fnAutoCheckin(); }, 100);
-        //setInterval(fnAutoCheckin, 1000);
 
-        input.addEventListener('input', async function() {
-            const code = input.value.trim();
+        // Remove old listener nếu có
+        input.removeEventListener('input', handleInput);
 
-            if (code.length < 5) {
-                return false;
-            }
-            console.log("Scanned code:", code);
+        // Add new listener
+        input.addEventListener('input', handleInput);
 
-            // Gửi mã lên backend để lấy tên đại biểu
-            try {
-                fnAutoCheckin();
-            } catch (e) {
-                console.log('data e', e);
-                input.value = ''; // reset input
-                input.focus();
-            }
-
-        });
-
+        // Focus interval
         setInterval(() => {
             if (document.activeElement !== input) {
                 input.focus();
             }
         }, 1000);
+    }
+
+    async function handleInput() {
+        const input = document.getElementById('txtMatheEdit');
+        const code = input.value.trim();
+
+        if (code.length < 5) {
+            return false;
+        }
+        console.log("Scanned code:", code);
+
+        // Gửi mã lên backend để lấy tên đại biểu
+        try {
+            await fnAutoCheckin();
+        } catch (e) {
+            console.log('data e', e);
+            input.value = ''; // reset input
+            input.focus();
+        }
+    }
+
+    window.onload = function() {
+        initializeInputListener();
     };
 
     /*function fnAutoCheckin(){
@@ -105,7 +117,11 @@
         window.onafterprint = function() {
             document.body.innerHTML = originalContent;
             window.onafterprint = null; // Clear để tránh lặp lại
-            $("#txtMatheEdit").focus();
+
+            // Khởi tạo lại event listeners sau khi restore
+            setTimeout(() => {
+                initializeInputListener();
+            }, 100);
         };
         // Chuyển nội dung của div vào trang in tạm
         document.body.innerHTML = `
@@ -160,6 +176,10 @@
     }
 
     function KeyPressSearchHome(e) {
+        console.log({
+            e
+        });
+
         var keynum = 0;
         if (window.event) // IE
             keynum = e.keyCode;
@@ -183,6 +203,9 @@
             return true;
         }
     };
+
+
+
 
     function Search() {
         //alert($('#checkin').val());
