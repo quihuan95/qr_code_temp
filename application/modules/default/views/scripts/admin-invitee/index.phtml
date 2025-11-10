@@ -508,15 +508,15 @@ $this->headScript()->appendScript($inlineScript); ?>
     function highlightUpdatedRow(inviteeId, checkInStatus, checkInDate) {
         if (!inviteeId) return;
 
-        console.log({
-            inviteeId
-        });
-        console.log({
-            checkInStatus
-        });
-        console.log({
-            checkInDate
-        });
+        // console.log({
+        //     inviteeId
+        // });
+        // console.log({
+        //     checkInStatus
+        // });
+        // console.log({
+        //     checkInDate
+        // });
 
         const tableRow = document.querySelector(`tr[data-invitee-id="${inviteeId}"]`);
         const checkinDateCell = tableRow.querySelector('td:nth-child(7) .checkInDate');
@@ -529,7 +529,7 @@ $this->headScript()->appendScript($inlineScript); ?>
         const statusCell = tableRow.querySelector('input[type="checkbox"]');
         statusCell.checked = checkInStatus === "1" || checkInStatus === true;
         console.log(' statusCell.checked', statusCell.checked);
-
+        checkinDateCell.innerHTML = '';
         if (checkInDate) {
             const date = new Date(checkInDate);
             const formattedDate = `${date.getDate().toString().padStart(2, '0')}/${(date.getMonth() + 1).toString().padStart(2, '0')}/${date.getFullYear()} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}:${date.getSeconds().toString().padStart(2, '0')}`;
