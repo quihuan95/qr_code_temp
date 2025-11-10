@@ -135,7 +135,7 @@ class AdminImportController extends Louis_Controller_Action
                 $delegate = isset($invitee_list[$i]['delegate']) ? $invitee_list[$i]['delegate'] : '';
                 $email = isset($invitee_list[$i]['email']) ? $invitee_list[$i]['email'] : '';
                 $checkedIn = isset($invitee_list[$i]['checkedIn']) ? $invitee_list[$i]['checkedIn'] : 0;
-                $checkIn_date = isset($invitee_list[$i]['checkIn_date']) ? date('d/m/Y H:i:s', strtotime($invitee_list[$i]['checkIn_date'])) : '';
+                $checkIn_date = isset($invitee_list[$i]['checkIn_date']) ? $invitee_list[$i]['checkIn_date'] : '';
 
                 // Xử lý country
                 if (($country == 'VIỆT NAM') || ($country == 'VN') || ($country == 'Việt Nam')) {
