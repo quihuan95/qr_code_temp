@@ -135,6 +135,7 @@ class AdminImportController extends Louis_Controller_Action
                 $delegate = isset($invitee_list[$i]['delegate']) ? $invitee_list[$i]['delegate'] : '';
                 $email = isset($invitee_list[$i]['email']) ? $invitee_list[$i]['email'] : '';
                 $checkedIn = isset($invitee_list[$i]['checkedIn']) ? $invitee_list[$i]['checkedIn'] : 0;
+                $checkIn_date = isset($invitee_list[$i]['checkIn_date']) ? date('d/m/Y H:i:s', strtotime($invitee_list[$i]['checkIn_date'])) : '';
 
                 // Xử lý country
                 if (($country == 'VIỆT NAM') || ($country == 'VN') || ($country == 'Việt Nam')) {
@@ -159,6 +160,7 @@ class AdminImportController extends Louis_Controller_Action
                 $PHPExcel->getActiveSheet()->setCellValue('G' . $rowNumber, $delegate); //Loại đại biểu
                 $PHPExcel->getActiveSheet()->setCellValue('H' . $rowNumber, $email); //Email
                 $PHPExcel->getActiveSheet()->setCellValue('I' . $rowNumber, $check_in); //Checkin
+                $PHPExcel->getActiveSheet()->setCellValue('J' . $rowNumber, $checkIn_date); //CheckIn Date
                 $rowNumber++;
             }
 
