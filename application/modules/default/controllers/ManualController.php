@@ -188,7 +188,17 @@ class ManualController extends Louis_Controller_Action
 	public function bindData($template, $data)
 	{
 		foreach ($data as $key => $value) {
-			$template = str_replace('{{ ' . $key . ' }}', htmlspecialchars($value), $template);
+			if ($key === 'qrcode') {
+				$qrcode = $this->_helper->qr()
+					->setData($value)
+					->setAlt('Qr code')
+					->setSize(160)
+					->setMargin(0)
+					->renderViaAjax();
+				$template = str_replace('{{ ' . $key . ' }}', $qrcode, $template);
+			} else {
+				$template = str_replace('{{ ' . $key . ' }}', htmlspecialchars($value), $template);
+			}
 		}
 		// Xử lý trường hợp còn sót placeholder chưa được bind
 		$template = preg_replace('/{{\s*[\w]+\s*}}/', '', $template);
