@@ -92,7 +92,7 @@
 		<script type="text/javascript">
 			try {
 				ace.settings.check('navbar', 'fixed')
-			} catch (e) { }
+			} catch (e) {}
 		</script>
 
 		<div class="navbar-container" id="navbar-container">
@@ -453,7 +453,7 @@
 		<script type="text/javascript">
 			try {
 				ace.settings.check('main-container', 'fixed')
-			} catch (e) { }
+			} catch (e) {}
 		</script>
 
 		<!-- #section:basics/sidebar.horizontal -->
@@ -461,7 +461,7 @@
 			<script type="text/javascript">
 				try {
 					ace.settings.check('sidebar', 'fixed')
-				} catch (e) { }
+				} catch (e) {}
 			</script>
 
 			<div class="sidebar-shortcuts" id="sidebar-shortcuts">
@@ -735,7 +735,7 @@
 			<script type="text/javascript">
 				try {
 					ace.settings.check('sidebar', 'collapsed')
-				} catch (e) { }
+				} catch (e) {}
 			</script>
 		</div>
 
@@ -859,7 +859,7 @@
 			todayHighlight: true
 		})
 
-		$(function () {
+		$(function() {
 			setNavigation();
 		});
 
@@ -880,9 +880,9 @@
 			-->
 	<script type="text/javascript" src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
 	<script type="text/javascript">
-		$(document).ready(function () {
+		$(document).ready(function() {
 			var table = $('#table_events222').DataTable({
-				"pageLength": 1000,
+				"pageLength": 3000,
 				"lengthMenu": [
 					[10, 25, 50, 100, -1], // Số dòng hiển thị (-1 là "All")
 					[10, 25, 50, 100, "All"] // Hiển thị tương ứng
