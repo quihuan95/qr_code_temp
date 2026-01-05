@@ -18,11 +18,26 @@ class AdminFileManagerController extends Louis_Controller_Action
 
     private function initS3()
     {
-        $config = require APPLICATION_PATH . '/configs/s3_config.php';
+        $configFile = APPLICATION_PATH . '/configs/s3_config.php';
+        if (!file_exists($configFile)) {
+            if (Zend_Registry::isRegistered('log')) {
+                Zend_Registry::get('log')->err('S3 Config file missing at ' . $configFile);
+            }
+            throw new Exception('S3 Config file missing.');
+        }
+        $config = require $configFile;
         
         // Use default values if config is missing (safety check)
         $this->bucket = isset($config['bucket']) ? $config['bucket'] : 'your-bucket-name';
         $this->publicDomain = isset($config['public_domain']) ? $config['public_domain'] : '';
+
+        if (!is_array($config)) {
+            // Log error
+            if (Zend_Registry::isRegistered('log')) {
+                Zend_Registry::get('log')->err('S3 Config file not found or invalid at ' . APPLICATION_PATH . '/configs/s3_config.php');
+            }
+            throw new Exception('S3 Config file not found or invalid.');
+        }
 
         try {
             $this->s3 = new S3Client([
@@ -34,8 +49,13 @@ class AdminFileManagerController extends Louis_Controller_Action
                 'use_path_style_endpoint' => false,
                 'suppress_php_deprecation_warning' => true, 
             ]);
-        } catch (Exception $e) {
-           // Log error or handle it
+        } catch (\Throwable $e) {
+           // Log error
+           if (Zend_Registry::isRegistered('log')) {
+               Zend_Registry::get('log')->err('S3 Init Error: ' . $e->getMessage());
+           }
+           // Throw to page/json response so we see it
+           throw new Exception('S3 Connection Failed: ' . $e->getMessage());
         }
     }
 
