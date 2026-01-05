@@ -16,7 +16,7 @@
         "symfony/polyfill-mbstring": "^1.26",
         "endroid/qr-code": "^4.6",
         "pusher/pusher-php-server": "^7.2",
-        "aws/aws-sdk-php": "^3.337"
+        "aws/aws-sdk-php": "3.337"
     },
     "suggest": {
         "ext-mbstring": "Multibyte strings handling"
