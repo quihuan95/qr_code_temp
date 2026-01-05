@@ -3,7 +3,7 @@
 use Aws\S3\S3Client;
 use Aws\Exception\AwsException;
 
-class AdminFileManagerController extends Louis_Controller_Action
+class AdminFilesController extends Louis_Controller_Action
 {
     private $s3;
     private $bucket;
