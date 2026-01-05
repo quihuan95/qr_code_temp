@@ -98,7 +98,7 @@
                                 height: 400,
                                 plugins: 'advlist autolink lists link image charmap preview anchor table code codesample emoticons template',
                                 toolbar_mode: 'scrolling',
-                                toolbar: 'undo redo | formatselect fontselect fontsizeselect | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist | link image table | customtemplate placeholder code preview',
+                                toolbar: 'undo redo | formatselect fontselect fontsizeselect | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist | link image customimage table | customtemplate placeholder code preview',
 
                                 // Cấu hình cho email template
                                 forced_root_block: 'div', // Sử dụng div thay vì p cho email
@@ -289,8 +289,116 @@
                                             });
                                         }
                                     });
+
+                              editor.ui.registry.addIcon('multiimage', `
+                                        <svg width="24" height="24" viewBox="0 0 24 24">
+                                        <rect x="3" y="5" width="14" height="10" rx="2" ry="2" fill="currentColor" opacity="0.6"/>
+                                        <rect x="7" y="9" width="14" height="10" rx="2" ry="2" fill="currentColor"/>
+                                        </svg>
+                                        `);      
+                            editor.ui.registry.addButton('customimage', {
+                                        icon: 'multiimage',
+                                        tooltip: 'Chèn ảnh từ File Manager',
+                                        onAction: function() {
+                                            document.getElementById("customFileManagerModal").style.display = "block";
+                                        }
+                                    });
                                 }
                             });
+
+                        </script>
+
+                          <style>
+                            /* Custom Modal Styles to avoid Bootstrap conflict */
+                            .custom-modal {
+                                display: none; 
+                                position: fixed; 
+                                z-index: 10000; 
+                                left: 0;
+                                top: 0;
+                                width: 100%; 
+                                height: 100%; 
+                                overflow: auto; 
+                                background-color: rgba(0,0,0,0.5); 
+                            }
+                            .custom-modal-content {
+                                background-color: #fefefe;
+                                margin: 5% auto; 
+                                padding: 0; 
+                                border: 1px solid #888;
+                                width: 90%; 
+                                max-width: 1000px;
+                                border-radius: 5px;
+                                box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
+                                position: relative;
+                            }
+                            .custom-modal-header {
+                                padding: 10px 15px;
+                                background: #f5f5f5;
+                                border-bottom: 1px solid #ddd;
+                                border-radius: 5px 5px 0 0;
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: center;
+                            }
+                            .custom-close {
+                                color: #aaa;
+                                font-size: 28px;
+                                font-weight: bold;
+                                cursor: pointer;
+                            }
+                            .custom-close:hover,
+                            .custom-close:focus {
+                                color: black;
+                                text-decoration: none;
+                                cursor: pointer;
+                            }
+                            .custom-modal-body {
+                                padding: 0;
+                            }
+                        </style>
+
+                         <!-- Custom File Manager Modal -->
+                        <div id="customFileManagerModal" class="custom-modal">
+                            <div class="custom-modal-content">
+                                <div class="custom-modal-header">
+                                    <h4 style="margin:0;">File Manager</h4>
+                                    <span class="custom-close">&times;</span>
+                                </div>
+                                <div class="custom-modal-body">
+                                    <iframe src="/admin/file-manager" style="width: 100%; height: 500px; border: none;" id="fmIframe"></iframe>
+                                </div>
+                            </div>
+                        </div>
+
+                        <script>
+                            // Get the modal
+                            var modal = document.getElementById("customFileManagerModal");
+                            // Get the close button
+                            var span = document.getElementsByClassName("custom-close")[0];
+
+                            // When the user clicks on <span> (x), close the modal
+                            span.onclick = function() {
+                                modal.style.display = "none";
+                            }
+
+                            // When the user clicks anywhere outside of the modal, close it
+                            window.onclick = function(event) {
+                                if (event.target == modal) {
+                                    modal.style.display = "none";
+                                }
+                            }
+
+                            // Callback function called by the File Manager Iframe
+                            window.onFileManagerSelect = function(url) {
+                                // Get active TinyMCE editor
+                                var editor = tinymce.activeEditor;
+                                if (editor) {
+                                    editor.insertContent('<img src="' + url + '" style="max-width:100%;">');
+                                }
+                                // Close modal
+                                modal.style.display = "none";
+                            };
                         </script>
                     </td>
                 </tr>

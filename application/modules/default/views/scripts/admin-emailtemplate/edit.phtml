@@ -303,9 +303,16 @@ if ($this->session->event['lead'] == 'customer') {
                                             });
                                         }
                                     });
+
+                                    editor.ui.registry.addIcon('multiimage', `
+                                        <svg width="24" height="24" viewBox="0 0 24 24">
+                                        <rect x="3" y="5" width="14" height="10" rx="2" ry="2" fill="currentColor" opacity="0.6"/>
+                                        <rect x="7" y="9" width="14" height="10" rx="2" ry="2" fill="currentColor"/>
+                                        </svg>
+                                        `);
                                     // Thêm button Custom Image Manager
                                     editor.ui.registry.addButton('customimage', {
-                                        icon: 'image',
+                                        icon: 'multiimage',
                                         tooltip: 'Chèn ảnh từ File Manager',
                                         onAction: function() {
                                             document.getElementById("customFileManagerModal").style.display = "block";
