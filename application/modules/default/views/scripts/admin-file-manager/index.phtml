@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Manager</title>
+    <!-- Simple styling for the modal content -->
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #fff; }
+        .fm-toolbar { margin-bottom: 20px; display: flex; gap: 10px; align-items: center; }
+        .fm-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); 
+            gap: 15px; 
+            max-height: 400px; 
+            overflow-y: auto; 
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .fm-item { 
+            border: 1px solid #eee; 
+            border-radius: 4px; 
+            padding: 5px; 
+            text-align: center; 
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .fm-item:hover { background-color: #f0f8ff; border-color: #b0d4f1; }
+        .fm-item img { 
+            width: 100%; 
+            height: 100px; 
+            object-fit: contain; /* Don't crop, show full image */
+            background-color: #fafafa;
+            border-radius: 2px;
+        }
+        .fm-item-name { 
+            font-size: 11px; 
+            margin-top: 5px; 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            color: #555;
+        }
+        .fm-item-actions {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            display: none;
+        }
+        .fm-item:hover .fm-item-actions { display: block; }
+        .btn-delete { 
+            background: #ff4d4d; 
+            color: white; 
+            border: none; 
+            border-radius: 50%; 
+            width: 20px; 
+            height: 20px; 
+            font-size: 12px; 
+            cursor: pointer; 
+            line-height: 20px;
+            text-align: center;
+        }
+        .upload-input { display: none; }
+        .btn-upload {
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-block;
+        }
+        .btn-upload:hover { background-color: #45a049; }
+        .loading-overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.7);
+            display: flex; justify-content: center; align-items: center;
+            display: none;
+            z-index: 10;
+        }
+        .selected { border: 2px solid #2196F3; background-color: #e3f2fd; }
+    </style>
+</head>
+<body>
+
+    <div class="fm-toolbar">
+        <label for="fm-upload-file" class="btn-upload">
+            <i class="fa fa-upload"></i> Upload Image
+        </label>
+        <input type="file" id="fm-upload-file" class="upload-input" accept="image/*">
+        <span id="upload-status" style="font-size: 12px; color: #666; margin-left: 10px;"></span>
+    </div>
+
+    <div class="fm-grid" id="fm-file-list">
+        <!-- Files will be loaded here -->
+    </div>
+
+    <div class="loading-overlay" id="fm-loading">
+        <span>Loading...</span>
+    </div>
+
+<script>
+    const fileListEl = document.getElementById('fm-file-list');
+    const loadingEl = document.getElementById('fm-loading');
+    const uploadInput = document.getElementById('fm-upload-file');
+    const uploadStatus = document.getElementById('upload-status');
+    let onFileSelectCallback = null;
+
+    // Expose a function to be called by parent window to set the callback
+    window.setFileSelectCallback = function(callback) {
+        onFileSelectCallback = callback;
+    };
+
+    function loadFiles() {
+        loadingEl.style.display = 'flex';
+        fetch('/admin/file-manager/list')
+            .then(res => res.json())
+            .then(data => {
+                loadingEl.style.display = 'none';
+                if (data.success) {
+                    renderFiles(data.files);
+                } else {
+                    alert('Error loading files: ' + (data.error || 'Unknown'));
+                }
+            })
+            .catch(err => {
+                loadingEl.style.display = 'none';
+                console.error(err);
+                alert('Network error loading files');
+            });
+    }
+
+    function renderFiles(files) {
+        fileListEl.innerHTML = '';
+        if (files.length === 0) {
+            fileListEl.innerHTML = '<div style="padding:20px; text-align:center; grid-column: 1/-1; color:#999;">No files found.</div>';
+            return;
+        }
+
+        files.forEach(file => {
+            const item = document.createElement('div');
+            item.className = 'fm-item';
+            item.title = file.key;
+            
+            const img = document.createElement('img');
+            img.src = file.url;
+            img.loading = 'lazy';
+            
+            const name = document.createElement('div');
+            name.className = 'fm-item-name';
+            name.textContent = file.key.split('/').pop(); // Show filename only
+            
+            const actions = document.createElement('div');
+            actions.className = 'fm-item-actions';
+            
+            const delBtn = document.createElement('button');
+            delBtn.className = 'btn-delete';
+            delBtn.innerHTML = '&times;';
+            delBtn.title = 'Delete';
+            delBtn.onclick = (e) => {
+                e.stopPropagation();
+                deleteFile(file.key);
+            };
+            
+            actions.appendChild(delBtn);
+            item.appendChild(img);
+            item.appendChild(name);
+            item.appendChild(actions);
+
+            item.onclick = () => {
+                // Highlight selection
+                document.querySelectorAll('.fm-item').forEach(el => el.classList.remove('selected'));
+                item.classList.add('selected');
+                
+                // Return to parent
+                if (window.parent && window.parent.onFileManagerSelect) {
+                    window.parent.onFileManagerSelect(file.url);
+                }
+            };
+
+            fileListEl.appendChild(item);
+        });
+    }
+
+    function deleteFile(key) {
+        if (!confirm('Are you sure you want to delete this file?')) return;
+        
+        loadingEl.style.display = 'flex';
+        fetch('/admin/file-manager/delete?key=' + encodeURIComponent(key))
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    loadFiles(); // Reload
+                } else {
+                    alert('Error deleting: ' + data.error);
+                    loadingEl.style.display = 'none';
+                }
+            })
+            .catch(err => {
+                loadingEl.style.display = 'none';
+                alert('Network error deleting file');
+            });
+    }
+
+    uploadInput.addEventListener('change', function() {
+        if (this.files.length === 0) return;
+        
+        const file = this.files[0];
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        uploadStatus.textContent = 'Uploading...';
+        loadingEl.style.display = 'flex';
+        
+        fetch('/admin/file-manager/upload', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            uploadStatus.textContent = '';
+            if (data.success) {
+                loadFiles(); // Reload list
+            } else {
+                alert('Upload failed: ' + data.error);
+                loadingEl.style.display = 'none';
+            }
+        })
+        .catch(err => {
+            uploadStatus.textContent = '';
+            loadingEl.style.display = 'none';
+            alert('Upload error');
+        });
+        
+        // Reset input
+        this.value = '';
+    });
+
+    // Initial load
+    loadFiles();
+
+</script>
+</body>
+</html>
