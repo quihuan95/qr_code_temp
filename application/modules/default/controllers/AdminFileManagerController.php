@@ -18,13 +18,17 @@ class AdminFileManagerController extends Louis_Controller_Action
 
     private function initS3()
     {
-        $config = require APPLICATION_PATH . '/configs/s3_config.php';
-        
-        // Use default values if config is missing (safety check)
-        $this->bucket = isset($config['bucket']) ? $config['bucket'] : 'your-bucket-name';
-        $this->publicDomain = isset($config['public_domain']) ? $config['public_domain'] : '';
-
         try {
+            $configPath = APPLICATION_PATH . '/configs/s3_config.php';
+            if (!file_exists($configPath)) {
+                throw new Exception("Config file not found: " . $configPath);
+            }
+            $config = require $configPath;
+            
+            // Use default values if config is missing (safety check)
+            $this->bucket = isset($config['bucket']) ? $config['bucket'] : 'your-bucket-name';
+            $this->publicDomain = isset($config['public_domain']) ? $config['public_domain'] : '';
+
             $this->s3 = new S3Client([
                 'version' => $config['version'],
                 'region'  => $config['region'],
@@ -35,7 +39,8 @@ class AdminFileManagerController extends Louis_Controller_Action
                 'suppress_php_deprecation_warning' => true, 
             ]);
         } catch (Exception $e) {
-           // Log error or handle it
+            // DIRECTLY SHOW ERROR FOR DEBUGGING
+            die("FileManager Init Error: " . $e->getMessage()); 
         }
     }
 
