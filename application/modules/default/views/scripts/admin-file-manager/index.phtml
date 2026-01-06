@@ -4,242 +4,671 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>File Manager</title>
-    <!-- Simple styling for the modal content -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { font-family: sans-serif; padding: 20px; background: #fff; }
-        .fm-toolbar { margin-bottom: 20px; display: flex; gap: 10px; align-items: center; }
-        .fm-grid { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); 
-            gap: 15px; 
-            max-height: 400px; 
-            overflow-y: auto; 
-            border: 1px solid #ddd;
-            padding: 10px;
-            border-radius: 4px;
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --border-color: #e0e0e0;
+            --bg-color: #f9f9f9;
+            --sidebar-width: 250px;
+            --header-height: 50px;
         }
-        .fm-item { 
-            border: 1px solid #eee; 
-            border-radius: 4px; 
-            padding: 5px; 
-            text-align: center; 
-            position: relative;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .fm-item:hover { background-color: #f0f8ff; border-color: #b0d4f1; }
-        .fm-item img { 
-            width: 100%; 
-            height: 100px; 
-            object-fit: contain; /* Don't crop, show full image */
-            background-color: #fafafa;
-            border-radius: 2px;
-        }
-        .fm-item-name { 
-            font-size: 11px; 
-            margin-top: 5px; 
-            white-space: nowrap; 
-            overflow: hidden; 
-            text-overflow: ellipsis; 
-            color: #555;
-        }
-        .fm-item-actions {
-            position: absolute;
-            top: 5px;
-            right: 5px;
-            display: none;
-        }
-        .fm-item:hover .fm-item-actions { display: block; }
-        .btn-delete { 
-            background: #ff4d4d; 
-            color: white; 
-            border: none; 
-            border-radius: 50%; 
-            width: 20px; 
-            height: 20px; 
-            font-size: 12px; 
-            cursor: pointer; 
-            line-height: 20px;
-            text-align: center;
-        }
-        .upload-input { display: none; }
-        .btn-upload {
-            background-color: #4CAF50;
-            color: white;
-            padding: 8px 15px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            display: inline-block;
-        }
-        .btn-upload:hover { background-color: #45a049; }
-        .loading-overlay {
-            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(255,255,255,0.7);
-            display: flex; justify-content: center; align-items: center;
-            display: none;
+        body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; background: white; }
+        
+        /* Layout */
+        .fm-container { display: flex; flex: 1; overflow: hidden; }
+        .fm-sidebar { width: var(--sidebar-width); background: #f0f3f4; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .fm-main { flex: 1; display: flex; flex-direction: column; background: #fff; position: relative; }
+        
+        /* Toolbar */
+        .fm-toolbar { 
+            height: var(--header-height); 
+            border-bottom: 1px solid var(--border-color); 
+            padding: 0 15px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between;
+            background: #fff;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
             z-index: 10;
         }
-        .selected { border: 2px solid #2196F3; background-color: #e3f2fd; }
+        .fm-toolbar-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+        .fm-toolbar-right { display: flex; align-items: center; gap: 10px; }
+        
+        .btn { 
+            padding: 6px 12px; 
+            border: 1px solid #ccc; 
+            background: #fff; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+            color: #444;
+        }
+        .btn:hover { background: #f5f5f5; border-color: #bbb; }
+        .btn-primary { background: var(--accent-color); color: white; border-color: var(--accent-color); }
+        .btn-primary:hover { background: #2980b9; border-color: #2980b9; }
+        
+        .fm-search { position: relative; }
+        .fm-search input { 
+            padding: 6px 30px 6px 10px; 
+            border: 1px solid #ddd; 
+            border-radius: 20px; 
+            font-size: 13px;
+            width: 200px;
+            outline: none;
+            transition: width 0.3s;
+        }
+        .fm-search input:focus { border-color: var(--accent-color); width: 250px; }
+        .fm-search i { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #999; pointer-events: none; }
+
+        /* Breadcrumbs */
+        .fm-breadcrumbs { 
+            padding: 10px 15px; 
+            background: #fff; 
+            border-bottom: 1px solid #f0f0f0; 
+            font-size: 13px; 
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .breadcrumb-item { cursor: pointer; color: var(--accent-color); text-decoration: none; }
+        .breadcrumb-item:hover { text-decoration: underline; }
+        .breadcrumb-sep { color: #999; font-size: 10px; }
+        .breadcrumb-current { color: #333; font-weight: 500; }
+
+        /* Sidebar Tree */
+        .fm-tree { padding: 10px; overflow-y: auto; flex: 1; }
+        .tree-item { 
+            padding: 6px 10px; 
+            cursor: pointer; 
+            border-radius: 4px; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            color: #444;
+            font-size: 14px;
+        }
+        .tree-item:hover { background: #e1e8ed; }
+        .tree-item.active { background: #d0e1f5; color: #2c3e50; font-weight: 500; }
+        .tree-item i { color: #f39c12; width: 16px; text-align: center; }
+
+        /* Grid View */
+        .fm-content-wrapper { flex: 1; overflow-y: auto; padding: 15px; position: relative; }
+        .fm-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); 
+            gap: 15px; 
+        }
+        
+        /* List View (Optional toggle) */
+        .fm-grid.list-view { grid-template-columns: 1fr; gap: 5px; }
+        .fm-grid.list-view .fm-item { display: flex; align-items: center; text-align: left; height: 40px; padding: 0 10px; }
+        .fm-grid.list-view .fm-item img { width: 24px; height: 24px; margin-right: 10px; margin-bottom: 0; }
+        .fm-grid.list-view .fm-item-name { margin-top: 0; flex: 1; }
+
+        .fm-item { 
+            border: 1px solid transparent; 
+            border-radius: 6px; 
+            padding: 10px; 
+            text-align: center; 
+            cursor: pointer; 
+            transition: all 0.2s;
+            background: #fff;
+            position: relative;
+        }
+        .fm-item:hover { background-color: #f0f8ff; border-color: #b0d4f1; }
+        .fm-item.selected { background-color: #e3f2fd; border-color: var(--accent-color); }
+        
+        .fm-item-icon { 
+            width: 100%; 
+            height: 90px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            margin-bottom: 8px;
+            font-size: 48px;
+            color: #f39c12;
+        }
+        .fm-item img { 
+            max-width: 100%; 
+            max-height: 90px; 
+            object-fit: contain; 
+            border-radius: 4px; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .fm-item-name { 
+            font-size: 12px; 
+            color: #444; 
+            word-break: break-all; 
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .fm-empty { text-align: center; color: #999; margin-top: 50px; width: 100%; grid-column: 1/-1; }
+        
+        /* Drag Overlay */
+        .drag-overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(52, 152, 219, 0.1);
+            border: 3px dashed var(--accent-color);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            color: var(--accent-color);
+            pointer-events: none; /* Let events pass for drop logic logic */
+        }
+        .fm-content-wrapper.drag-over .drag-overlay { display: flex; }
+
+        /* Context Menu */
+        .context-menu {
+            position: absolute;
+            background: #fff;
+            border: 1px solid #ccc;
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+            border-radius: 4px;
+            padding: 5px 0;
+            z-index: 1000;
+            display: none;
+            min-width: 150px;
+        }
+        .context-menu-item {
+            padding: 8px 15px;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #333;
+        }
+        .context-menu-item:hover { background: #f5f5f5; }
+        .context-menu-item.danger { color: #e74c3c; }
+        .context-menu-divider { height: 1px; background: #eee; margin: 4px 0; }
+
+        /* Loading */
+        .loading-spinner {
+            display: flex; justify-content: center; padding: 20px; grid-column: 1/-1;
+        }
+        .spinner {
+            width: 30px; height: 30px; border: 3px solid #f3f3f3; border-top: 3px solid var(--accent-color);
+            border-radius: 50%; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        #upload-status { font-size: 12px; margin-right: 15px; color: #666; }
     </style>
 </head>
 <body>
 
     <div class="fm-toolbar">
-        <label for="fm-upload-file" class="btn-upload">
-            <i class="fa fa-upload"></i> Upload Image
-        </label>
-        <input type="file" id="fm-upload-file" class="upload-input" accept="image/*">
-        <span id="upload-status" style="font-size: 12px; color: #666; margin-left: 10px;"></span>
+        <div class="fm-toolbar-left">
+            <button class="btn btn-primary" id="btn-upload-trigger">
+                <i class="fas fa-cloud-upload-alt"></i> Upload
+            </button>
+            <button class="btn" id="btn-create-folder">
+                <i class="fas fa-folder-plus"></i> New Folder
+            </button>
+            <button class="btn" id="btn-refresh" title="Refresh">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+            <span id="upload-status"></span>
+        </div>
+        <div class="fm-toolbar-right">
+            <div class="fm-search">
+                <input type="text" id="fm-search-input" placeholder="Search files...">
+                <i class="fas fa-search"></i>
+            </div>
+            <button class="btn" id="btn-view-toggle" title="Toggle View">
+                <i class="fas fa-list"></i>
+            </button>
+        </div>
     </div>
 
-    <div class="fm-grid" id="fm-file-list">
-        <!-- Files will be loaded here -->
+    <div class="fm-breadcrumbs" id="fm-breadcrumbs">
+        <!-- Breadcrumbs injected here -->
     </div>
 
-    <div class="loading-overlay" id="fm-loading">
-        <span>Loading...</span>
+    <div class="fm-container">
+        <div class="fm-sidebar">
+            <div class="fm-tree" id="fm-folder-tree">
+                <!-- Tree items injected here -->
+                <div class="tree-item active" data-path="qrcode/">
+                    <i class="fas fa-folder-open"></i> Root
+                </div>
+            </div>
+        </div>
+
+        <div class="fm-main">
+            <div class="fm-content-wrapper" id="fm-drop-zone">
+                <div class="drag-overlay">
+                    <i class="fas fa-cloud-upload-alt"></i> &nbsp; Drop files here
+                </div>
+                <div class="fm-grid" id="fm-file-grid">
+                    <!-- Files injected here -->
+                </div>
+                <div id="fm-sentinel" style="height: 20px; width: 100%;"></div>
+                <div class="loading-spinner" id="fm-loader" style="display:none;">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Input for Upload -->
+    <input type="file" id="fm-upload-input" multiple style="display:none">
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="context-menu">
+        <div class="context-menu-item" id="ctx-open">
+            <i class="fas fa-external-link-alt"></i> Open
+        </div>
+        <div class="context-menu-item" id="ctx-rename">
+            <i class="fas fa-edit"></i> Rename
+        </div>
+        <div class="context-menu-item" id="ctx-copy-url">
+            <i class="fas fa-link"></i> Copy URL
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item danger" id="ctx-delete">
+            <i class="fas fa-trash-alt"></i> Delete
+        </div>
     </div>
 
 <script>
-    const fileListEl = document.getElementById('fm-file-list');
-    const loadingEl = document.getElementById('fm-loading');
-    const uploadInput = document.getElementById('fm-upload-file');
-    const uploadStatus = document.getElementById('upload-status');
-    let onFileSelectCallback = null;
+    // State
+    let currentFolder = 'qrcode/';
+    let nextToken = null;
+    let isLoading = false;
+    let viewMode = 'grid'; // grid or list
+    let selectedItem = null;
+    let searchTimeout = null;
 
-    // Expose a function to be called by parent window to set the callback
-    window.setFileSelectCallback = function(callback) {
-        onFileSelectCallback = callback;
-    };
+    // Elements
+    const gridEl = document.getElementById('fm-file-grid');
+    const treeEl = document.getElementById('fm-folder-tree');
+    const breadcrumbsEl = document.getElementById('fm-breadcrumbs');
+    const loaderEl = document.getElementById('fm-loader');
+    const sentinelEl = document.getElementById('fm-sentinel');
+    const searchInput = document.getElementById('fm-search-input');
+    const uploadInput = document.getElementById('fm-upload-input');
+    const dropZone = document.getElementById('fm-drop-zone');
+    const contextMenu = document.getElementById('context-menu');
 
-    function loadFiles() {
-        loadingEl.style.display = 'flex';
-        fetch('/admin/file-manager/list')
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+        loadFiles(currentFolder);
+        setupIntersectionObserver();
+    });
+
+    // --- Core Logic ---
+
+    function loadFiles(folder, token = null, append = false) {
+        if (isLoading) return;
+        isLoading = true;
+        if (!append) {
+            gridEl.innerHTML = '';
+            nextToken = null;
+        }
+        loaderEl.style.display = 'flex';
+        
+        currentFolder = folder;
+        updateBreadcrumbs();
+        updateSidebarActive();
+
+        const search = searchInput.value.trim();
+        let url = `/admin/file-manager/list?folder=${encodeURIComponent(folder)}`;
+        if (token) url += `&next_token=${encodeURIComponent(token)}`;
+        if (search) url += `&search=${encodeURIComponent(search)}`;
+
+        fetch(url)
             .then(res => res.json())
             .then(data => {
-                loadingEl.style.display = 'none';
+                isLoading = false;
+                loaderEl.style.display = 'none';
+                
                 if (data.success) {
-                    renderFiles(data.files);
+                    nextToken = data.next_token;
+                    
+                    if (!append && data.folders.length === 0 && data.files.length === 0) {
+                        gridEl.innerHTML = '<div class="fm-empty"><i class="far fa-folder-open" style="font-size:40px; margin-bottom:10px;"></i><br>Folder is empty</div>';
+                        return;
+                    }
+
+                    // Render Folders (only if not appending, usually folders come first page)
+                    // Note: S3 pagination separates folders (CommonPrefixes) and files. 
+                    // Usually folders are returned in the first response if we don't paginate properly across them,
+                    // but S3 might return them in chunks too. For now handling them as they come.
+                    if (data.folders) {
+                         data.folders.forEach(renderFolderItem);
+                    }
+
+                    // Render Files
+                    if (data.files) {
+                        data.files.forEach(renderFileItem);
+                    }
                 } else {
-                    alert('Error loading files: ' + (data.error || 'Unknown'));
+                    alert('Error: ' + data.error);
                 }
             })
             .catch(err => {
-                loadingEl.style.display = 'none';
+                isLoading = false;
                 console.error(err);
-                alert('Network error loading files');
+                loaderEl.style.display = 'none';
             });
     }
 
-    function renderFiles(files) {
-        fileListEl.innerHTML = '';
-        if (files.length === 0) {
-            fileListEl.innerHTML = '<div style="padding:20px; text-align:center; grid-column: 1/-1; color:#999;">No files found.</div>';
-            return;
+    function renderFolderItem(folder) {
+        const item = document.createElement('div');
+        item.className = 'fm-item';
+        item.dataset.path = folder.key;
+        item.dataset.type = 'folder';
+        item.innerHTML = `
+            <div class="fm-item-icon"><i class="fas fa-folder"></i></div>
+            <div class="fm-item-name">${folder.name}</div>
+        `;
+        item.onclick = (e) => {
+            // e.stopPropagation(); // Allow selection logic
+            selectItem(item);
+        };
+        item.ondblclick = () => {
+             loadFiles(folder.key);
+        };
+        item.oncontextmenu = (e) => showContextMenu(e, item, 'folder');
+        gridEl.appendChild(item);
+    }
+
+    function renderFileItem(file) {
+        const item = document.createElement('div');
+        item.className = 'fm-item';
+        item.title = file.name;
+        item.dataset.key = file.key;
+        item.dataset.url = file.url;
+        item.dataset.name = file.name;
+        item.dataset.type = 'file';
+        
+        let preview = '';
+        if (file.is_image) {
+            preview = `<img src="${file.url}" loading="lazy">`;
+        } else {
+            preview = `<div class="fm-item-icon"><i class="far fa-file"></i></div>`;
         }
 
-        files.forEach(file => {
-            const item = document.createElement('div');
-            item.className = 'fm-item';
-            item.title = file.key;
-            
-            const img = document.createElement('img');
-            img.src = file.url;
-            img.loading = 'lazy';
-            
-            const name = document.createElement('div');
-            name.className = 'fm-item-name';
-            name.textContent = file.key.split('/').pop(); // Show filename only
-            
-            const actions = document.createElement('div');
-            actions.className = 'fm-item-actions';
-            
-            const delBtn = document.createElement('button');
-            delBtn.className = 'btn-delete';
-            delBtn.innerHTML = '&times;';
-            delBtn.title = 'Delete';
-            delBtn.onclick = (e) => {
-                e.stopPropagation();
-                deleteFile(file.key);
-            };
-            
-            actions.appendChild(delBtn);
-            item.appendChild(img);
-            item.appendChild(name);
-            item.appendChild(actions);
+        item.innerHTML = `
+            ${preview}
+            <div class="fm-item-name">${file.name}</div>
+        `;
+        item.onclick = () => {
+            selectItem(item);
+            // If parent listener exists
+            if (window.parent && window.parent.onFileManagerSelect) {
+                 window.parent.onFileManagerSelect(file.url);
+            }
+        };
+        item.ondblclick = () => {
+            // Optional: Preview or Open
+            window.open(file.url, '_blank');
+        };
+        item.oncontextmenu = (e) => showContextMenu(e, item, 'file');
+        gridEl.appendChild(item);
+    }
 
-            item.onclick = () => {
-                // Highlight selection
-                document.querySelectorAll('.fm-item').forEach(el => el.classList.remove('selected'));
-                item.classList.add('selected');
-                
-                // Return to parent
-                if (window.parent && window.parent.onFileManagerSelect) {
-                    window.parent.onFileManagerSelect(file.url);
-                }
-            };
-
-            fileListEl.appendChild(item);
+    function updateBreadcrumbs() {
+        // e.g. qrcode/sub/folder/ -> ['qrcode', 'sub', 'folder']
+        const parts = currentFolder.split('/').filter(p => p);
+        breadcrumbsEl.innerHTML = '';
+        
+        let pathAccum = '';
+        parts.forEach((part, index) => {
+            pathAccum += part + '/';
+            const isLast = index === parts.length - 1;
+            
+            const span = document.createElement('span');
+            span.innerHTML = `<span class="${isLast ? 'breadcrumb-current' : 'breadcrumb-item'}">${part}</span>`;
+            
+            if (!isLast) {
+                span.querySelector('.breadcrumb-item').onclick = () => loadFiles(pathAccum); // Capture current path
+                const sep = document.createElement('span');
+                sep.className = 'breadcrumb-sep';
+                sep.innerHTML = '<i class="fas fa-chevron-right"></i>';
+                breadcrumbsEl.appendChild(span);
+                breadcrumbsEl.appendChild(sep);
+            } else {
+                breadcrumbsEl.appendChild(span);
+            }
         });
     }
 
-    function deleteFile(key) {
-        if (!confirm('Are you sure you want to delete this file?')) return;
-        
-        loadingEl.style.display = 'flex';
-        fetch('/admin/file-manager/delete?key=' + encodeURIComponent(key))
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    loadFiles(); // Reload
-                } else {
-                    alert('Error deleting: ' + data.error);
-                    loadingEl.style.display = 'none';
-                }
-            })
-            .catch(err => {
-                loadingEl.style.display = 'none';
-                alert('Network error deleting file');
-            });
+    function updateSidebarActive() {
+        // Simple mock for now: remove active from all, add to root if root
+        document.querySelectorAll('.tree-item').forEach(el => el.classList.remove('active'));
+        // If we had a full tree, we'd select by data-path
+        const root = document.querySelector('.tree-item[data-path="qrcode/"]');
+        if (currentFolder === 'qrcode/' && root) root.classList.add('active');
     }
 
-    uploadInput.addEventListener('change', function() {
-        if (this.files.length === 0) return;
+    // --- Infinite Scroll ---
+    function setupIntersectionObserver() {
+        const observer = new IntersectionObserver(entries => {
+            if (entries[0].isIntersecting && nextToken && !isLoading) {
+                loadFiles(currentFolder, nextToken, true);
+            }
+        }, { rootMargin: '100px' });
+        observer.observe(sentinelEl);
+    }
+
+    // --- Actions ---
+
+    function createFolder() {
+        const name = prompt("Enter folder name:");
+        if (!name) return;
         
-        const file = this.files[0];
-        const formData = new FormData();
-        formData.append('file', file);
-        
-        uploadStatus.textContent = 'Uploading...';
-        loadingEl.style.display = 'flex';
-        
-        fetch('/admin/file-manager/upload', {
+        fetch('/admin/file-manager/create-folder', {
             method: 'POST',
-            body: formData
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: `parent=${encodeURIComponent(currentFolder)}&name=${encodeURIComponent(name)}`
         })
         .then(res => res.json())
         .then(data => {
-            uploadStatus.textContent = '';
             if (data.success) {
-                loadFiles(); // Reload list
+                loadFiles(currentFolder); // Refresh
             } else {
-                alert('Upload failed: ' + data.error);
-                loadingEl.style.display = 'none';
+                alert('Error creating folder: ' + data.error);
             }
-        })
-        .catch(err => {
-            uploadStatus.textContent = '';
-            loadingEl.style.display = 'none';
-            alert('Upload error');
         });
+    }
+
+    document.getElementById('btn-create-folder').onclick = createFolder;
+
+    document.getElementById('btn-upload-trigger').onclick = () => uploadInput.click();
+    
+    uploadInput.onchange = (e) => {
+        handleUpload(e.target.files);
+        uploadInput.value = ''; // Reset
+    };
+
+    function handleUpload(files) {
+        if (!files.length) return;
         
-        // Reset input
-        this.value = '';
+        const statusEl = document.getElementById('upload-status');
+        statusEl.textContent = `Uploading ${files.length} files...`;
+        
+        // Simple sequential upload (could be parallel)
+        let completed = 0;
+        
+        const uploadNext = (idx) => {
+            if (idx >= files.length) {
+                statusEl.textContent = 'Upload complete!';
+                setTimeout(() => statusEl.textContent = '', 2000);
+                loadFiles(currentFolder);
+                return;
+            }
+            
+            const file = files[idx];
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('folder', currentFolder);
+            
+            fetch('/admin/file-manager/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) alert(`Failed to upload ${file.name}: ${data.error}`);
+                completed++;
+                statusEl.textContent = `Uploaded ${completed}/${files.length}`;
+                uploadNext(idx + 1);
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Network error uploading ' + file.name);
+                uploadNext(idx + 1);
+            });
+        };
+        
+        uploadNext(0);
+    }
+
+    // --- Drag & Drop ---
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        // Prevent flickering when dragging over child elements
+        if (e.currentTarget.contains(e.relatedTarget)) return; 
+        dropZone.classList.remove('drag-over');
+    });
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        if (e.dataTransfer.files.length) {
+            handleUpload(e.dataTransfer.files);
+        }
     });
 
-    // Initial load
-    loadFiles();
+    // --- Search ---
+    searchInput.addEventListener('input', (e) => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            loadFiles(currentFolder); // Will pick up query from input
+        }, 500);
+    });
+
+    // --- View Toggle ---
+    document.getElementById('btn-view-toggle').onclick = () => {
+        viewMode = viewMode === 'grid' ? 'list' : 'grid';
+        if (viewMode === 'list') {
+            gridEl.classList.add('list-view');
+            document.getElementById('btn-view-toggle').innerHTML = '<i class="fas fa-th-large"></i>';
+        } else {
+            gridEl.classList.remove('list-view');
+            document.getElementById('btn-view-toggle').innerHTML = '<i class="fas fa-list"></i>';
+        }
+    };
+    
+    document.getElementById('btn-refresh').onclick = () => loadFiles(currentFolder);
+
+    // --- Context Menu ---
+    function showContextMenu(e, item, type) {
+        e.preventDefault();
+        selectedItem = item;
+        selectItem(item);
+        
+        const x = e.pageX;
+        const y = e.pageY;
+        
+        contextMenu.style.left = `${x}px`;
+        contextMenu.style.top = `${y}px`;
+        contextMenu.style.display = 'block';
+        
+        // Setup Actions
+        const ctxOpen = document.getElementById('ctx-open');
+        const ctxRename = document.getElementById('ctx-rename');
+        const ctxDelete = document.getElementById('ctx-delete');
+        const ctxCopy = document.getElementById('ctx-copy-url');
+
+        ctxRename.style.display = type === 'folder' ? 'none' : 'flex'; // Disable folder rename for now
+        ctxCopy.style.display = type === 'folder' ? 'none' : 'flex';
+        
+        ctxOpen.onclick = () => {
+            if (type === 'folder') loadFiles(item.dataset.path);
+            else window.open(item.dataset.url, '_blank');
+            hideContextMenu();
+        };
+        
+        ctxRename.onclick = () => {
+            hideContextMenu();
+            const newName = prompt("Rename to:", item.dataset.name);
+            if (newName && newName !== item.dataset.name) {
+                renameItem(item.dataset.key, newName);
+            }
+        };
+        
+        ctxDelete.onclick = () => {
+            hideContextMenu();
+            if (confirm(`Are you sure you want to delete this ${type}?`)) {
+                deleteItem(item.dataset.key); // folder path or file key
+            }
+        };
+        
+        ctxCopy.onclick = () => {
+             hideContextMenu();
+             navigator.clipboard.writeText(item.dataset.url);
+             alert('URL copied to clipboard');
+        };
+    }
+
+    function selectItem(item) {
+        document.querySelectorAll('.fm-item').forEach(el => el.classList.remove('selected'));
+        item.classList.add('selected');
+        selectedItem = item;
+    }
+
+    function hideContextMenu() {
+        contextMenu.style.display = 'none';
+        selectedItem = null;
+    }
+    
+    document.addEventListener('click', (e) => {
+        if (!contextMenu.contains(e.target)) hideContextMenu();
+    });
+
+    function renameItem(key, newName) {
+        fetch('/admin/file-manager/rename', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: `key=${encodeURIComponent(key)}&name=${encodeURIComponent(newName)}`
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) loadFiles(currentFolder);
+            else alert('Rename failed: ' + data.error);
+        });
+    }
+
+    function deleteItem(key) {
+        fetch('/admin/file-manager/delete?key=' + encodeURIComponent(key))
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) loadFiles(currentFolder);
+                else alert('Delete failed: ' + data.error);
+            });
+    }
+
+    // Sidebar Root Click
+    document.querySelector('.tree-item[data-path="qrcode/"]').onclick = () => loadFiles('qrcode/');
 
 </script>
 </body>
