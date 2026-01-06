@@ -66,10 +66,7 @@ p{
 }
 .main-w3l {
     position: absolute;
-    top: 5%;
-	width: 60%;
     margin: 0 auto;
-	left: 19%;
 }
 h1.logo-w3  {
     font-size: 3em;
@@ -356,6 +353,9 @@ select:hover {
 	.w3layouts-main {
 		width: 57%;
 	}	
+	.w3layouts-main{
+		width: 100% !important;
+	}
 	input[type="text"], input[type="email"], input[type="password"] {
 		width: 73%;
 	}
@@ -363,7 +363,10 @@ select:hover {
 @media(max-width: 800px){
 	.main-w3l {
 		width: 91%;
-		left: 4.5%;
+		left: 0px;
+	}
+	.w3layouts-main{
+		width: 70% !important;
 	}
 	h1.logo-w3 {
 		font-size: 2.4em;
@@ -371,6 +374,9 @@ select:hover {
 	}
 	.w3layouts-main {
 		width: 53%;
+	}
+	input[type="text"], input[type="email"], input[type="password"]{
+		width: 70% !important;
 	}
 }
 @media(max-width: 768px){

@@ -1,14 +1,17 @@
 <?php if($this->loginMessage) { ?>
-<p style="color: #fff;margin-bottom: 15px;"><?php echo $this->loginMessage?></p>
-<?php }
+<p id="login-error-msg" style="color: #fff;margin-bottom: 15px;"><?php echo $this->loginMessage?></p>
+<?php } else { ?>
+<p id="login-error-msg" style="color: #fff;margin-bottom: 15px; display: none;"></p>
+<?php } ?>
+<?php
 //echo $this->form;
 ?>
-<form enctype="application/x-www-form-urlencoded" method="post" action="/admin/user/login">
+<form id="login-form" enctype="application/x-www-form-urlencoded" method="post" action="/admin/user/login">
 	<input type="hidden" name="id" value="" id="id">
 												<fieldset>
                                                     <label class="block clearfix">
 														<span class="block input-icon input-icon-right">
-														<select style="background: #3b5998;border: none;width: 100%;border-radius: 5px;padding: 15px;color: initial;font-size: 16px;color: #fff;" class="form-control" name="eventlist" id="eventlist">
+														<select class="form-control" name="eventlist" id="eventlist">
 														<option value="0">Chọn hội nghị</option>
 														<?php if (count($this->events) > 0) {?>
                                                             <?php
@@ -36,9 +39,42 @@
 													<div class="space"></div>
 
 													<div class="clearfix">
-		<input type="submit" class="width-35 pull-right btn btn-sm btn-primary" name="submit" id="submit"/>
+		<input type="submit" value="Đăng nhập" name="submit" id="submit"/>
 													</div>
 
 													<div class="space-4"></div>
 												</fieldset>
 											</form>
+
+<script type="text/javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        var form = document.getElementById('login-form');
+        var errorMsg = document.getElementById('login-error-msg');
+        
+        form.addEventListener('submit', function(e) {
+            var eventList = document.getElementById('eventlist').value;
+            var username = document.getElementById('username').value.trim();
+            var password = document.getElementById('password').value.trim();
+            var errors = [];
+
+            if (eventList == "0") {
+                errors.push("Vui lòng chọn hội nghị.");
+            }
+            if (username === "") {
+                errors.push("Vui lòng nhập Username.");
+            }
+            if (password === "") {
+                errors.push("Vui lòng nhập Password.");
+            }
+
+            if (errors.length > 0) {
+                e.preventDefault(); // Ngăn form submit
+                errorMsg.innerHTML = errors.join("<br>");
+                errorMsg.style.display = 'block';
+                return false;
+            }
+            
+            // Nếu không có lỗi, form sẽ tự động submit
+        });
+    });
+</script>
