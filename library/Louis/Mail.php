@@ -80,7 +80,7 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 		return $result;
 	}
 
-	public function sendViaApi($to, $mailParams, $message, $options)
+	public function sendViaApi($to, $mailParams, $message, $options, $attachments = null)
 	{
 		$curl_url = '';
 		$payload = array(
@@ -94,6 +94,28 @@ class Louis_Mail extends Zend_Controller_Plugin_Abstract
 			'addBcc' => $this->parseEmailList($options['emailBCC']),
 			'template' => $message
 		);
+
+		if ($attachments && is_array($attachments)) {
+			// Lấy cdnUrl từ mảng attachments
+			$attachmentFiles = [];
+			foreach ($attachments as $attachment) {
+				if (isset($attachment['cdnUrl'])) {
+					$attachmentFiles[] = [
+						'cdnUrl' => $attachment['cdnUrl'],
+						'downloadUrl' => $attachment['downloadUrl'],
+						'name' => isset($attachment['name']) ? $attachment['name'] : 'file',
+						'mimeType' => isset($attachment['mimeType']) ? $attachment['mimeType'] : 'application/octet-stream',
+						'size' => isset($attachment['size']) ? $attachment['size'] : 0
+					];
+				}
+			}
+			
+			if (!empty($attachmentFiles)) {
+				$payload['attachments'] = $attachmentFiles;
+				// Log nếu cần
+				error_log("📎 Gửi " . count($attachmentFiles) . " file đính kèm");
+			}
+		}
 
 		if ($options['smtp_config'][1] == 1) {
 			$curl_url = 'https://hoabinhclub.com/api/email/service';

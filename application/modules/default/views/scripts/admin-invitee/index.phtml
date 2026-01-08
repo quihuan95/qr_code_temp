@@ -387,6 +387,20 @@
                                 placeholder="Email1|Tên hiển thị1, email2|Tên hiển thị2">
                         </div>
                         <div class="form-group">
+                            <label for="attachmentFiles">File đính kèm (tùy chọn):</label>
+                            <input type="file" class="form-control" id="attachmentFiles" name="attachmentFiles[]" multiple accept="*/*">
+                            <small class="form-text text-muted">Có thể chọn nhiều file. File sẽ được upload lên CDN server.</small>
+                            <div id="uploadProgress" style="display:none; margin-top: 10px;">
+                                <div class="progress">
+                                    <div class="progress-bar progress-bar-striped active" role="progressbar" style="width: 0%">
+                                        <span class="sr-only">0% Complete</span>
+                                    </div>
+                                </div>
+                                <p id="uploadStatus"></p>
+                            </div>
+                            <div id="uploadedFilesList" style="margin-top: 10px;"></div>
+                        </div>
+                        <div class="form-group">
                             <select onchange="fnLoadContentEmail()" id="emailtmp" name="emailtmp" class="form-control">
                                 <option value="0">Chọn mẫu thư mời</option>
                                 <?php if (count($this->items_email) > 0) { ?>
@@ -581,6 +595,97 @@ $this->headScript()->appendScript($inlineScript); ?>
         return ids.map(id => `<li>- ${id}</li>`).join('');
     }
 
+    async function uploadFilesToSpaces(files) {
+        if (files.length === 0) return [];
+
+        const formData = new FormData();
+        for (let i = 0; i < files.length; i++) {
+            formData.append('files[]', files[i]);
+        }
+
+        // Show progress
+        $('#uploadProgress').show();
+        $('#uploadStatus').text('Đang upload file...');
+
+        try {
+            const response = await $.ajax({
+                type: 'POST',
+                url: '/admin/invitee/upload-attachments',
+                data: formData,
+                processData: false,
+                contentType: false,
+                dataType: 'json',
+                xhr: function() {
+                    const xhr = new window.XMLHttpRequest();
+                    xhr.upload.addEventListener('progress', function(evt) {
+                        if (evt.lengthComputable) {
+                            const percentComplete = Math.round((evt.loaded / evt.total) * 100);
+                            $('.progress-bar').css('width', percentComplete + '%');
+                            $('.progress-bar .sr-only').text(percentComplete + '% Complete');
+                        }
+                    }, false);
+                    return xhr;
+                },
+            });
+
+            console.log('Upload response:', response);
+
+            if (response.success) {
+                $('#uploadStatus').html('<span style="color:green;">✓ Upload thành công ' + response.files.length + ' file</span>');
+
+                // Hiển thị danh sách file đã upload
+                let fileListHtml = '<ul class="list-group">';
+                response.files.forEach(file => {
+                    fileListHtml += `<li class="list-group-item">
+                        <i class="fa fa-file"></i> ${file.name} (${formatFileSize(file.size)})
+                    </li>`;
+                });
+                fileListHtml += '</ul>';
+                $('#uploadedFilesList').html(fileListHtml);
+
+                setTimeout(() => {
+                    $('#uploadProgress').hide();
+                }, 2000);
+
+                return response.files;
+            } else {
+                $('#uploadStatus').html('<span style="color:red;">✗ Upload thất bại: ' + response.message + '</span>');
+                return null;
+            }
+        } catch (error) {
+            console.error('Upload error:', error);
+            console.error('Error status:', error.status);
+            console.error('Error statusText:', error.statusText);
+            console.error('Error responseText:', error.responseText);
+
+            let errorMessage = 'Unknown error';
+            if (error.responseJSON && error.responseJSON.message) {
+                errorMessage = error.responseJSON.message;
+            } else if (error.responseText) {
+                try {
+                    const jsonError = JSON.parse(error.responseText);
+                    errorMessage = jsonError.message || error.statusText;
+                } catch (e) {
+                    // Nếu không parse được JSON, hiển thị text thô (có thể là HTML error)
+                    errorMessage = error.statusText || 'Server error';
+                    console.error('Response text (not JSON):', error.responseText.substring(0, 500));
+                }
+            } else if (error.statusText) {
+                errorMessage = error.statusText;
+            }
+            $('#uploadStatus').html('<span style="color:red;">✗ Upload thất bại: ' + errorMessage + '</span>');
+            return null;
+        }
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    }
+
 
     function submitDetailsForm() {
         $("#formId").submit();
@@ -591,6 +696,18 @@ $this->headScript()->appendScript($inlineScript); ?>
             let smtp = $("#smtp").val();
 
             console.log(smtp);
+
+            // Upload files nếu có
+            let uploadedAttachments = [];
+            const fileInput = document.getElementById('attachmentFiles');
+            if (fileInput.files.length > 0) {
+                uploadedAttachments = await uploadFilesToSpaces(fileInput.files);
+                if (!uploadedAttachments) {
+                    alert('Upload file thất bại. Vui lòng thử lại.');
+                    return;
+                }
+            }
+
             // Lấy danh sách ID và mẫu email
             let idInviteeList = $("#hdIDInvitee").val().trim(); // Danh sách ID
             if (idInviteeList.endsWith(",")) {
@@ -620,6 +737,11 @@ $this->headScript()->appendScript($inlineScript); ?>
                     emailCC: $("#emailCC").val(),
                     emailBCC: $("#emailBCC").val(),
                 };
+
+                // Thêm attachments nếu có
+                if (uploadedAttachments.length > 0) {
+                    params.attachments = JSON.stringify(uploadedAttachments);
+                }
 
                 console.log({
                     params

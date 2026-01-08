@@ -538,6 +538,11 @@ class AdminInviteeController extends Louis_Controller_Action
             // Set up mail parameters
             $mailParams = $this->getMailParameters($emailTemplate->title, $params);
 
+            // Parse attachments nếu có
+            $attachments = null;
+            if (isset($params['attachments'])) {
+                $attachments = json_decode($params['attachments'], true);
+            }
 
 
 
@@ -552,7 +557,8 @@ class AdminInviteeController extends Louis_Controller_Action
                     $emailTemplate,
                     $smtpConfig,
                     $mailParams,
-                    $params
+                    $params,
+                    $attachments
                 );
             }
             $this->_helper->json(array('success' => $success, 'payload' => $this->getInviteeCode($inviteeId)));
@@ -571,7 +577,7 @@ class AdminInviteeController extends Louis_Controller_Action
         ];
     }
 
-    private function processInviteeEmail($inviteeId, $emailTemplate, $smtpConfig, $mailParams, $params)
+    private function processInviteeEmail($inviteeId, $emailTemplate, $smtpConfig, $mailParams, $params, $attachments = null)
     {
         $invitee = $this->getIntiteeByid($inviteeId);
 
@@ -581,7 +587,7 @@ class AdminInviteeController extends Louis_Controller_Action
         $emailContent = $this->prepareEmailContent($emailTemplate, $invitee, $qrCodeUrl);
 
         // Send email
-        $success = $this->sendEmail($smtpConfig, $mailParams, $invitee->email, $emailContent, $params);
+        $success = $this->sendEmail($smtpConfig, $mailParams, $invitee->email, $emailContent, $params, $attachments);
 
         // Log email history
         $this->logEmailHistory($emailTemplate->id, $invitee->id);
@@ -670,7 +676,7 @@ class AdminInviteeController extends Louis_Controller_Action
         ]);
     }
 
-    private function sendEmail($smtpConfig, $mailParams, $recipientEmail, $content, $params)
+    private function sendEmail($smtpConfig, $mailParams, $recipientEmail, $content, $params, $attachments = null)
     {
         $louismail = new Louis_Mail();
 
@@ -689,7 +695,7 @@ class AdminInviteeController extends Louis_Controller_Action
         //     $this->getEmailOptions($params)
         // );
         $params['smtp_config'] = $smtpConfig;
-        return $louismail->sendViaApi(trim($recipientEmail), $mailParams, $content, $params);
+        return $louismail->sendViaApi(trim($recipientEmail), $mailParams, $content, $params, $attachments);
         // return $louismail->sendEmailNoAuth($mailParams['from'], $mailParams['from_name'], trim($recipientEmail), $mailParams['subject'], $content, $params);
         //}
 
@@ -747,6 +753,142 @@ class AdminInviteeController extends Louis_Controller_Action
         }
 
         $this->_helper->json($options);
+    }
+
+    public function uploadAttachmentsAction()
+    {
+        $this->_helper->viewRenderer->setNoRender(true);
+        $this->_helper->layout->disableLayout();
+
+        // Suppress warnings/notices để chỉ output JSON
+        error_reporting(E_ERROR | E_PARSE);
+        ini_set('display_errors', '0');
+
+        // Set JSON header
+        header('Content-Type: application/json');
+
+        try {
+            error_log('=== Upload Attachments Action Started ===');
+            error_log('FILES: ' . print_r($_FILES, true));
+
+            if (empty($_FILES['files'])) {
+                throw new Exception('Không có file nào được tải lên');
+            }
+
+            // Load S3 config
+            $s3Config = include APPLICATION_PATH . '/configs/s3_config.php';
+            error_log('S3 Config loaded: ' . print_r($s3Config, true));
+
+            // Khởi tạo S3 Client
+            $autoloadPath = APPLICATION_PATH . '/../vendor/autoload.php';
+            if (!file_exists($autoloadPath)) {
+                throw new Exception('Vendor autoload not found at: ' . $autoloadPath);
+            }
+            require_once $autoloadPath;
+
+            $s3Client = new Aws\S3\S3Client([
+                'version' => $s3Config['version'],
+                'region' => $s3Config['region'],
+                'endpoint' => $s3Config['endpoint'],
+                'credentials' => [
+                    'key' => $s3Config['credentials']['key'],
+                    'secret' => $s3Config['credentials']['secret'],
+                ],
+                'use_path_style_endpoint' => false,
+            ]);
+
+            error_log('S3 Client initialized successfully');
+
+            $uploadedFiles = [];
+            $files = $_FILES['files'];
+
+            // Xử lý multiple files
+            if (is_array($files['name'])) {
+                for ($i = 0; $i < count($files['name']); $i++) {
+                    if ($files['error'][$i] === UPLOAD_ERR_OK) {
+                        $tmpName = $files['tmp_name'][$i];
+                        $fileName = $files['name'][$i];
+                        $fileSize = $files['size'][$i];
+                        $mimeType = $files['type'][$i];
+
+                        $uploadedFile = $this->uploadToSpaces($s3Client, $s3Config, $tmpName, $fileName, $mimeType);
+                        $uploadedFile['size'] = $fileSize;
+                        $uploadedFiles[] = $uploadedFile;
+                    }
+                }
+            } else {
+                // Single file
+                if ($files['error'] === UPLOAD_ERR_OK) {
+                    $uploadedFile = $this->uploadToSpaces($s3Client, $s3Config, $files['tmp_name'], $files['name'], $files['type']);
+                    $uploadedFile['size'] = $files['size'];
+                    $uploadedFiles[] = $uploadedFile;
+                }
+            }
+
+            error_log('Upload successful. Files count: ' . count($uploadedFiles));
+
+            $response = [
+                'success' => true,
+                'message' => 'Upload thành công',
+                'files' => $uploadedFiles
+            ];
+
+            echo json_encode($response);
+            exit;
+        } catch (Exception $e) {
+            error_log('Upload error: ' . $e->getMessage());
+            error_log('Stack trace: ' . $e->getTraceAsString());
+
+            $response = [
+                'success' => false,
+                'message' => $e->getMessage()
+            ];
+
+            echo json_encode($response);
+            exit;
+        }
+    }
+
+    private function uploadToSpaces($s3Client, $s3Config, $tmpName, $fileName, $mimeType)
+    {
+        try {
+            error_log('Uploading file: ' . $fileName);
+            // Tạo tên file unique
+            $ext = pathinfo($fileName, PATHINFO_EXTENSION);
+            $baseName = pathinfo($fileName, PATHINFO_FILENAME);
+            $uniqueFileName = $baseName . '_' . time() . '_' . uniqid() . '.' . $ext;
+            error_log('Unique filename: ' . $uniqueFileName);
+
+            // Đường dẫn trong bucket
+            $key = 'qrcode/email-attachments/' . date('Y/m/') . $uniqueFileName;
+            error_log('S3 Key: ' . $key);
+
+            // Upload file
+            $result = $s3Client->putObject([
+                'Bucket' => $s3Config['bucket'],
+                'Key' => $key,
+                'SourceFile' => $tmpName,
+                'ContentType' => $mimeType,
+                'ACL' => 'public-read', // File có thể truy cập công khai
+            ]);
+
+            error_log('Upload to S3 successful');
+
+            // Tạo URL
+            $cdnUrl = $s3Config['public_domain'] . '/' . $key;
+            $downloadUrl = $result['ObjectURL'];
+
+            return [
+                'name' => $fileName,
+                'cdnUrl' => $cdnUrl,
+                'downloadUrl' => $downloadUrl,
+                'mimeType' => $mimeType,
+                'key' => $key
+            ];
+        } catch (Exception $e) {
+            error_log('Error uploading to Spaces: ' . $e->getMessage());
+            throw $e;
+        }
     }
 
     public function testAction()

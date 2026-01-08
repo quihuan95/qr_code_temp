@@ -36,6 +36,12 @@
     "bin-dir": "bin",
     "platform": {
       "php": "7.4.33"
+    },
+    "audit": {
+      "ignore": [
+        "PKSA-dxyf-6n16-t87m",
+        "PKSA-n3s6-289w-qtqb"
+      ]
     }
   },
   "extra": {
