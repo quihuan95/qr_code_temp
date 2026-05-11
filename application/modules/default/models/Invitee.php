@@ -3,6 +3,8 @@ class Model_Invitee extends Louis_Db_Table_Abstract
 {
     protected $_name = 'invitee';
     protected $_primary = 'id';
+    protected $_checkinHistoryTable = 'checkin_date';
+    protected $_checkinHistoryColumns = null;
 
     function get_details($options = array())
     {
@@ -235,16 +237,194 @@ class Model_Invitee extends Louis_Db_Table_Abstract
 
     public function update_checkin($v, $id)
     {
-        $_checkin = 0;
-        if ($v == 0) {
-            $_checkin = 1;
+        $id = (int) $id;
+        $inv = $this->get_one($id);
+        if (!$inv) {
+            return;
         }
-        $checkin_update = "update " . $this->_name . " set checkedIn=$_checkin where id = $id";
-        $this->_db->query($checkin_update);
+        if ($v == 0) {
+            $this->recordCheckinStamp($id, (int) $inv->fk_event, 'admin_custom');
+        } else {
+            $this->clearCheckinHistory($id);
+        }
     }
+
     public function update_checkin_all($event_id)
     {
-        $checkin_update = "update " . $this->_name . " set checkedIn=0 where fk_event = $event_id";
+        $event_id = (int) $event_id;
+        $this->resetCheckinsForEvent($event_id);
+        $checkin_update = "update " . $this->_name . " set checkedIn=0, checkin_date=null where fk_event = {$event_id}";
         $this->_db->query($checkin_update);
+    }
+
+    /**
+     * @param int[] $inviteeIds
+     * @return array<int, string[]> keyed by invitee id, values = MySQL datetime strings oldest first
+     */
+    public function fetchCheckinTimesByInviteeIds(array $inviteeIds)
+    {
+        if (empty($inviteeIds)) {
+            return [];
+        }
+        $fkColumn = $this->getCheckinInviteeColumn();
+        $timeColumn = $this->getCheckinTimeColumn();
+        $select = $this->_db->select()
+            ->from($this->_checkinHistoryTable, [$fkColumn, $timeColumn])
+            ->where("{$fkColumn} IN (?)", $inviteeIds)
+            ->order("{$fkColumn} ASC")
+            ->order("{$timeColumn} ASC");
+        $rows = $this->_db->fetchAll($select);
+        $grouped = [];
+        foreach ($rows as $row) {
+            $iid = (int) $row[$fkColumn];
+            $grouped[$iid][] = $row[$timeColumn];
+        }
+        return $grouped;
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $rows
+     * @return array<int, array<string, mixed>>
+     */
+    public function attachCheckinTimesToInviteeRows($rows)
+    {
+        if (!is_array($rows) || empty($rows)) {
+            return is_array($rows) ? $rows : [];
+        }
+        $ids = array_column($rows, 'id');
+        if (empty($ids)) {
+            return $rows;
+        }
+        $map = $this->fetchCheckinTimesByInviteeIds($ids);
+        foreach ($rows as $k => $row) {
+            $iid = isset($row['id']) ? (int) $row['id'] : 0;
+            $rows[$k]['checkin_times'] = isset($map[$iid]) ? $map[$iid] : [];
+        }
+        return $rows;
+    }
+
+    /**
+     * @return string[]
+     */
+    public function getCheckinTimesForInvitee($inviteeId)
+    {
+        $iid = (int) $inviteeId;
+        $map = $this->fetchCheckinTimesByInviteeIds([$iid]);
+        return isset($map[$iid]) ? $map[$iid] : [];
+    }
+
+    public function deleteCheckinRowsForInvitee($inviteeId)
+    {
+        $fkColumn = $this->getCheckinInviteeColumn();
+        return $this->_db->delete($this->_checkinHistoryTable, ["{$fkColumn} = ?" => (int) $inviteeId]);
+    }
+
+    public function resetCheckinsForEvent($eventId)
+    {
+        $eid = (int) $eventId;
+        $fkColumn = $this->getCheckinInviteeColumn();
+        $sql = "DELETE ic FROM {$this->_checkinHistoryTable} ic INNER JOIN {$this->_name} i ON i.id = ic.{$fkColumn} WHERE i.fk_event = {$eid}";
+        $this->_db->query($sql);
+    }
+
+    /**
+     * Records one check-in event; sets invitee.checkedIn=1 and invitee.checkin_date to this stamp (latest).
+     *
+     * @return Zend_Db_Table_Row_Abstract|null
+     */
+    public function recordCheckinStamp($inviteeId, $eventId, $source = 'unknown')
+    {
+        $db = Zend_Db_Table::getDefaultAdapter();
+        $now = date('Y-m-d H:i:s');
+        $iid = (int) $inviteeId;
+        $eid = (int) $eventId;
+        $fkColumn = $this->getCheckinInviteeColumn();
+        $timeColumn = $this->getCheckinTimeColumn();
+        $columns = $this->getCheckinHistoryColumns();
+        $db->beginTransaction();
+        try {
+            $insertData = [
+                $fkColumn => $iid,
+                $timeColumn => $now,
+            ];
+            if (isset($columns['fk_event'])) {
+                $insertData['fk_event'] = $eid;
+            }
+            if (isset($columns['source'])) {
+                $insertData['source'] = $source;
+            }
+            $db->insert($this->_checkinHistoryTable, $insertData);
+            $this->update_where(
+                ['checkedIn' => 1, 'checkin_date' => $now],
+                ['id' => $iid]
+            );
+            $db->commit();
+        } catch (Exception $e) {
+            $db->rollBack();
+            throw $e;
+        }
+
+        return $this->get_one($iid);
+    }
+
+    /**
+     * Removes all stamps and clears invitee check-in flags.
+     *
+     * @return Zend_Db_Table_Row_Abstract|null
+     */
+    public function clearCheckinHistory($inviteeId)
+    {
+        $iid = (int) $inviteeId;
+        $fkColumn = $this->getCheckinInviteeColumn();
+        $db = Zend_Db_Table::getDefaultAdapter();
+        $db->beginTransaction();
+        try {
+            $db->delete($this->_checkinHistoryTable, ["{$fkColumn} = ?" => $iid]);
+            $this->update_where(
+                ['checkedIn' => 0, 'checkin_date' => null],
+                ['id' => $iid]
+            );
+            $db->commit();
+        } catch (Exception $e) {
+            $db->rollBack();
+            throw $e;
+        }
+
+        return $this->get_one($iid);
+    }
+
+    private function getCheckinHistoryColumns()
+    {
+        if (is_array($this->_checkinHistoryColumns)) {
+            return $this->_checkinHistoryColumns;
+        }
+        $columns = [];
+        foreach ((array) $this->_db->describeTable($this->_checkinHistoryTable) as $name => $meta) {
+            $columns[$name] = $meta;
+        }
+        $this->_checkinHistoryColumns = $columns;
+        return $this->_checkinHistoryColumns;
+    }
+
+    private function getCheckinInviteeColumn()
+    {
+        $columns = $this->getCheckinHistoryColumns();
+        foreach (['fk_invitee', 'invitee_id', 'invitee'] as $candidate) {
+            if (isset($columns[$candidate])) {
+                return $candidate;
+            }
+        }
+        throw new Exception("Table {$this->_checkinHistoryTable} missing invitee reference column");
+    }
+
+    private function getCheckinTimeColumn()
+    {
+        $columns = $this->getCheckinHistoryColumns();
+        foreach (['checked_at', 'checkin_date', 'checked_time', 'created_at'] as $candidate) {
+            if (isset($columns[$candidate])) {
+                return $candidate;
+            }
+        }
+        throw new Exception("Table {$this->_checkinHistoryTable} missing checkin datetime column");
     }
 }

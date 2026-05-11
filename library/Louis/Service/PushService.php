@@ -21,10 +21,13 @@ class PushService
         $inviteeUpdate = $invitee->getTable()->get_one($invitee->id);
         $inviteeStats = $invitee->getTable()->getInviteeStats($eventId);
         try {
+            $inviteeArr = $inviteeUpdate->toArray();
+            $inviteeArr['checkin_times'] = (new \Model_Invitee())->getCheckinTimesForInvitee((int) $inviteeUpdate->id);
+
             $this->pusher->trigger('checkin-channel', 'CheckinUpdated', [
                 'id' => $inviteeUpdate->qrcode,
                 'name' => $eventId,
-                'invitee' => $inviteeUpdate->toArray(),
+                'invitee' => $inviteeArr,
                 'inviteeCheckedInTotal' => $inviteeStats['inviteeCheckedInTotal'],
                 'inviteeTotal' => $inviteeStats['inviteeTotal'],
                 'checkedInStatByDelegate' => $inviteeStats['checkedInStatByDelegate'],

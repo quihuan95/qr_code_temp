@@ -87,6 +87,8 @@ class AdminImportController extends Louis_Controller_Action
                 throw new Exception('No invitees found for this event');
             }
 
+            $invitee_list = $mdl_invitee->attachCheckinTimesToInviteeRows($invitee_list);
+
             $PHPExcel = new PHPExcel();
             $PHPExcel = PHPExcel_IOFactory::load(APPLICATION_PATH . '/../source/HN_TMP.xls');
             //"Aala2019-Reg-Excel-VN.xls"
@@ -102,6 +104,8 @@ class AdminImportController extends Louis_Controller_Action
             $TitleExcel = 'HN-' . $event[0]['id'] . '_HBG';
             // Bước 5: Tạo tiêu đề cho sheet hiện tại
             $PHPExcel->getActiveSheet()->setTitle($TitleExcel);
+
+            $PHPExcel->getActiveSheet()->setCellValue('K1', 'Các lần check-in');
 
             $rowNumber = 2;
             $baseFont = array(
@@ -135,7 +139,31 @@ class AdminImportController extends Louis_Controller_Action
                 $delegate = isset($invitee_list[$i]['delegate']) ? $invitee_list[$i]['delegate'] : '';
                 $email = isset($invitee_list[$i]['email']) ? $invitee_list[$i]['email'] : '';
                 $checkedIn = isset($invitee_list[$i]['checkedIn']) ? $invitee_list[$i]['checkedIn'] : 0;
-                $checkIn_date = isset($invitee_list[$i]['checkin_date']) ? date('d/m/Y H:i:s', strtotime($invitee_list[$i]['checkin_date'])) : '';
+
+                $checkIn_date = '';
+                if (!empty($invitee_list[$i]['checkin_date'])) {
+                    $checkInTs = strtotime($invitee_list[$i]['checkin_date']);
+                    if ($checkInTs !== false) {
+                        $checkIn_date = date('d/m/Y H:i:s', $checkInTs);
+                    }
+                }
+
+                $checkIn_all_parts = [];
+                $checkin_times_row = isset($invitee_list[$i]['checkin_times']) && is_array($invitee_list[$i]['checkin_times'])
+                    ? $invitee_list[$i]['checkin_times']
+                    : [];
+                foreach ($checkin_times_row as $_t) {
+                    if ($_t === null || $_t === '') {
+                        continue;
+                    }
+                    $_ts = strtotime($_t);
+                    if ($_ts !== false) {
+                        $checkIn_all_parts[] = date('d/m/Y H:i:s', $_ts);
+                    }
+                }
+                $checkIn_all_dates = !empty($checkIn_all_parts)
+                    ? implode('; ', $checkIn_all_parts)
+                    : $checkIn_date;
 
                 // Xử lý country
                 if (($country == 'VIỆT NAM') || ($country == 'VN') || ($country == 'Việt Nam')) {
@@ -160,10 +188,18 @@ class AdminImportController extends Louis_Controller_Action
                 $PHPExcel->getActiveSheet()->setCellValue('G' . $rowNumber, $delegate); //Loại đại biểu
                 $PHPExcel->getActiveSheet()->setCellValue('H' . $rowNumber, $email); //Email
                 $PHPExcel->getActiveSheet()->setCellValue('I' . $rowNumber, $check_in); //Checkin
-                $PHPExcel->getActiveSheet()->setCellValue('J' . $rowNumber, $checkIn_date); //CheckIn Date
+                $PHPExcel->getActiveSheet()->setCellValue('J' . $rowNumber, $checkIn_date); //Check-in (mốc cuối / cột invitee)
+                $PHPExcel->getActiveSheet()->setCellValue('K' . $rowNumber, $checkIn_all_dates); // Tất cả mốc từ bảng lịch sử
+
                 $rowNumber++;
             }
 
+            $lastDataRow = $rowNumber - 1;
+            if ($lastDataRow >= 2) {
+                $PHPExcel->getActiveSheet()->getStyle('K2:K' . $lastDataRow)->getAlignment()
+                    ->setWrapText(true)
+                    ->setVertical(PHPExcel_Style_Alignment::VERTICAL_TOP);
+            }
 
 
             // Bước 8: Khởi tạo đối tượng Writer

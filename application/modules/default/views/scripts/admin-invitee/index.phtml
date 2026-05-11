@@ -488,7 +488,7 @@ $this->headScript()->appendScript($inlineScript); ?>
         channel.bind('CheckinUpdated', function(data) {
             console.log('data', data);
             updateTotals(data);
-            highlightUpdatedRow(data.id, data.checked_in, data.invitee.checkin_date);
+            highlightUpdatedRow(data.id, data.checked_in, data.invitee.checkin_date, data.invitee.checkin_times);
             updateCheckedInByDelegate(data.checkedInStatByDelegate);
 
         });
@@ -519,37 +519,53 @@ $this->headScript()->appendScript($inlineScript); ?>
         document.getElementById('dialog-checkin-stat-wrapper').innerHTML = listCheckedInByDelegateItem;
     }
 
-    function highlightUpdatedRow(inviteeId, checkInStatus, checkInDate) {
+    function formatCheckinTimesForCell(checkinTimes, checkInDateFallback) {
+        var parts = [];
+        if (checkinTimes && checkinTimes.length) {
+            checkinTimes.forEach(function(t) {
+                if (!t) return;
+                var d = new Date(String(t).replace(' ', 'T'));
+                if (isNaN(d.getTime())) return;
+                parts.push(
+                    String(d.getDate()).padStart(2, '0') + '/' +
+                    String(d.getMonth() + 1).padStart(2, '0') + '/' +
+                    d.getFullYear() + ' ' +
+                    String(d.getHours()).padStart(2, '0') + ':' +
+                    String(d.getMinutes()).padStart(2, '0') + ':' +
+                    String(d.getSeconds()).padStart(2, '0')
+                );
+            });
+        }
+        if (parts.length) return parts.join(', ');
+        if (checkInDateFallback) {
+            var d2 = new Date(String(checkInDateFallback).replace(' ', 'T'));
+            if (!isNaN(d2.getTime())) {
+                return (
+                    String(d2.getDate()).padStart(2, '0') + '/' +
+                    String(d2.getMonth() + 1).padStart(2, '0') + '/' +
+                    d2.getFullYear() + ' ' +
+                    String(d2.getHours()).padStart(2, '0') + ':' +
+                    String(d2.getMinutes()).padStart(2, '0') + ':' +
+                    String(d2.getSeconds()).padStart(2, '0')
+                );
+            }
+        }
+        return '';
+    }
+
+    function highlightUpdatedRow(inviteeId, checkInStatus, checkInDate, checkinTimes) {
         if (!inviteeId) return;
 
-        // console.log({
-        //     inviteeId
-        // });
-        // console.log({
-        //     checkInStatus
-        // });
-        // console.log({
-        //     checkInDate
-        // });
-
         const tableRow = document.querySelector(`tr[data-invitee-id="${inviteeId}"]`);
-        const checkinDateCell = tableRow.querySelector('td:nth-child(7) .checkInDate');
-        console.log({
-            tableRow
-        });
-
         if (!tableRow) return;
 
+        const checkinDateCell = tableRow.querySelector('td:nth-child(7) .checkInDate');
         const statusCell = tableRow.querySelector('input[type="checkbox"]');
-        statusCell.checked = checkInStatus === "1" || checkInStatus === true;
-        console.log(' statusCell.checked', statusCell.checked);
-        checkinDateCell.innerHTML = '';
-        if (checkInDate) {
-            const date = new Date(checkInDate);
-            const formattedDate = `${date.getDate().toString().padStart(2, '0')}/${(date.getMonth() + 1).toString().padStart(2, '0')}/${date.getFullYear()} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}:${date.getSeconds().toString().padStart(2, '0')}`;
-            checkinDateCell.innerHTML = `${checkinDateCell.outerHTML} ${formattedDate}`;
-        } else {
-            checkinDateCell.innerHTML = '';
+        if (statusCell) {
+            statusCell.checked = checkInStatus === "1" || checkInStatus === true;
+        }
+        if (checkinDateCell) {
+            checkinDateCell.textContent = formatCheckinTimesForCell(checkinTimes || [], checkInDate);
         }
 
         // Visual feedback

@@ -63,13 +63,7 @@ class ManualController extends Louis_Controller_Action
 		//echo $invitee->fk_event; die();
 		//die;
 		if ($invitee != null) {
-			$data = array(
-				'checkedIn' => 1
-			);
-			$id22 = $mdlInvitee->update_where(
-				$data,
-				array('id' => $invitee['id'])
-			);
+			$id22 = $mdlInvitee->recordCheckinStamp((int) $invitee->id, (int) $invitee->fk_event, 'print_ilist');
 
 			$og = strtolower($invitee->organization); //strtolower($mdlInvitee->vn_to_str($invitee->organization));
 			$fullname_low = strtolower($invitee->fullname); //strtolower($mdlInvitee->vn_to_str($invitee->fullname));
@@ -142,7 +136,10 @@ class ManualController extends Louis_Controller_Action
 
 		$event = $this->getCurrentEvent();
 
-		$this->_updateCheckedInStatus($invitee);
+		$updatedInvitee = $this->_updateCheckedInStatus($invitee);
+		if (PUSHER_ENABLED && $updatedInvitee && $updatedInvitee->id) {
+			$this->pushService->pushCheckinUpdate($updatedInvitee);
+		}
 		$html = $this->_generatePrintHtml($invitee);
 		$data = [
 			'html' => $html,
@@ -165,9 +162,10 @@ class ManualController extends Louis_Controller_Action
 
 	private function _updateCheckedInStatus($invitee)
 	{
-		return $this->invitee->update_where(
-			['checkedIn' => 1],
-			['id' => $invitee['id']]
+		return $this->invitee->recordCheckinStamp(
+			(int) $invitee->id,
+			(int) $invitee->fk_event,
+			'print_by_id'
 		);
 	}
 
@@ -267,13 +265,20 @@ class ManualController extends Louis_Controller_Action
 			$invitee = $this->invitee->get_one_where(['code' => $invitee_code, 'fk_event' => $this->session->event['id']]);
 			if ($invitee) {
 				$status = true;
-				$updated_checkedIn = $mdlInvitee->update_where(['checkedIn' => 1], ['id' => $invitee['id']]);
+				$updated_checkedIn = $mdlInvitee->recordCheckinStamp(
+					(int) $invitee->id,
+					(int) $invitee->fk_event,
+					'welcome_qr'
+				);
 				if (PUSHER_ENABLED) {
 					$this->pushService->pushCheckinUpdate($updated_checkedIn);
 				}
 			}
 		}
-		return $this->_helper->json(['status' => $status, 'code' => $params['code'], 'data' => $updated_checkedIn->toArray()]);
+		$dataOut = ($updated_checkedIn && is_object($updated_checkedIn) && method_exists($updated_checkedIn, 'toArray'))
+			? $updated_checkedIn->toArray()
+			: [];
+		return $this->_helper->json(['status' => $status, 'code' => $params['code'], 'data' => $dataOut]);
 	}
 
 	public function checkinautoAction()
@@ -306,17 +311,14 @@ class ManualController extends Louis_Controller_Action
 		if ($invitee != null) {
 
 			//echo $v['fullname'].'<br/>';
-			$data = array(
-				'checkedIn' => 1,
-				'checkin_date' => date('Y-m-d H:i:s')
-			);
-			$invitee_updated = $mdlInvitee->update_where(
-				$data,
-				array('id' => $invitee['id'])
+			$invitee_updated = $mdlInvitee->recordCheckinStamp(
+				(int) $invitee->id,
+				(int) $invitee->fk_event,
+				'manual_qr'
 			);
 
 
-			$qrcode = $this->_helper->domain()->fullUrl('api/qr-invitee/?data=' . $invitee['qrcode']);
+			$qrcode = $this->_helper->domain()->fullUrl('api/qr-invitee/?data=' . $invitee->qrcode);
 
 			$print_data = [
 				'invite' => $invitee,
@@ -441,8 +443,6 @@ class ManualController extends Louis_Controller_Action
 		$id = $params['id'];
 		$checked_in = $params['checked_in'];
 
-		$checkin_date = $checked_in ? date("Y-m-d H:i:s") : null;
-
 		$options = array();
 		$options = array(
 			'id' => $id
@@ -453,16 +453,13 @@ class ManualController extends Louis_Controller_Action
 		//Zend_Debug::dump($invitee);
 		//die;
 		if ($invitee != null) {
-			$data = array(
-				'checkedIn' => $checked_in,
-				'checkin_date' => $checkin_date
-			);
 
 			try {
-				$id = $mdlInvitee->update_where(
-					$data,
-					array('id' => $invitee['id'])
-				);
+				if ($checked_in) {
+					$id = $mdlInvitee->recordCheckinStamp((int) $invitee->id, (int) $invitee->fk_event, 'manual_modal');
+				} else {
+					$id = $mdlInvitee->clearCheckinHistory((int) $invitee->id);
+				}
 				if ($id) {
 					$html = '';
 					$html .= '<p style="text-align: center;vertical-align: top;">

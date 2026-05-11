@@ -34,7 +34,9 @@ class AdminInviteeController extends Louis_Controller_Action
                 // Zend_Debug::dump($this->session->event['id']);
                 // die;
                 $result = $this->invitee->get_details($options);
-
+                if ($result) {
+                    $result = $this->invitee->attachCheckinTimesToInviteeRows($result);
+                }
                 $this->view->products = $result;
 
                 $this->view->smtp_config = $modelSmtpConfig->get_details(
@@ -398,6 +400,7 @@ class AdminInviteeController extends Louis_Controller_Action
         $this->_helper->layout->disableLayout();
         $id = $this->_request->getParam('id');
 
+        $this->invitee->deleteCheckinRowsForInvitee((int) $id);
         $this->invitee->delete_where(array('id' => $id));
         return $this->_redirect('/admin/invitee');
     }
@@ -413,6 +416,7 @@ class AdminInviteeController extends Louis_Controller_Action
         $j = 0;
         foreach ($mang as $k => $v) {
             if ($v != '') {
+                $this->invitee->deleteCheckinRowsForInvitee((int) $v);
                 $this->invitee->delete_where(array('id' => $v));
             }
         }
@@ -732,18 +736,39 @@ class AdminInviteeController extends Louis_Controller_Action
     {
         $params = $this->_request->getParams();
 
-        $inviteeId = $params["inviteeId"];
-        $checked = $params["checked"] == "true" ? 1 : 0;
-        $checkinDate = $checked ? date("Y-m-d H:i:s") : null;
+        $inviteeId = (int) $params["inviteeId"];
+        $checked = filter_var($params["checked"] ?? false, FILTER_VALIDATE_BOOLEAN);
 
-        $invitee = $this->invitee->save(['checkedIn' => $checked, 'checkin_date' => $checkinDate], $inviteeId, true);
+        if ($checked) {
+            $row = $this->invitee->get_one($inviteeId);
+            if (!$row) {
+                $this->_helper->json([
+                    'success' => false,
+                    'message' => 'Invitee not found',
+                    'payload' => ['inviteeId' => $inviteeId],
+                ]);
+                return;
+            }
+            $invitee = $this->invitee->recordCheckinStamp($inviteeId, (int) $row->fk_event, 'admin_checkbox');
+        } else {
+            $invitee = $this->invitee->clearCheckinHistory($inviteeId);
+        }
+
+        if (!$invitee) {
+            $this->_helper->json([
+                'success' => false,
+                'message' => 'Invitee not found',
+                'payload' => ['inviteeId' => $inviteeId],
+            ]);
+            return;
+        }
 
         $options = array(
             "success" => true,
             "message" => "Successfully!",
             "payload" => [
                 "inviteeId" => $inviteeId,
-                "checked" => $params["checked"]
+                "checked" => $checked
             ]
         );
         // Push realtime update

@@ -145,9 +145,7 @@ class ApiController extends Louis_Controller_Action
 		$data = json_decode(file_get_contents("php://input"));
 		$id = $data->id;
 		$mdlInvitee = new Model_Invitee();
-		$updated = $mdlInvitee->update_where(array(
-			'checkedIn' => 0
-		), array('id' => $id));
+		$mdlInvitee->clearCheckinHistory((int) $id);
 
 		$status = $mdlInvitee->get_one_where(array('id' => $id));
 		if ($status) {
@@ -165,9 +163,10 @@ class ApiController extends Louis_Controller_Action
 		$data = json_decode(file_get_contents("php://input"));
 		$code = $data->code;
 		$mdlStaff = new Model_Invitee();
-		$updated = $mdlStaff->update_where(array(
-			'checkedIn' => 1
-		), array('qrcode' => $code));
+		$existing = $mdlStaff->get_one_where(array('qrcode' => $code));
+		if ($existing) {
+			$mdlStaff->recordCheckinStamp((int) $existing->id, (int) $existing->fk_event, 'api');
+		}
 
 		$status = $mdlStaff->get_one_where(array('qrcode' => $code));
 		if ($status) {
