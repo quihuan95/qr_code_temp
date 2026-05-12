@@ -15,3 +15,71 @@ dt label{
     cursor: pointer !important;
     }
     */
+
+/*
+ * Footer admin Ace: .footer có height:0 + .footer-inner position:absolute bottom:0 (bám html),
+ * dễ lệch với chiều cao thật của #main-container → nền body xám lộ dưới footer.
+ * Đưa footer về luồng bình thường trong #main-container + bỏ min-height 100% của .main-content.
+ */
+body.no-skin #main-container {
+	position: relative;
+}
+
+body.no-skin #main-container > .main-content {
+	min-height: 0 !important;
+}
+
+body.no-skin #main-container > .main-content > .main-content-inner {
+	min-height: 0 !important;
+}
+
+body.no-skin #main-container > .footer {
+	position: relative;
+	z-index: 2;
+	width: 100% !important;
+	height: auto !important;
+	min-height: 0;
+	padding-top: 0 !important;
+	clear: both;
+	box-sizing: border-box;
+}
+
+body.no-skin #main-container > .footer .footer-inner {
+	position: relative !important;
+	left: 0 !important;
+	right: auto !important;
+	bottom: auto !important;
+	top: auto !important;
+	width: 100% !important;
+	margin-left: 0 !important;
+}
+
+body.no-skin #main-container > .footer .footer-inner .footer-content {
+	position: relative !important;
+	left: auto !important;
+	right: auto !important;
+	bottom: auto !important;
+	top: auto;
+}
+
+/* Sidebar dọc (không phải h-sidebar): căn footer theo cột nội dung giống Ace cũ */
+@media (min-width: 992px) {
+	body.no-skin #main-container > .sidebar:not(.h-sidebar) ~ .footer .footer-inner {
+		padding-left: 190px;
+		box-sizing: border-box;
+	}
+
+	body.no-skin #main-container > .sidebar.compact:not(.h-sidebar) ~ .footer .footer-inner {
+		padding-left: 105px;
+	}
+
+	body.no-skin #main-container > .sidebar.menu-min:not(.h-sidebar) ~ .footer .footer-inner {
+		padding-left: 43px;
+	}
+}
+
+@media (max-width: 991px) {
+	body.no-skin #main-container > .footer .footer-inner {
+		padding-left: 0 !important;
+	}
+}

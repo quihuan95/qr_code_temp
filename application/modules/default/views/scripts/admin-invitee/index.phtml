@@ -1,4 +1,31 @@
 <style type="text/css">
+    /* Header bảng sticky theo viewport khi cuộn trang.
+       Không dùng max-height + overflow:auto trên khung bọc (gây lệch layout/footer với Ace/DataTables). */
+    .checkin-list-sticky-wrap {
+        overflow: visible;
+        max-height: none;
+    }
+
+    .checkin-list-sticky-wrap #table_events222 thead th {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background-color: #eff3f8;
+        box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.12);
+    }
+
+    @media print {
+        .checkin-list-sticky-wrap {
+            max-height: none !important;
+            overflow: visible !important;
+        }
+
+        .checkin-list-sticky-wrap #table_events222 thead th {
+            position: static !important;
+            box-shadow: none !important;
+        }
+    }
+
     .dataTables_wrapper .row:first-child {
         padding-top: 12px;
         padding-bottom: 12px;
@@ -290,7 +317,7 @@
         <?php
         if ($this->products != null) {
         ?>
-            <div class="table-responsive">
+            <div class="table-responsive checkin-list-sticky-wrap">
                 <table id="table_events222" class="table table-striped table-bordered table-hover">
                     <thead>
                         <tr>
@@ -300,8 +327,15 @@
                             <th>Đơn vị công tác</th>
                             <th style="width:10%;">Loại đại biểu</th>
                             <th>Email</th>
-                            <th style="width: 10%;text-align: left;vertical-align: middle;">Checkin</th>
-                            <th style="width: 10%;vertical-align: middle;text-align: center;">Thao tác</th>
+                            <th style="width: 6%;text-align: center;vertical-align: middle;">Check-in</th>
+                            <?php
+                            $_chDays = (isset($this->checkin_header_days) && is_array($this->checkin_header_days)) ? $this->checkin_header_days : [];
+                            foreach ($_chDays as $_dKey) {
+                                $_dLabel = date('d/m/Y', strtotime($_dKey . ' 12:00:00'));
+                                echo '<th style="min-width:88px;text-align:center;vertical-align:middle;" data-checkin-header-day="' . htmlspecialchars($_dKey, ENT_QUOTES, 'UTF-8') . '">Checkin ngày ' . htmlspecialchars($_dLabel, ENT_QUOTES, 'UTF-8') . '</th>';
+                            }
+                            ?>
+                            <th class="col-th-actions-invitee" style="width: 10%;vertical-align: middle;text-align: center;">Thao tác</th>
                             <th style="text-align: center;vertical-align: middle;">
                                 <label><input onClick="toggle(this)" name="chkXoaAll" type="checkbox" class="ace" /><span
                                         class="lbl"></span></label>
@@ -477,6 +511,12 @@ JS;
 $this->headScript()->appendScript($inlineScript); ?>
 
 <script type="text/javascript">
+    window.CHECKIN_HEADER_DAYS = <?php
+        echo json_encode(
+            isset($this->checkin_header_days) && is_array($this->checkin_header_days) ? $this->checkin_header_days : []
+        );
+    ?>;
+
     let listCheckedInByDelegateItem = '';
     var inviteeCheckedInTotal = document.getElementById('inviteeCheckedInTotal');
     var inviteeTotal = document.getElementById('inviteeTotal');
@@ -487,8 +527,12 @@ $this->headScript()->appendScript($inlineScript); ?>
         let channel = pusher.subscribe('checkin-channel');
         channel.bind('CheckinUpdated', function(data) {
             console.log('data', data);
+            var inv = data.invitee || {};
+            var payloadDays = sortedCheckinDaysFromPayload(inv.checkin_times, inv.checkin_date);
+            var merged = mergeSortedUniqueDayKeys(window.CHECKIN_HEADER_DAYS || [], payloadDays);
+            syncCheckinDayColumns(merged, 'col-th-actions-invitee', 'col-td-actions-invitee');
             updateTotals(data);
-            highlightUpdatedRow(data.id, data.checked_in, data.invitee.checkin_date, data.invitee.checkin_times);
+            highlightUpdatedRow(data.id, data.checked_in, inv.checkin_date, inv.checkin_times);
             updateCheckedInByDelegate(data.checkedInStatByDelegate);
 
         });
@@ -519,38 +563,158 @@ $this->headScript()->appendScript($inlineScript); ?>
         document.getElementById('dialog-checkin-stat-wrapper').innerHTML = listCheckedInByDelegateItem;
     }
 
-    function formatCheckinTimesForCell(checkinTimes, checkInDateFallback) {
-        var parts = [];
-        if (checkinTimes && checkinTimes.length) {
-            checkinTimes.forEach(function(t) {
-                if (!t) return;
-                var d = new Date(String(t).replace(' ', 'T'));
-                if (isNaN(d.getTime())) return;
-                parts.push(
-                    String(d.getDate()).padStart(2, '0') + '/' +
-                    String(d.getMonth() + 1).padStart(2, '0') + '/' +
-                    d.getFullYear() + ' ' +
-                    String(d.getHours()).padStart(2, '0') + ':' +
-                    String(d.getMinutes()).padStart(2, '0') + ':' +
-                    String(d.getSeconds()).padStart(2, '0')
-                );
-            });
-        }
-        if (parts.length) return parts.join(', ');
-        if (checkInDateFallback) {
+    function pad2(n) {
+        return String(n).padStart(2, '0');
+    }
+
+    function ymdFromDate(d) {
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    }
+
+    function sortedCheckinDaysFromPayload(checkinTimes, checkInDateFallback) {
+        var dayMap = {};
+        (checkinTimes || []).forEach(function(t) {
+            if (!t) return;
+            var d = new Date(String(t).replace(' ', 'T'));
+            if (isNaN(d.getTime())) return;
+            dayMap[ymdFromDate(d)] = true;
+        });
+        if (Object.keys(dayMap).length === 0 && checkInDateFallback) {
             var d2 = new Date(String(checkInDateFallback).replace(' ', 'T'));
             if (!isNaN(d2.getTime())) {
-                return (
-                    String(d2.getDate()).padStart(2, '0') + '/' +
-                    String(d2.getMonth() + 1).padStart(2, '0') + '/' +
-                    d2.getFullYear() + ' ' +
-                    String(d2.getHours()).padStart(2, '0') + ':' +
-                    String(d2.getMinutes()).padStart(2, '0') + ':' +
-                    String(d2.getSeconds()).padStart(2, '0')
-                );
+                dayMap[ymdFromDate(d2)] = true;
             }
         }
-        return '';
+        return Object.keys(dayMap).sort();
+    }
+
+    function mergeSortedUniqueDayKeys(arr1, arr2) {
+        var m = {};
+        (arr1 || []).forEach(function(d) {
+            if (d) m[d] = true;
+        });
+        (arr2 || []).forEach(function(d) {
+            if (d) m[d] = true;
+        });
+        return Object.keys(m).sort();
+    }
+
+    function formatHeaderCheckinDayLabel(ymd) {
+        var p = String(ymd).split('-');
+        if (p.length !== 3) return ymd;
+        return p[2] + '/' + p[1] + '/' + p[0];
+    }
+
+    function dayArraysEqual(a, b) {
+        a = a || [];
+        b = b || [];
+        if (a.length !== b.length) return false;
+        for (var i = 0; i < a.length; i++) {
+            if (a[i] !== b[i]) return false;
+        }
+        return true;
+    }
+
+    function insertCheckinThBeforeAction(theadRow, day, actionTh) {
+        var th = document.createElement('th');
+        th.setAttribute('data-checkin-header-day', day);
+        th.style.minWidth = '88px';
+        th.style.textAlign = 'center';
+        th.style.verticalAlign = 'middle';
+        th.textContent = 'Checkin ngày ' + formatHeaderCheckinDayLabel(day);
+        var insertBeforeNode = actionTh;
+        var existing = theadRow.querySelectorAll('th[data-checkin-header-day]');
+        for (var i = 0; i < existing.length; i++) {
+            var dk = existing[i].getAttribute('data-checkin-header-day');
+            if (dk > day) {
+                insertBeforeNode = existing[i];
+                break;
+            }
+        }
+        theadRow.insertBefore(th, insertBeforeNode);
+    }
+
+    function insertCheckinTdBeforeAction(tr, day, actionTd) {
+        var td = document.createElement('td');
+        td.className = 'checkin-time-cell';
+        td.setAttribute('data-checkin-day', day);
+        td.style.verticalAlign = 'top';
+        td.style.textAlign = 'center';
+        td.style.whiteSpace = 'normal';
+        td.style.fontSize = '12px';
+        td.style.lineHeight = '1.35';
+        var insertBeforeNode = actionTd;
+        var existing = tr.querySelectorAll('td.checkin-time-cell');
+        for (var i = 0; i < existing.length; i++) {
+            var dk = existing[i].getAttribute('data-checkin-day');
+            if (dk > day) {
+                insertBeforeNode = existing[i];
+                break;
+            }
+        }
+        tr.insertBefore(td, insertBeforeNode);
+    }
+
+    function syncCheckinDayColumns(mergedDays, actionThClass, actionTdClass) {
+        var table = document.getElementById('table_events222');
+        if (!table) return;
+        var theadRow = table.querySelector('thead tr');
+        var actionTh = theadRow ? theadRow.querySelector('th.' + actionThClass) : null;
+        if (!theadRow || !actionTh) return;
+
+        var old = window.CHECKIN_HEADER_DAYS || [];
+        if (dayArraysEqual(old, mergedDays)) {
+            return;
+        }
+
+        mergedDays.forEach(function(day) {
+            if (theadRow.querySelector('th[data-checkin-header-day="' + day + '"]')) return;
+            insertCheckinThBeforeAction(theadRow, day, actionTh);
+        });
+
+        table.querySelectorAll('tbody tr').forEach(function(tr) {
+            var actionTd = tr.querySelector('td.' + actionTdClass);
+            if (!actionTd) return;
+            mergedDays.forEach(function(day) {
+                if (tr.querySelector('td.checkin-time-cell[data-checkin-day="' + day + '"]')) return;
+                insertCheckinTdBeforeAction(tr, day, actionTd);
+            });
+        });
+
+        window.CHECKIN_HEADER_DAYS = mergedDays.slice();
+    }
+
+    function buildTimesByDayMap(checkinTimes, checkInDateFallback, headerDays) {
+        var map = {};
+        (headerDays || []).forEach(function(d) {
+            map[d] = [];
+        });
+        var stamps = [];
+        (checkinTimes || []).forEach(function(t) {
+            if (!t) return;
+            var d = new Date(String(t).replace(' ', 'T'));
+            if (isNaN(d.getTime())) return;
+            stamps.push(d.getTime());
+        });
+        stamps.sort(function(a, b) {
+            return a - b;
+        });
+        stamps.forEach(function(ts) {
+            var d = new Date(ts);
+            var key = ymdFromDate(d);
+            if (!Object.prototype.hasOwnProperty.call(map, key)) return;
+            map[key].push(pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()));
+        });
+        if (stamps.length === 0 && checkInDateFallback) {
+            var d3 = new Date(String(checkInDateFallback).replace(' ', 'T'));
+            if (!isNaN(d3.getTime())) {
+                var key3 = ymdFromDate(d3);
+                if (Object.prototype.hasOwnProperty.call(map, key3)) {
+                    map[key3].push(pad2(d3.getHours()) + ':' + pad2(d3.getMinutes()) + ':' + pad2(d3.getSeconds()));
+                }
+            }
+        }
+        return map;
     }
 
     function highlightUpdatedRow(inviteeId, checkInStatus, checkInDate, checkinTimes) {
@@ -559,14 +723,18 @@ $this->headScript()->appendScript($inlineScript); ?>
         const tableRow = document.querySelector(`tr[data-invitee-id="${inviteeId}"]`);
         if (!tableRow) return;
 
-        const checkinDateCell = tableRow.querySelector('td:nth-child(7) .checkInDate');
-        const statusCell = tableRow.querySelector('input[type="checkbox"]');
+        const statusCell = tableRow.querySelector('.checkin-checkbox-col input[type="checkbox"]');
         if (statusCell) {
             statusCell.checked = checkInStatus === "1" || checkInStatus === true;
         }
-        if (checkinDateCell) {
-            checkinDateCell.textContent = formatCheckinTimesForCell(checkinTimes || [], checkInDate);
-        }
+
+        const headerDays = window.CHECKIN_HEADER_DAYS || [];
+        const map = buildTimesByDayMap(checkinTimes || [], checkInDate, headerDays);
+        tableRow.querySelectorAll('td.checkin-time-cell').forEach(function(td) {
+            var day = td.getAttribute('data-checkin-day');
+            var arr = map[day] || [];
+            td.innerHTML = arr.join('<br>');
+        });
 
         // Visual feedback
         tableRow.style.backgroundColor = '#d2f7e6';

@@ -304,6 +304,105 @@ class Model_Invitee extends Louis_Db_Table_Abstract
     }
 
     /**
+     * Distinct calendar days (Y-m-d) from all rows' checkin_times and fallback checkin_date, sorted ascending.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @return string[]
+     */
+    public function getDistinctCheckinDaysAcrossRows(array $rows)
+    {
+        $days = [];
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $times = isset($row['checkin_times']) && is_array($row['checkin_times']) ? $row['checkin_times'] : [];
+            foreach ($times as $t) {
+                if ($t === null || $t === '') {
+                    continue;
+                }
+                $ts = strtotime((string) $t);
+                if ($ts === false) {
+                    continue;
+                }
+                $days[date('Y-m-d', $ts)] = true;
+            }
+            if (empty($times) && !empty($row['checkin_date'])) {
+                $ts = strtotime((string) $row['checkin_date']);
+                if ($ts !== false) {
+                    $days[date('Y-m-d', $ts)] = true;
+                }
+            }
+        }
+        $keys = array_keys($days);
+        sort($keys);
+        return $keys;
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     * @param string[] $headerDays sorted Y-m-d
+     * @return array<string, string[]> day key => list of H:i:s that day, chronological
+     */
+    public function getCheckinTimesByDayForRow(array $row, array $headerDays)
+    {
+        $byDay = [];
+        foreach ($headerDays as $d) {
+            $byDay[$d] = [];
+        }
+        $points = [];
+        $times = isset($row['checkin_times']) && is_array($row['checkin_times']) ? $row['checkin_times'] : [];
+        foreach ($times as $t) {
+            if ($t === null || $t === '') {
+                continue;
+            }
+            $ts = strtotime((string) $t);
+            if ($ts === false) {
+                continue;
+            }
+            $points[] = $ts;
+        }
+        if (empty($points) && !empty($row['checkin_date'])) {
+            $ts = strtotime((string) $row['checkin_date']);
+            if ($ts !== false) {
+                $points[] = $ts;
+            }
+        }
+        sort($points);
+        foreach ($points as $ts) {
+            $d = date('Y-m-d', $ts);
+            if (!array_key_exists($d, $byDay)) {
+                continue;
+            }
+            $byDay[$d][] = date('H:i:s', $ts);
+        }
+
+        return $byDay;
+    }
+
+    /**
+     * Adds checkin_header_days and checkin_times_by_day on each row (for partialLoop / views).
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @return array<int, array<string, mixed>>
+     */
+    public function attachCheckinDayColumnLayout(array $rows)
+    {
+        if (!is_array($rows) || $rows === []) {
+            return $rows;
+        }
+        $headerDays = $this->getDistinctCheckinDaysAcrossRows($rows);
+        foreach ($rows as $k => $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $rows[$k]['checkin_header_days'] = $headerDays;
+            $rows[$k]['checkin_times_by_day'] = $this->getCheckinTimesByDayForRow($row, $headerDays);
+        }
+        return $rows;
+    }
+
+    /**
      * @return string[]
      */
     public function getCheckinTimesForInvitee($inviteeId)

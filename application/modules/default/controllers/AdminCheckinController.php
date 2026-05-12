@@ -37,8 +37,8 @@ class AdminCheckinController extends Louis_Controller_Action
         $mdlInvitee = new Model_Invitee();
         $invitee = $mdlInvitee->get_one_where($options);
 
-        Zend_Debug::dump($mathe);
-        die;
+        // Zend_Debug::dump($mathe);
+        // die;
         if ($invitee != null) {
             $data = array(
                 'print' => '2'

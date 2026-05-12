@@ -105,7 +105,16 @@ class AdminImportController extends Louis_Controller_Action
             // Bước 5: Tạo tiêu đề cho sheet hiện tại
             $PHPExcel->getActiveSheet()->setTitle($TitleExcel);
 
-            $PHPExcel->getActiveSheet()->setCellValue('K1', 'Các lần check-in');
+            $headerDays = $mdl_invitee->getDistinctCheckinDaysAcrossRows($invitee_list);
+            $checkinColStartIndex = 10;
+
+            foreach ($headerDays as $idx => $day) {
+                $letter = PHPExcel_Cell::stringFromColumnIndex($checkinColStartIndex + $idx);
+                $PHPExcel->getActiveSheet()->setCellValue(
+                    $letter . '1',
+                    'Checkin ngày ' . date('d/m/Y', strtotime($day . ' 12:00:00'))
+                );
+            }
 
             $rowNumber = 2;
             $baseFont = array(
@@ -148,22 +157,7 @@ class AdminImportController extends Louis_Controller_Action
                     }
                 }
 
-                $checkIn_all_parts = [];
-                $checkin_times_row = isset($invitee_list[$i]['checkin_times']) && is_array($invitee_list[$i]['checkin_times'])
-                    ? $invitee_list[$i]['checkin_times']
-                    : [];
-                foreach ($checkin_times_row as $_t) {
-                    if ($_t === null || $_t === '') {
-                        continue;
-                    }
-                    $_ts = strtotime($_t);
-                    if ($_ts !== false) {
-                        $checkIn_all_parts[] = date('d/m/Y H:i:s', $_ts);
-                    }
-                }
-                $checkIn_all_dates = !empty($checkIn_all_parts)
-                    ? implode('; ', $checkIn_all_parts)
-                    : $checkIn_date;
+                $rowByDay = $mdl_invitee->getCheckinTimesByDayForRow($invitee_list[$i], $headerDays);
 
                 // Xử lý country
                 if (($country == 'VIỆT NAM') || ($country == 'VN') || ($country == 'Việt Nam')) {
@@ -189,14 +183,21 @@ class AdminImportController extends Louis_Controller_Action
                 $PHPExcel->getActiveSheet()->setCellValue('H' . $rowNumber, $email); //Email
                 $PHPExcel->getActiveSheet()->setCellValue('I' . $rowNumber, $check_in); //Checkin
                 $PHPExcel->getActiveSheet()->setCellValue('J' . $rowNumber, $checkIn_date); //Check-in (mốc cuối / cột invitee)
-                $PHPExcel->getActiveSheet()->setCellValue('K' . $rowNumber, $checkIn_all_dates); // Tất cả mốc từ bảng lịch sử
+                foreach ($headerDays as $idx => $day) {
+                    $letter = PHPExcel_Cell::stringFromColumnIndex($checkinColStartIndex + $idx);
+                    $parts = isset($rowByDay[$day]) ? $rowByDay[$day] : [];
+                    $PHPExcel->getActiveSheet()->setCellValue($letter . $rowNumber, implode("\n", $parts));
+                }
 
                 $rowNumber++;
             }
 
             $lastDataRow = $rowNumber - 1;
-            if ($lastDataRow >= 2) {
-                $PHPExcel->getActiveSheet()->getStyle('K2:K' . $lastDataRow)->getAlignment()
+            if ($lastDataRow >= 2 && !empty($headerDays)) {
+                $lastLetter = PHPExcel_Cell::stringFromColumnIndex($checkinColStartIndex + count($headerDays) - 1);
+                $PHPExcel->getActiveSheet()->getStyle(
+                    PHPExcel_Cell::stringFromColumnIndex($checkinColStartIndex) . '2:' . $lastLetter . $lastDataRow
+                )->getAlignment()
                     ->setWrapText(true)
                     ->setVertical(PHPExcel_Style_Alignment::VERTICAL_TOP);
             }

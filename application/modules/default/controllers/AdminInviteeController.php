@@ -34,8 +34,11 @@ class AdminInviteeController extends Louis_Controller_Action
                 // Zend_Debug::dump($this->session->event['id']);
                 // die;
                 $result = $this->invitee->get_details($options);
+                $this->view->checkin_header_days = [];
                 if ($result) {
                     $result = $this->invitee->attachCheckinTimesToInviteeRows($result);
+                    $result = $this->invitee->attachCheckinDayColumnLayout($result);
+                    $this->view->checkin_header_days = $result[0]['checkin_header_days'];
                 }
                 $this->view->products = $result;
 

@@ -36,8 +36,11 @@ class IlistController extends Louis_Controller_Action
                 // Zend_Debug::dump($_SESSION["eventid"]);
                 // die;
                 $result = $this->_rec->get_details($options);
+                $this->view->checkin_header_days = [];
                 if ($result) {
                     $result = $this->_rec->attachCheckinTimesToInviteeRows($result);
+                    $result = $this->_rec->attachCheckinDayColumnLayout($result);
+                    $this->view->checkin_header_days = $result[0]['checkin_header_days'];
                 }
 
                 $this->view->products = $result;
