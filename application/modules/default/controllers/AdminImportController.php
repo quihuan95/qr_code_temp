@@ -182,7 +182,7 @@ class AdminImportController extends Louis_Controller_Action
                 $PHPExcel->getActiveSheet()->setCellValue('G' . $rowNumber, $delegate); //Loại đại biểu
                 $PHPExcel->getActiveSheet()->setCellValue('H' . $rowNumber, $email); //Email
                 $PHPExcel->getActiveSheet()->setCellValue('I' . $rowNumber, $check_in); //Checkin
-                $PHPExcel->getActiveSheet()->setCellValue('J' . $rowNumber, $checkIn_date); //Check-in (mốc cuối / cột invitee)
+               // $PHPExcel->getActiveSheet()->setCellValue('I' . $rowNumber, $checkIn_date); //Check-in (mốc cuối / cột invitee)
                 foreach ($headerDays as $idx => $day) {
                     $letter = PHPExcel_Cell::stringFromColumnIndex($checkinColStartIndex + $idx);
                     $parts = isset($rowByDay[$day]) ? $rowByDay[$day] : [];
