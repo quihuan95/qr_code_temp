@@ -106,7 +106,8 @@ class AdminImportController extends Louis_Controller_Action
             $PHPExcel->getActiveSheet()->setTitle($TitleExcel);
 
             $headerDays = $mdl_invitee->getDistinctCheckinDaysAcrossRows($invitee_list);
-            $checkinColStartIndex = 10;
+            // stringFromColumnIndex: 0=A … 8=I (Checkin), 9=J là cột đầu cho "Checkin ngày …"
+            $checkinColStartIndex = 9;
 
             foreach ($headerDays as $idx => $day) {
                 $letter = PHPExcel_Cell::stringFromColumnIndex($checkinColStartIndex + $idx);
