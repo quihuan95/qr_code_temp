@@ -24,6 +24,7 @@ class AdminInviteeController extends Louis_Controller_Action
                 $louismail = new Louis_Mail();
                 $servers = $louismail->getSmtpServers();
 
+
                 //$keywords = $this->_request->getParam('txtSearch');
 
                 $eventId = $this->session->event['id'];

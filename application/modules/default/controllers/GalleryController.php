@@ -179,9 +179,9 @@ class GalleryController extends Louis_Controller_Action
 		 
 		 $this->view->doctype('XHTML1_RDFA');  // controller
 
-	$this->view->headTitle('Hình ảnh đội ngũ lãnh đạo');
+	   $this->view->headTitle('Hình ảnh đội ngũ lãnh đạo');
 	
-    $this->view->headMeta()->setProperty('og:type', 'website'); 
+       $this->view->headMeta()->setProperty('og:type', 'website'); 
 		 
 		$this->view->result = $result = $this->_model_menu_items->get_details($options);
 		
