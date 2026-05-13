@@ -6,6 +6,14 @@
         max-height: none;
     }
 
+    .modal-dialog{
+        width: 500px;
+    }
+
+    .modal-dialog.model-send-mail-two-cols{
+        width: 1000px;
+    }
+
     .checkin-list-sticky-wrap #table_events222 thead th {
         position: sticky;
         top: 0;
@@ -52,8 +60,65 @@
 
     .send-mail-container {
         display: grid;
-        grid-template-columns: 80% 20%;
+        grid-template-columns: 100%;
         column-gap: 8px;
+    }
+
+    .send-mail-container.send-mail-two-cols {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .send-mail-container.send-mail-two-cols #send-mail-section {
+        min-width: 0;
+    }
+    #content_email.email-template-preview {
+        width: 100%;
+        min-width: 0;
+        min-height: 0px;
+        max-height: min(70vh, 640px);
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+        box-sizing: border-box;
+        padding: 12px 16px;
+        background: #fff;
+        /* border: 1px solid #ddd; */
+        border-radius: 6px;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+        font-size: 14px;
+        line-height: 1.5;
+        color: #333;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+    #content_email.email-template-preview > h3:first-child {
+        margin: 0 0 10px 0;
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: #2679b5;
+    }
+
+    #content_email.email-template-preview > hr:first-of-type,
+    #content_email.email-template-preview h3 + hr {
+        margin: 0 0 12px 0;
+        border: 0;
+        border-top: 1px solid #e5e5e5;
+    }
+
+    #content_email.email-template-preview img {
+        max-width: 100%;
+        height: auto;
+        vertical-align: middle;
+    }
+
+    #content_email.email-template-preview table {
+        max-width: 100%;
+    }
+
+    #content_email.email-template-preview pre,
+    #content_email.email-template-preview code {
+        white-space: pre-wrap;
+        word-break: break-word;
     }
 
     #log-send-mail {
@@ -452,11 +517,12 @@
                                 Send</button>
                         </div>
 
-                        <div style="width: 100%;height:auto;max-height: 500px;overflow: auto;" id="content_email">
+                        
+                        <ul id="log-send-mail"></ul>
+                    </div>
+                    <div id="content_email" class="email-template-preview" role="region" aria-label="Xem trước mẫu thư">
 
                         </div>
-                    </div>
-                    <ul id="log-send-mail"></ul>
                 </div>
 
             </div>
@@ -1114,6 +1180,8 @@ $this->headScript()->appendScript($inlineScript); ?>
             dataType: "html",
             success: function(html) {
                 if (html != '0') {
+                    $('.send-mail-container').addClass('send-mail-two-cols');
+                    $('.modal-dialog').addClass('model-send-mail-two-cols');
                     $('#content_email').html(html);
                 }
             }
