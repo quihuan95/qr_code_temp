@@ -1,0 +1,297 @@
+================================================================================
+  LỘ TRÌNH NÂNG CẤP HỆ THỐNG QR CODE → SaaS (MULTI-EVENT / MULTI-TENANT)
+  Dự án: qrcode3
+  Ngày lập: 14/05/2026
+================================================================================
+
+MỤC TIÊU
+--------
+- Cho phép 1 người dùng quản lý nhiều sự kiện (hội nghị).
+- Hướng tới mô hình SaaS: nhiều khách hàng (tenant) dùng chung nền tảng,
+  dữ liệu tách biệt, phân quyền rõ ràng.
+- Giữ tương thích tối đa với codebase Zend Framework 1 hiện tại.
+
+
+================================================================================
+PHẦN 1 — HIỆN TRẠNG HỆ THỐNG
+================================================================================
+
+1.1. Kiến trúc tổng quan
+------------------------
+- Monolith PHP (Zend Framework 1).
+- Một database, một deployment.
+- Auth: Zend_Auth (session) — lưu id, username, first_name, last_name, group_id.
+- Context sự kiện: Louis_Session namespace "event" — id, name, address, lead.
+- Phân quyền admin: Louis_Plugin_Permission + user_group + ACL module/action.
+- Session lifetime: 24 giờ (SESSION_LIFETIME = 86400), cấu hình trong
+  application/configs/application.ini và application/Bootstrap.php.
+
+1.2. Điểm mạnh (đã sẵn nền cho multi-event)
+--------------------------------------------
+- Dữ liệu nghiệp vụ đã scope theo fk_event:
+  + invitee, title, invitee_type, check-in, email template, ...
+- Tách user identity (Zend_Auth) và sự kiện đang làm (session.event).
+- Có module quản trị sự kiện (AdminEventsController).
+- API có ý định lọc event theo user (ApiController::indexAction) — chưa hoàn chỉnh.
+
+1.3. Hạn chế (chưa phải SaaS)
+------------------------------
+- Đăng nhập: chọn 1 sự kiện từ TOÀN BỘ danh sách events trong DB
+  (AdminUserController::loginAction, Model_Events::get_details() không lọc user).
+- Không có bảng quan hệ user ↔ event (user_events) hoặc organization.
+- Bảng users không có owner/tenant; tạo event không gắn user_id.
+- Không có UI "đổi sự kiện" trong admin — phải logout/login lại.
+- Phân quyền theo group global, không verify "user có quyền với event X".
+- Nhiều controller tin session.event['id'] mà không kiểm tra ownership.
+- Mật khẩu MD5 (yếu, cần nâng cấp khi SaaS).
+- Chưa có: organization, subscription, billing, subdomain, onboarding tự phục vụ.
+
+1.4. Kết luận hiện trạng
+-------------------------
+| Câu hỏi                              | Trả lời hiện tại                          |
+|--------------------------------------|-------------------------------------------|
+| Có thể nâng SaaS?                    | Có, nhưng cần refactor có kế hoạch        |
+| 1 user quản nhiều event ngay bây giờ?| Chưa — 1 event / session                  |
+| Data model hỗ trợ?                   | Có phần — fk_event đã isolate theo event  |
+
+
+================================================================================
+PHẦN 2 — LỘ TRÌNH TRIỂN KHAI (3 PHA)
+================================================================================
+
+--------------------------------------------------------------------------------
+PHA 1 — MULTI-EVENT CHO CÙNG USER (MVP)
+Mục tiêu: 1 account quản lý nhiều sự kiện, đổi sự kiện không cần đăng nhập lại.
+Ước lượng: vài tuần đến vài tháng (tùy audit toàn bộ controller).
+--------------------------------------------------------------------------------
+
+Bước 1.1 — Database
+-------------------
+- Tạo bảng user_events (khuyến nghị):
+    user_events (
+      id          INT PK AUTO_INCREMENT,
+      user_id     INT NOT NULL,
+      event_id    INT NOT NULL,
+      role        VARCHAR(50) DEFAULT 'manager',  -- owner | manager | viewer
+      created_at  INT,
+      UNIQUE (user_id, event_id)
+    )
+- Hoặc thêm events.owner_user_id (đơn giản hơn, ít linh hoạt hơn).
+- Migration backfill: gán user admin hiện tại cho tất cả event cũ (hoặc theo rule nội bộ).
+- Index: user_events(user_id), user_events(event_id).
+
+Bước 1.2 — Model & truy vấn
+---------------------------
+- Model_UserEvent (hoặc mở rộng Model_Events):
+  + getEventsByUserId($userId)
+  + userCanAccessEvent($userId, $eventId)
+  + assignUserToEvent($userId, $eventId, $role)
+- Sửa Model_Events::get_details() hỗ trợ filter user_id (ApiController đang cần).
+- AdminEventsController::indexAction — chỉ list event user được phép (trừ super admin).
+
+Bước 1.3 — Đăng nhập
+--------------------
+- Luồng mới:
+  1) POST username/password → authenticate (Zend_Auth).
+  2) Load danh sách event CHỈ thuộc user (từ user_events).
+  3) User chọn event (hoặc auto nếu chỉ có 1).
+  4) Ghi session.event.
+- Sửa login.phtml: sau auth có thể 2 bước (login → chọn event) hoặc giữ 1 form nhưng
+  dropdown chỉ event được phép.
+- Super admin (group đặc biệt): vẫn thấy tất cả event.
+
+Bước 1.4 — Event switcher trong admin
+-------------------------------------
+- Thêm dropdown/header trong layout admin (layout.phtml):
+  "Đang làm việc: [Tên sự kiện ▼]" → chọn event khác trong allowed list.
+- Endpoint: POST /admin/user/switch-event (hoặc tương đương):
+  + Kiểm tra user có quyền event đích.
+  + Cập nhật session.event (id, name, address, lead).
+  + Redirect về dashboard.
+- Không cần logout.
+
+Bước 1.5 — Enforce quyền trên mọi request admin
+-------------------------------------------------
+- Thêm helper/trait hoặc plugin (ví dụ Louis_Plugin_EventAccess):
+  + Sau khi đã login (hasIdentity).
+  + Lấy eventId từ session.event['id'].
+  + Verify userCanAccessEvent($userId, $eventId).
+  + Nếu fail → 403 hoặc redirect chọn event.
+- Rà soát controller dùng $this->session->event['id']:
+  AdminInviteeController, AdminTitleController, AdminInviteetypeController,
+  AdminCheckinController, AdminImportController, AdminEmailtemplateController, ...
+- Mọi create/update/delete phải gắn fk_event từ session đã verify.
+
+Bước 1.6 — Quản lý gán user ↔ event (UI admin)
+----------------------------------------------
+- Trang admin: gán user vào event (nếu role super admin / owner).
+- Khi tạo event mới: tự gán creator làm owner trong user_events.
+
+Bước 1.7 — Kiểm thử Pha 1
+-------------------------
+- User A chỉ thấy event được gán; không truy cập event B qua URL/API.
+- Đổi event trong session → dữ liệu invitee/title đổi đúng theo fk_event.
+- Logout xóa session.event + identity.
+- Regression: check-in, export Excel, gửi email, QR vẫn hoạt động per event.
+
+Tiêu chí hoàn thành Pha 1:
+[ ] Bảng user_events + migration
+[ ] Login chỉ hiện event được phép
+[ ] Event switcher hoạt động
+[ ] Plugin kiểm tra quyền event mọi request admin
+[ ] Tạo event gắn owner
+[ ] Test bảo mật cross-event
+
+
+--------------------------------------------------------------------------------
+PHA 2 — ORGANIZATION / TENANT
+Mục tiêu: Nhiều tổ chức khách hàng, mỗi org có nhiều user và nhiều event.
+Ước lượng: lớn hơn Pha 1 đáng kể.
+--------------------------------------------------------------------------------
+
+Bước 2.1 — Database tenant
+--------------------------
+- organizations (
+    id, name, slug, status, created_at, ...
+  )
+- users.organization_id (nullable cho super platform admin).
+- events.organization_id (FK bắt buộc).
+- user_events có thể thay bằng organization_members + event trong cùng org.
+
+Bước 2.2 — Phân tầng quyền
+--------------------------
+- Platform super admin: toàn hệ thống.
+- Org admin: quản lý user + event trong org.
+- Event manager: chỉ event được gán.
+- Viewer: read-only.
+
+Bước 2.3 — Cách ly dữ liệu
+--------------------------
+- Mọi query thêm điều kiện organization_id (hoặc qua join events).
+- File upload (avatar, QR, template): prefix path theo org_id/event_id.
+- Email SMTP / template: config per org hoặc per event.
+
+Bước 2.4 — (Tuỳ chọn) Subdomain
+-------------------------------
+- org-slug.app.domain.com → resolve organization từ host.
+- Session/bind org khi vào subdomain.
+
+Bước 2.5 — Onboarding org
+-------------------------
+- Form đăng ký tổ chức + user owner đầu tiên.
+- Email xác nhận, kích hoạt tài khoản.
+
+Tiêu chí hoàn thành Pha 2:
+[ ] organizations + FK trên users/events
+[ ] Org admin quản lý user/event trong org
+[ ] Không leak data giữa các org
+[ ] (Tuỳ chọn) subdomain hoạt động
+
+
+--------------------------------------------------------------------------------
+PHA 3 — SaaS ĐẦY ĐỦ (THƯƠNG MẠI)
+Mục tiêu: Bán gói dịch vụ, giới hạn tài nguyên, vận hành multi-tenant production.
+--------------------------------------------------------------------------------
+
+Bước 3.1 — Gói & giới hạn (plans)
+---------------------------------
+- plans: free / pro / enterprise.
+- Giới hạn: số event, số invitee, email/tháng, storage, số user trong org.
+- Middleware kiểm tra quota trước khi create invitee / gửi mail.
+
+Bước 3.2 — Billing
+------------------
+- Tích hợp Stripe / cổng thanh toán VN.
+- subscription, invoice, trial, cancel.
+- Webhook cập nhật trạng thái org.
+
+Bước 3.3 — Auth & API hiện đại
+------------------------------
+- Thay MD5 bằng password_hash (bcrypt/argon2).
+- API mobile: JWT hoặc OAuth2, scope theo org/event.
+- Rate limiting, audit log đăng nhập.
+
+Bước 3.4 — Vận hành & bảo mật
+------------------------------
+- Backup theo tenant, export dữ liệu (GDPR).
+- Monitoring, log tập trung.
+- Pentest cross-tenant.
+- CI/CD, staging environment.
+
+Bước 3.5 — Trải nghiệm sản phẩm
+--------------------------------
+- Dashboard tổng quan đa event (số check-in, đăng ký).
+- White-label (logo, màu theo org).
+- Tài liệu API cho đối tác.
+
+Tiêu chí hoàn thành Pha 3:
+[ ] Plans + enforce quota
+[ ] Billing hoạt động
+[ ] Auth/API nâng cấp
+[ ] Audit & vận hành production-ready
+
+
+================================================================================
+PHẦN 3 — FILE / MODULE CẦN CHẠM (THAM CHIẾU)
+================================================================================
+
+Auth & session
+  application/modules/user/controllers/AdminUserController.php
+  application/modules/user/views/scripts/admin-user/login.phtml
+  library/Louis/Controller/Action.php          (checkSession, session.event)
+  library/Louis/Session.php
+  library/Louis/Plugin/Permission.php
+  library/Louis/System/Info.php
+  application/Bootstrap.php
+
+Event
+  application/modules/default/controllers/AdminEventsController.php
+  application/modules/default/models/Events.php
+
+Dùng session.event['id'] / fk_event (cần audit)
+  AdminInviteeController, AdminTitleController, AdminInviteetypeController,
+  AdminCheckinController, AdminImportController, AdminEmailtemplateController,
+  ManualController, IlistController, ApiController, ...
+
+Layout admin
+  public/templates/news2017/admin/layouts/layout.phtml  (event switcher UI)
+
+
+================================================================================
+PHẦN 4 — RỦI RO & LƯU Ý
+================================================================================
+
+- Zend Framework 1 đã EOL: refactor cẩn thận, tránh thay đổi lan man.
+- session.event là single active tenant context — đủ cho Pha 1; Pha 2+ cần org_id
+  đồng bộ trong session.
+- lead trong session.event đang lưu username — logic customer (lead == 'customer')
+  cần map lại sang role/permission rõ ràng.
+- ApiController và một số endpoint public cần review riêng (không chỉ admin).
+- Migration dữ liệu cũ: gán quyền hồi tư cho user/event hiện có trước khi bật enforce.
+
+
+================================================================================
+PHẦN 5 — GỢI Ý THỨ TỰ ƯU TIÊN (QUICK WINS)
+================================================================================
+
+1. Migration user_events + Model
+2. Sửa login — dropdown event theo user
+3. Plugin EventAccess + test cross-event
+4. Event switcher trên layout admin
+5. Gán owner khi tạo event
+6. (Sau) Organization → Plans → Billing
+
+
+================================================================================
+PHẦN 6 — PHÂN NHÁNH SỬ DỤNG
+================================================================================
+
+Chỉ cần nội bộ (1 công ty, nhiều hội nghị):
+  → Triển khai Pha 1 là đủ cho hầu hết nhu cầu.
+
+Bán cho nhiều khách hàng tự phục vụ:
+  → Cần tối thiểu Pha 2 + một phần Pha 3 (billing, quota, onboarding).
+
+================================================================================
+  Hết tài liệu — cập nhật khi hoàn thành từng mốc trong checklist.
+================================================================================
