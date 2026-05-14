@@ -2,14 +2,14 @@
 $hiddenInputId = isset($this->hiddenInputId) ? $this->hiddenInputId : '';
 $hiddenTypeIdInputId = isset($this->hiddenTypeIdInputId) ? $this->hiddenTypeIdInputId : '';
 ?>
-<link rel="stylesheet" href="/css/invitee-type-quick-add.css" />
+<link rel="stylesheet" href="/css/invitee-type-quick-add.css?v=<?= time() ?>" />
 <script type="text/javascript">
     window.InviteeTypeQuickAdd = {
         hiddenInputId: <?php echo json_encode($hiddenInputId); ?>,
         hiddenTypeIdInputId: <?php echo json_encode($hiddenTypeIdInputId); ?>
     };
 </script>
-<script type="text/javascript" src="/js/invitee-type-quick-add.js"></script>
+<script type="text/javascript" src="/js/invitee-type-quick-add.js?v=<?= time() ?>"></script>
 
 <div id="modalQuickAddInviteeType" role="dialog" aria-labelledby="modalQuickAddInviteeTypeLabel" aria-hidden="true">
     <div class="invitee-type-modal-backdrop" aria-hidden="true"></div>
