@@ -1,0 +1,35 @@
+<?php
+$hiddenInputId = isset($this->hiddenInputId) ? $this->hiddenInputId : '';
+$hiddenTypeIdInputId = isset($this->hiddenTypeIdInputId) ? $this->hiddenTypeIdInputId : '';
+?>
+<link rel="stylesheet" href="/css/invitee-type-quick-add.css" />
+<script type="text/javascript">
+    window.InviteeTypeQuickAdd = {
+        hiddenInputId: <?php echo json_encode($hiddenInputId); ?>,
+        hiddenTypeIdInputId: <?php echo json_encode($hiddenTypeIdInputId); ?>
+    };
+</script>
+<script type="text/javascript" src="/js/invitee-type-quick-add.js"></script>
+
+<div id="modalQuickAddInviteeType" role="dialog" aria-labelledby="modalQuickAddInviteeTypeLabel" aria-hidden="true">
+    <div class="invitee-type-modal-backdrop" aria-hidden="true"></div>
+    <div class="invitee-type-modal-dialog">
+        <div class="invitee-type-modal-panel">
+            <div class="invitee-type-modal-header">
+                <button type="button" class="invitee-type-modal-close" id="btnInviteeTypeModalClose" onclick="hideInviteeTypeModal(); return false;" aria-label="Đóng">&times;</button>
+                <h4 id="modalQuickAddInviteeTypeLabel">Thêm loại đại biểu mới</h4>
+            </div>
+            <div class="invitee-type-modal-body">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="txtInviteeTypeModalName">Tên loại đại biểu</label>
+                    <input type="text" class="form-control" id="txtInviteeTypeModalName" maxlength="255" placeholder="Nhập tên loại đại biểu">
+                    <small id="inviteeTypeModalMsg" style="display:block;margin-top:8px;min-height:16px;"></small>
+                </div>
+            </div>
+            <div class="invitee-type-modal-footer">
+                <button type="button" class="btn btn-default" id="btnInviteeTypeModalCancel" onclick="hideInviteeTypeModal(); return false;">Hủy</button>
+                <button type="button" class="btn btn-primary" id="btnInviteeTypeModalSave" onclick="fnQuickAddInviteeType()">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>

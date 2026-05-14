@@ -67,6 +67,68 @@ class AdminInviteetypeController extends Louis_Controller_Action
 			$this->_redirect("/admin/inviteetype/");
 		}
 	}
+
+	/**
+	 * Thêm loại đại biểu nhanh (AJAX) khi tạo/sửa khách mời.
+	 */
+	public function quickcreateAction()
+	{
+		$this->_helper->viewRenderer->setNoRender(true);
+		$this->_helper->layout->disableLayout();
+		header('Content-Type: application/json; charset=utf-8');
+
+		if (empty($this->session->event['id'])) {
+			echo json_encode(array('success' => false, 'message' => 'Vui lòng chọn sự kiện trước khi thêm loại đại biểu.'));
+			return;
+		}
+
+		$name = trim($this->_request->getParam('name', ''));
+		if ($name === '') {
+			echo json_encode(array('success' => false, 'message' => 'Tên loại đại biểu không được để trống.'));
+			return;
+		}
+
+		$events_id = (int) $this->session->event['id'];
+		$mdlInviteetype = new Model_Inviteetype();
+		$existing = $mdlInviteetype->get_details(array('fk_event' => $events_id));
+
+		if (is_array($existing)) {
+			foreach ($existing as $row) {
+				if (strcasecmp(trim($row['name']), $name) === 0) {
+					echo json_encode(array(
+						'success' => true,
+						'created' => false,
+						'id' => $row['id'],
+						'name' => $row['name'],
+						'message' => 'Loại đại biểu đã có trong danh sách.'
+					));
+					return;
+				}
+			}
+		}
+
+		$data = array(
+			'fk_event' => $events_id,
+			'name' => $name,
+			'notes' => '',
+			'create_date' => strtotime(date('m/d/Y H:i:s'))
+		);
+
+		$id = $mdlInviteetype->save($data);
+		if (!$id) {
+			echo json_encode(array('success' => false, 'message' => 'Không lưu được loại đại biểu.'));
+			return;
+		}
+
+		echo json_encode(array(
+			'success' => true,
+			'created' => true,
+			'id' => $id,
+			'name' => $name,
+			'message' => 'Đã thêm loại đại biểu mới.'
+		));
+	}
+
 	public function saveAction()
 	{
 		$this->_helper->viewRenderer->setNoRender(true);

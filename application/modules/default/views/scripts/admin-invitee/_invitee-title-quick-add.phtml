@@ -1,0 +1,31 @@
+<?php
+$hiddenInputId = isset($this->hiddenInputId) ? $this->hiddenInputId : 'txtTitle';
+?>
+<link rel="stylesheet" href="/css/invitee-title-quick-add.css" />
+<script type="text/javascript">
+    window.InviteeTitleQuickAdd = { hiddenInputId: <?php echo json_encode($hiddenInputId); ?> };
+</script>
+<script type="text/javascript" src="/js/invitee-title-quick-add.js"></script>
+
+<div id="modalQuickAddTitle" role="dialog" aria-labelledby="modalQuickAddTitleLabel" aria-hidden="true">
+    <div class="title-modal-backdrop" aria-hidden="true"></div>
+    <div class="title-modal-dialog">
+        <div class="title-modal-panel">
+            <div class="title-modal-header">
+                <button type="button" class="title-modal-close" id="btnTitleModalClose" onclick="hideTitleModal(); return false;" aria-label="Đóng">&times;</button>
+                <h4 id="modalQuickAddTitleLabel">Thêm chức danh mới</h4>
+            </div>
+            <div class="title-modal-body">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="txtTitleModalName">Tên chức danh</label>
+                    <input type="text" class="form-control" id="txtTitleModalName" maxlength="255" placeholder="Nhập tên chức danh">
+                    <small id="titleModalMsg" style="display:block;margin-top:8px;min-height:16px;"></small>
+                </div>
+            </div>
+            <div class="title-modal-footer">
+                <button type="button" class="btn btn-default" id="btnTitleModalCancel" onclick="hideTitleModal(); return false;">Hủy</button>
+                <button type="button" class="btn btn-primary" id="btnTitleModalSave" onclick="fnQuickAddTitle()">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>

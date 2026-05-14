@@ -68,6 +68,79 @@ class AdminTitleController extends Louis_Controller_Action
 			$this->_redirect("/admin/title/");
 		}
 	}
+
+	/**
+	 * Thêm chức danh nhanh (AJAX) khi tạo khách mời — cùng cấu trúc create2Action.
+	 */
+	public function quickcreateAction()
+	{
+		$this->_helper->viewRenderer->setNoRender(true);
+		$this->_helper->layout->disableLayout();
+		header('Content-Type: application/json; charset=utf-8');
+
+		if (empty($this->session->event['id'])) {
+			echo json_encode(array('success' => false, 'message' => 'Vui lòng chọn sự kiện trước khi thêm chức danh.'));
+			return;
+		}
+
+		$name = trim($this->_request->getParam('name', ''));
+		if ($name === '') {
+			echo json_encode(array('success' => false, 'message' => 'Tên chức danh không được để trống.'));
+			return;
+		}
+
+		$events_id = (int) $this->session->event['id'];
+		$mdlTitle = new Model_Title();
+		$existing = $mdlTitle->get_details(array('fk_event' => $events_id));
+
+		if (is_array($existing)) {
+			foreach ($existing as $row) {
+				if (strcasecmp(trim($row['name']), $name) === 0) {
+					echo json_encode(array(
+						'success' => true,
+						'created' => false,
+						'name' => $row['name'],
+						'message' => 'Chức danh đã có trong danh sách.'
+					));
+					return;
+				}
+			}
+		}
+
+		$nextOrder = 0;
+		if (is_array($existing)) {
+			foreach ($existing as $row) {
+				$ord = isset($row['orders']) ? (int) $row['orders'] : 0;
+				if ($ord >= $nextOrder) {
+					$nextOrder = $ord + 1;
+				}
+			}
+		}
+
+		$data = array(
+			'fk_event' => $events_id,
+			'name' => $name,
+			'orders' => $nextOrder,
+			'notes' => '',
+			'create_date' => strtotime(date('m/d/Y H:i:s')),
+			'deleted' => 0,
+			'status' => 0
+		);
+
+		$id = $mdlTitle->save($data);
+		if (!$id) {
+			echo json_encode(array('success' => false, 'message' => 'Không lưu được chức danh.'));
+			return;
+		}
+
+		echo json_encode(array(
+			'success' => true,
+			'created' => true,
+			'id' => $id,
+			'name' => $name,
+			'message' => 'Đã thêm chức danh mới.'
+		));
+	}
 	public function saveAction()
 	{
 		$this->_helper->viewRenderer->setNoRender(true);

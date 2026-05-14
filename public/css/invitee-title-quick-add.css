@@ -1,0 +1,87 @@
+#ddlChucdanh option[value="__add_new_title__"] {
+    font-weight: bold;
+    color: #438EB9;
+}
+
+body.title-modal-open {
+    overflow: hidden;
+}
+
+#modalQuickAddTitle {
+    display: none;
+    position: fixed;
+    z-index: 1060;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+#modalQuickAddTitle.is-open {
+    display: block !important;
+}
+
+#modalQuickAddTitle .title-modal-backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+#modalQuickAddTitle .title-modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: 92%;
+    max-width: 420px;
+    margin: 10vh auto 0;
+}
+
+#modalQuickAddTitle .title-modal-panel {
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+#modalQuickAddTitle .title-modal-header {
+    padding: 12px 15px;
+    border-bottom: 1px solid #e5e5e5;
+    position: relative;
+}
+
+#modalQuickAddTitle .title-modal-header h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #2679b5;
+    padding-right: 28px;
+}
+
+#modalQuickAddTitle .title-modal-close {
+    position: absolute;
+    right: 12px;
+    top: 8px;
+    border: none;
+    background: transparent;
+    font-size: 22px;
+    line-height: 1;
+    color: #888;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+#modalQuickAddTitle .title-modal-body {
+    padding: 15px;
+}
+
+#modalQuickAddTitle .title-modal-footer {
+    padding: 12px 15px;
+    border-top: 1px solid #e5e5e5;
+    text-align: right;
+}
+
+#modalQuickAddTitle .title-modal-footer .btn + .btn {
+    margin-left: 8px;
+}

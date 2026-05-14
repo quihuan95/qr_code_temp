@@ -1,23 +1,8 @@
-<!--
+﻿<!--
 <script type="text/javascript" src="https://qr.websitehoinghi.com/public/js/qrcode.min.js"></script>
 -->
-<script type="text/javascript">
-    /*
-    window.onload = function () {
-        onReady();
-    };
-
-*/
-    function fnTitle(val) {
-        if (val == '1') {
-            var tt = $('#ddlChucdanh').val();
-            $('#txtTitle').val(tt);
-        } else {
-            var tt = $('#ddlLoaiKhachmoi').val();
-            $('#txtLoaiKhachmoi').val(tt);
-        }
-    }
-</script>
+<?php echo $this->partial('admin-invitee/_invitee-title-quick-add.phtml', array('hiddenInputId' => 'txtTitle')); ?>
+<?php echo $this->partial('admin-invitee/_invitee-type-quick-add.phtml', array('hiddenInputId' => 'txtLoaiKhachmoi')); ?>
 
 <style>
     fieldset {
@@ -107,17 +92,12 @@
                 <tr>
                     <td style="width: 30%;"><label for="txtTensukien" style="font-weight:bold;">Chức danh:</label></td>
                     <td>
-                        <select onchange="fnTitle('1')" id="ddlChucdanh" name="ddlChucdanh" style="width: 99%;">
-                            <option value="">Lựa chọn</option>
-                            <?php if (count($this->title) > 0) { ?>
-                                <?php
-                                foreach ($this->title as $val):
-                                    ?>
-                                    <option value="<?php echo $val['name']; ?>"><?php echo $val['name']; ?></option>
-                                <?php endforeach;
-                            } ?>
-                        </select>
-                        <input type="hidden" name="txtTitle" id="txtTitle" value="">
+                        <?php echo $this->partial('admin-invitee/_invitee-title-field.phtml', array(
+                            'titles' => $this->title,
+                            'selected' => '',
+                            'hiddenInputId' => 'txtTitle',
+                            'hiddenInputName' => 'txtTitle',
+                        )); ?>
                     </td>
                 </tr>
                 <tr>
@@ -184,18 +164,14 @@
                     <td style="width: 30%;"><label for="ddlLoaiKhachmoi" style="font-weight:bold;">Loại đại
                             biểu:</label></td>
                     <td>
-                        <select onchange="fnTitle('2')" style="width: 200px;margin-top: 10px;" class="form-control"
-                            id="ddlLoaiKhachmoi" name="ddlLoaiKhachmoi">
-                            <option value="Delegate">Mặc định</option>
-                            <?php if (count($this->invitee_type) > 0) { ?>
-                                <?php
-                                foreach ($this->invitee_type as $val):
-                                    ?>
-                                    <option value="<?php echo $val['name']; ?>"><?php echo $val['name']; ?></option>
-                                <?php endforeach;
-                            } ?>
-                        </select>
-                        <input type="hidden" name="txtLoaiKhachmoi" id="txtLoaiKhachmoi" value="Delegate">
+                        <?php echo $this->partial('admin-invitee/_invitee-type-field.phtml', array(
+                            'types' => $this->invitee_type,
+                            'selected' => 'Delegate',
+                            'defaultLabel' => 'Mặc định',
+                            'defaultValue' => 'Delegate',
+                            'hiddenInputId' => 'txtLoaiKhachmoi',
+                            'hiddenInputName' => 'txtLoaiKhachmoi',
+                        )); ?>
                     </td>
                 </tr>
                 <tr>

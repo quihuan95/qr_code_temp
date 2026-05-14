@@ -1,0 +1,104 @@
+#ddlLoaiKhachmoi + .chosen-container .invitee-type-quick-add-link {
+    display: inline-block;
+    margin-top: 6px;
+    font-weight: bold;
+    color: #438EB9;
+    text-decoration: none;
+}
+
+#ddlLoaiKhachmoi + .chosen-container .invitee-type-quick-add-link:hover,
+#ddlLoaiKhachmoi + .chosen-container .invitee-type-quick-add-link:focus {
+    color: #2d6a9f;
+    text-decoration: underline;
+}
+
+#ddlLoaiKhachmoi + .chosen-container li.no-results {
+    line-height: 1.5;
+}
+
+.invitee-type-select + .chosen-container {
+    margin-top: 10px;
+}
+
+body.invitee-type-modal-open {
+    overflow: hidden;
+}
+
+#modalQuickAddInviteeType {
+    display: none;
+    position: fixed;
+    z-index: 1060;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+#modalQuickAddInviteeType.is-open {
+    display: block !important;
+}
+
+#modalQuickAddInviteeType .invitee-type-modal-backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+#modalQuickAddInviteeType .invitee-type-modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: 92%;
+    max-width: 420px;
+    margin: 10vh auto 0;
+}
+
+#modalQuickAddInviteeType .invitee-type-modal-panel {
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+#modalQuickAddInviteeType .invitee-type-modal-header {
+    padding: 12px 15px;
+    border-bottom: 1px solid #e5e5e5;
+    position: relative;
+}
+
+#modalQuickAddInviteeType .invitee-type-modal-header h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #2679b5;
+    padding-right: 28px;
+}
+
+#modalQuickAddInviteeType .invitee-type-modal-close {
+    position: absolute;
+    right: 12px;
+    top: 8px;
+    border: none;
+    background: transparent;
+    font-size: 22px;
+    line-height: 1;
+    color: #888;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+#modalQuickAddInviteeType .invitee-type-modal-body {
+    padding: 15px;
+}
+
+#modalQuickAddInviteeType .invitee-type-modal-footer {
+    padding: 12px 15px;
+    border-top: 1px solid #e5e5e5;
+    text-align: right;
+}
+
+#modalQuickAddInviteeType .invitee-type-modal-footer .btn + .btn {
+    margin-left: 8px;
+}

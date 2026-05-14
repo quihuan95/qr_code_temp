@@ -221,8 +221,8 @@ class AdminInviteeController extends Louis_Controller_Action
         //$this->view->title=$title = $mdltitle->get_details($options_event);
 
         $this->view->title = $title = $mdltitle->get_details($options_title);
+        $this->view->inviteeTitle = $invitee->title;
         $this->view->id = $invitee->id;
-        //$this->view->title = $invitee->title;
         $this->view->code = $invitee->code;
         $this->view->fullname = $invitee->fullname;
         $this->view->country = $invitee->coupon; // $invitee->country;
@@ -233,10 +233,21 @@ class AdminInviteeController extends Louis_Controller_Action
         //$this->view->address = $invitee->address;
         //$this->view->coupon = $invitee->coupon;
         $this->view->qrcode = $invitee->qrcode;
+        $qrData = trim((string) $invitee->qrcode) !== '' ? $invitee->qrcode : $invitee->email;
+        $this->view->qrcodeImg = '';
+        if (trim((string) $qrData) !== '') {
+            $this->view->qrcodeImg = $this->_helper->qr()
+                ->setData($qrData)
+                ->setAlt('QR code')
+                ->setSize(150)
+                ->setMargin(0)
+                ->renderViaAjax();
+        }
         $this->view->paid = $invitee->paid;
         $this->view->valEvents = $valEvents;
         $this->view->fee = $invitee->fee;
         $this->view->notes = $invitee->notes;
+        $this->view->delegate = $invitee->delegate;
         $this->view->fk_inviteetype = $invitee->fk_inviteetype;
         $this->view->fk_position = $invitee->fk_position;
         $this->view->invitee_type = $invitee_type = $mdlinvitee_type->get_details();

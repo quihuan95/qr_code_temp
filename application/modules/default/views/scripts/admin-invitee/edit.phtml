@@ -1,32 +1,7 @@
-<script type="text/javascript" src="/js/qrcode.min.js"></script>
-<script type="text/javascript">
-    window.onload = function () {
-        onReady();
-    };
-
-    function onReady()
-    {
-        var textqr=$('#txtQr').val();
-        var qrcode = new QRCode("id_qrcode", {
-            text:textqr,
-            width:150,
-            height:150,
-            colorDark:"#000000",
-            colorLight:"#ffffff",
-            correctLevel:QRCode.CorrectLevel.H
-        });
-    }
-    function fnTitle(val)
-    {
-        if (val=='1'){
-            var tt=$('#ddlChucdanh').val();
-            $('#txtChucDanh').val(tt);
-        } else {
-            var tt=$('#ddlLoaiKhachmoi').val();
-            $('#txtLoaiKhachmoi').val(tt);
-        }
-    }
-</script>
+<?php echo $this->partial('admin-invitee/_invitee-title-quick-add.phtml', array('hiddenInputId' => 'txtChucDanh')); ?>
+<?php echo $this->partial('admin-invitee/_invitee-type-quick-add.phtml', array(
+    'hiddenTypeIdInputId' => 'hdLoaiKhachmoi',
+)); ?>
 <style>
     fieldset {
         margin: 10px 0;
@@ -107,18 +82,13 @@
                 <tr>
                     <td style="width: 30%;"><label for="txtChucDanh" style="font-weight:bold;">Chức danh (*):</label></td>
                     <td>
-                        <!--<input type="text" style="width: 99%;margin-top: 10px;" class="form-control" required="" id="txtChucDanh" name="txtChucDanh" value="<?=$this->title?>">-->
-                        <select onchange="fnTitle('1')" id="ddlChucdanh" name="ddlChucdanh" style="width: 99%;">
-                            <option value="">Lựa chọn</option>
-                            <?php if (count($this->title) > 0) {?>
-                                <?php
-                                foreach($this->title as $val):
-                                    ?>
-                                    <option value="<?php echo $val['name']; ?>"><?php echo $val['name']; ?></option>
-                                <?php endforeach; }?>
-                        </select>
-                            <input type="hidden" name="txtChucDanh" id="txtChucDanh" value="">
-                        
+                        <?php echo $this->partial('admin-invitee/_invitee-title-field.phtml', array(
+                            'titles' => $this->title,
+                            'selected' => $this->inviteeTitle,
+                            'hiddenInputId' => 'txtChucDanh',
+                            'hiddenInputName' => 'txtChucDanh',
+                        )); ?>
+
                         <input type="hidden" name="hdID" value="<?=$this->id?>" />
                     </td>
                 </tr>
@@ -126,6 +96,7 @@
                     <td style="width: 30%;"><label for="txtQr" style="font-weight:bold;">ID No. (*):</label></td>
                     <td>
                         <input type="text" style="width: 99%;margin-top: 10px;" class="form-control" id="txtQr" name="txtQr" value="<?=$this->qrcode?>">
+                        <div id="id_qrcode" style="margin-top: 8px;"><?php echo $this->qrcodeImg; ?></div>
                     </td>
                 </tr>
                 <tr>
@@ -174,16 +145,16 @@
                 <tr>
                     <td style="width: 30%;"><label for="ddlLoaiKhachmoi" style="font-weight:bold;">Loại đại biểu:</label></td>
                     <td>
-                        <select style="width: 200px;margin-top: 10px;" required class="form-control" id="ddlLoaiKhachmoi" name="ddlLoaiKhachmoi">
-                            <option value="">Mặc định</option>
-                            <?php if (count($this->invitee_type) > 0) {?>
-                                <?php
-                                foreach($this->invitee_type as $val):
-                                    ?>
-                                    <option value="<?php echo $val['name']; ?>"><?php echo $val['name']; ?></option>
-                                <?php endforeach; }?>
-                        </select>
-                        <input type="hidden" name="hdLoaiKhachmoi" id="hdLoaiKhachmoi" value="<?php echo $val['id']; ?>" />
+                        <?php echo $this->partial('admin-invitee/_invitee-type-field.phtml', array(
+                            'types' => $this->invitee_type,
+                            'selected' => $this->delegate,
+                            'defaultLabel' => 'Mặc định',
+                            'defaultValue' => '',
+                            'hiddenTypeIdInputId' => 'hdLoaiKhachmoi',
+                            'hiddenTypeIdInputName' => 'hdLoaiKhachmoi',
+                            'hiddenTypeIdValue' => $this->fk_inviteetype,
+                            'selectRequired' => true,
+                        )); ?>
                     </td>
                 </tr>
                 <tr>
