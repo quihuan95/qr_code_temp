@@ -4,9 +4,23 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap
 
     protected function _initSession()
     {
-        if (!Zend_Session::isStarted()) {
-            Zend_Session::start();
+        if (Zend_Session::isStarted()) {
+            return;
         }
+
+        $lifetime = defined('SESSION_LIFETIME') ? (int) SESSION_LIFETIME : 86400;
+        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (isset($_SERVER['SERVER_PORT']) && (int) $_SERVER['SERVER_PORT'] === 443);
+
+        Zend_Session::setOptions(array(
+            'name'              => 'louis_session',
+            'cookie_lifetime'   => $lifetime,
+            'gc_maxlifetime'    => $lifetime,
+            'use_cookies'       => true,
+            'cookie_httponly'   => true,
+            'cookie_secure'     => $isHttps,
+        ));
+        Zend_Session::start();
     }
 
 

@@ -40,7 +40,9 @@ class Louis_Controller_Action extends Zend_Controller_Action
 	public function init()
 	{
 
-		$options['cookie_lifetime'] = 3600 * 24;
+		$lifetime = defined('SESSION_LIFETIME') ? (int) SESSION_LIFETIME : 86400;
+		$options['cookie_lifetime'] = $lifetime;
+		$options['gc_maxlifetime'] = $lifetime;
 		$this->session = new Louis_Session('event', $options);
 		$this->view->session = $this->session;
 		$moduleName = $this->_request->getModuleName();
