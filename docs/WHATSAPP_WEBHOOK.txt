@@ -79,4 +79,11 @@
 ================================================================================
   Callback URL điền form Meta (copy khi đã deploy route):
   https://qr.websitehoinghi.com/api/whatsapp/webhook
+
+7. GỬI TIN THỬ (ADMIN UI)
+-------------------------
+  URL: https://qr.websitehoinghi.com/admin/whatsapp
+  Controller: AdminWhatsappController (index + send)
+  Client: library/Louis/Whatsapp/Client.php
+  Cấu hình: application/configs/whatsapp.env (ACCESS_TOKEN, PHONE_NUMBER_ID)
 ================================================================================

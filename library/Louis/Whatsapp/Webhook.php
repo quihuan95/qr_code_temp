@@ -122,6 +122,30 @@ class Louis_Whatsapp_Webhook
     }
 
     /**
+     * @return string
+     */
+    public static function getAccessToken()
+    {
+        return self::envValue('WHATSAPP_ACCESS_TOKEN');
+    }
+
+    /**
+     * @return string
+     */
+    public static function getPhoneNumberId()
+    {
+        return self::envValue('WHATSAPP_PHONE_NUMBER_ID');
+    }
+
+    /**
+     * @return bool
+     */
+    public static function isSendConfigured()
+    {
+        return self::getAccessToken() !== '' && self::getPhoneNumberId() !== '';
+    }
+
+    /**
      * Verify X-Hub-Signature-256 (Meta sends sha256=<hex>).
      *
      * @param string $rawBody   Raw POST body (must not be re-encoded).
