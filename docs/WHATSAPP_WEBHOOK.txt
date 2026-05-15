@@ -37,9 +37,12 @@
         Kế thừa Zend_Controller_Action (KHÔNG Louis_Controller_Action) → không cần
         whitelist checkSession cho webhook.
   [x] Helper: library/Louis/Whatsapp/Webhook.php (verify token + HMAC signature)
-  [ ] Biến môi trường trên server (xem application/configs/whatsapp.env.example):
-        WHATSAPP_VERIFY_TOKEN   (bắt buộc cho GET verify)
+  [ ] Biến môi trường HOẶC file application/configs/whatsapp.env (KEY=value, không commit):
+        WHATSAPP_VERIFY_TOKEN   (bắt buộc cho GET verify — trùng ô Verify token trên Meta)
         WHATSAPP_APP_SECRET      (bắt buộc cho POST — xác thực X-Hub-Signature-256)
+      Code tự đọc whatsapp.env nếu getenv trống (Louis_Whatsapp_Webhook::loadLocalEnvFileIfNeeded).
+      Meta lỗi "couldn't be validated" thường do: token server ≠ token Meta, hoặc URL trả
+      HTML/403/503 thay vì plain text hub_challenge.
         WHATSAPP_ACCESS_TOKEN    (sau này: gửi tin đi)
         WHATSAPP_PHONE_NUMBER_ID (tuỳ luồng)
   [ ] POST: mở rộng handleWebhook() — queue/DB/map phone_number_id → fk_event.

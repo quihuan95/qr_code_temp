@@ -55,9 +55,10 @@ class WhatsappWebhookController extends Zend_Controller_Action
         }
 
         $request = $this->getRequest();
-        $mode = (string) $request->getQuery('hub_mode', '');
-        $token = (string) $request->getQuery('hub_verify_token', '');
-        $challenge = $request->getQuery('hub_challenge', '');
+        // PHP converts query keys hub.mode → hub_mode (see php.net query string dots).
+        $mode = self::hubQueryParam($request, 'hub_mode', 'hub.mode');
+        $token = trim(self::hubQueryParam($request, 'hub_verify_token', 'hub.verify_token'));
+        $challenge = self::hubQueryParam($request, 'hub_challenge', 'hub.challenge');
 
         if ($mode === 'subscribe' && hash_equals($expectedToken, $token) && $challenge !== '') {
             $response->setHttpResponseCode(200);
@@ -131,5 +132,30 @@ class WhatsappWebhookController extends Zend_Controller_Action
             }
         }
         return null;
+    }
+
+    /**
+     * @param Zend_Controller_Request_Abstract $request
+     * @param string $underscoreKey e.g. hub_mode
+     * @param string $dottedKey       e.g. hub.mode (rare on some stacks)
+     * @return string
+     */
+    protected static function hubQueryParam($request, $underscoreKey, $dottedKey)
+    {
+        $v = $request->getQuery($underscoreKey, null);
+        if ($v !== null && $v !== '') {
+            return (string) $v;
+        }
+        $v = $request->getQuery($dottedKey, null);
+        if ($v !== null && $v !== '') {
+            return (string) $v;
+        }
+        if (isset($_GET[$underscoreKey])) {
+            return (string) $_GET[$underscoreKey];
+        }
+        if (isset($_GET[$dottedKey])) {
+            return (string) $_GET[$dottedKey];
+        }
+        return '';
     }
 }
