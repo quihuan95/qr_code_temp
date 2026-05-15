@@ -2,34 +2,38 @@
 
 /**
  * WhatsApp Cloud API — webhook verification helpers.
- * Configure via real environment variables, or file application/configs/whatsapp.env
- * (KEY=value per line; # comments; server env wins if already non-empty).
+ *
+ * Thứ tự ưu tiên: getenv/$_SERVER (Apache SetEnv, FPM) → file application/configs/whatsapp.env
+ * File .env được parse vào bộ nhớ (không chỉ putenv), vì một số host tắt putenv hoặc getenv
+ * không thấy giá trị vừa putenv.
  */
 class Louis_Whatsapp_Webhook
 {
     /** @var bool */
     protected static $_localEnvLoaded = false;
 
+    /** @var array<string, string> */
+    protected static $_fileEnv = array();
+
     /**
-     * Load application/configs/whatsapp.env into getenv when vars are missing.
-     * Use when not using Docker / SetEnv (Apache, PHP-FPM).
+     * @return array<string, string>
      */
-    public static function loadLocalEnvFileIfNeeded()
+    protected static function parseEnvFile()
     {
-        if (self::$_localEnvLoaded) {
-            return;
-        }
-        self::$_localEnvLoaded = true;
+        $out = array();
         if (!defined('APPLICATION_PATH')) {
-            return;
+            return $out;
         }
         $path = APPLICATION_PATH . DIRECTORY_SEPARATOR . 'configs' . DIRECTORY_SEPARATOR . 'whatsapp.env';
         if (!is_readable($path)) {
-            return;
+            return $out;
         }
         $content = @file_get_contents($path);
         if ($content === false || $content === '') {
-            return;
+            return $out;
+        }
+        if (strncmp($content, "\xEF\xBB\xBF", 3) === 0) {
+            $content = substr($content, 3);
         }
         $lines = preg_split("/\r\n|\n|\r/", $content);
         foreach ($lines as $line) {
@@ -43,16 +47,38 @@ class Louis_Whatsapp_Webhook
             }
             $key = trim(substr($line, 0, $pos));
             $val = trim(substr($line, $pos + 1));
+            $hashPos = strpos($val, ' #');
+            if ($hashPos !== false) {
+                $val = trim(substr($val, 0, $hashPos));
+            }
             $val = trim($val, " \t\"'");
             if ($key === '') {
                 continue;
             }
+            $out[$key] = $val;
+        }
+        return $out;
+    }
+
+    public static function loadLocalEnvFileIfNeeded()
+    {
+        if (self::$_localEnvLoaded) {
+            return;
+        }
+        self::$_localEnvLoaded = true;
+        self::$_fileEnv = self::parseEnvFile();
+        foreach (self::$_fileEnv as $key => $val) {
             $existing = getenv($key);
             if ($existing !== false && trim((string) $existing) !== '') {
                 continue;
             }
-            putenv($key . '=' . $val);
-            $_ENV[$key] = $val;
+            if (isset($_SERVER[$key]) && trim((string) $_SERVER[$key]) !== '') {
+                continue;
+            }
+            @putenv($key . '=' . $val);
+            if (!isset($_ENV[$key]) || trim((string) $_ENV[$key]) === '') {
+                $_ENV[$key] = $val;
+            }
             if (!array_key_exists($key, $_SERVER) || trim((string) $_SERVER[$key]) === '') {
                 $_SERVER[$key] = $val;
             }
@@ -60,13 +86,31 @@ class Louis_Whatsapp_Webhook
     }
 
     /**
+     * @param string $key
+     * @return string
+     */
+    protected static function envValue($key)
+    {
+        self::loadLocalEnvFileIfNeeded();
+        $g = getenv($key);
+        if ($g !== false && trim((string) $g) !== '') {
+            return trim((string) $g);
+        }
+        if (isset($_SERVER[$key]) && trim((string) $_SERVER[$key]) !== '') {
+            return trim((string) $_SERVER[$key]);
+        }
+        if (isset(self::$_fileEnv[$key]) && trim((string) self::$_fileEnv[$key]) !== '') {
+            return trim((string) self::$_fileEnv[$key]);
+        }
+        return '';
+    }
+
+    /**
      * @return string
      */
     public static function getVerifyToken()
     {
-        self::loadLocalEnvFileIfNeeded();
-        $t = getenv('WHATSAPP_VERIFY_TOKEN');
-        return ($t !== false && $t !== null) ? trim((string) $t) : '';
+        return self::envValue('WHATSAPP_VERIFY_TOKEN');
     }
 
     /**
@@ -74,9 +118,7 @@ class Louis_Whatsapp_Webhook
      */
     public static function getAppSecret()
     {
-        self::loadLocalEnvFileIfNeeded();
-        $t = getenv('WHATSAPP_APP_SECRET');
-        return ($t !== false && $t !== null) ? trim((string) $t) : '';
+        return self::envValue('WHATSAPP_APP_SECRET');
     }
 
     /**
