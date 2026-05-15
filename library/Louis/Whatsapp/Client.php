@@ -75,6 +75,60 @@ class Louis_Whatsapp_Client
     }
 
     /**
+     * Kiểm tra access token + phone number id (GET, không gửi tin).
+     *
+     * @return array{ok: bool, http: int, data: array|null, error: string, raw: string}
+     */
+    public function verifyAccessToken()
+    {
+        if (!Louis_Whatsapp_Webhook::isSendConfigured()) {
+            return $this->fail('Chưa cấu hình WHATSAPP_ACCESS_TOKEN hoặc WHATSAPP_PHONE_NUMBER_ID.');
+        }
+
+        $phoneNumberId = Louis_Whatsapp_Webhook::getPhoneNumberId();
+        $accessToken = Louis_Whatsapp_Webhook::getAccessToken();
+        $url = 'https://graph.facebook.com/' . $this->apiVersion . '/'
+            . $phoneNumberId . '?fields=display_phone_number,verified_name';
+
+        $ch = curl_init($url);
+        curl_setopt_array($ch, array(
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER     => array(
+                'Authorization: Bearer ' . $accessToken,
+            ),
+            CURLOPT_TIMEOUT        => 20,
+        ));
+
+        $raw = curl_exec($ch);
+        $http = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlErr = curl_error($ch);
+        curl_close($ch);
+
+        if ($raw === false) {
+            return $this->fail('cURL: ' . $curlErr, $http, '');
+        }
+
+        $data = json_decode($raw, true);
+        if ($http >= 200 && $http < 300 && is_array($data)) {
+            return array(
+                'ok'    => true,
+                'http'  => $http,
+                'data'  => $data,
+                'error' => '',
+                'raw'   => $raw,
+            );
+        }
+
+        return array(
+            'ok'    => false,
+            'http'  => $http,
+            'data'  => is_array($data) ? $data : null,
+            'error' => $this->extractApiError($data, $raw),
+            'raw'   => $raw,
+        );
+    }
+
+    /**
      * @param array $payload
      * @return array{ok: bool, http: int, data: array|null, error: string, raw: string}
      */
@@ -138,8 +192,12 @@ class Louis_Whatsapp_Client
     protected function extractApiError($data, $raw)
     {
         if (is_array($data) && isset($data['error']['message'])) {
-            $code = isset($data['error']['code']) ? ' (#' . $data['error']['code'] . ')' : '';
-            return $data['error']['message'] . $code;
+            $code = isset($data['error']['code']) ? (int) $data['error']['code'] : 0;
+            $msg = $data['error']['message'] . ($code ? ' (#' . $code . ')' : '');
+            if ($code === 190 || $code === 102) {
+                $msg .= ' — Token không hợp lệ hoặc đã hết hạn. Tạo token mới trên Meta (WhatsApp → API Setup).';
+            }
+            return $msg;
         }
         return $raw !== '' ? $raw : 'Gửi thất bại.';
     }

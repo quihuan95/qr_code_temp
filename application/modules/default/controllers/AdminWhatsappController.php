@@ -11,8 +11,15 @@ class AdminWhatsappController extends Louis_Controller_Action
     {
         $this->view->configured = Louis_Whatsapp_Webhook::isSendConfigured();
         $this->view->phoneNumberId = Louis_Whatsapp_Webhook::getPhoneNumberId();
-        $this->view->hasAccessToken = Louis_Whatsapp_Webhook::getAccessToken() !== '';
+        $accessToken = Louis_Whatsapp_Webhook::getAccessToken();
+        $this->view->hasAccessToken = $accessToken !== '';
+        $this->view->accessTokenLength = strlen($accessToken);
         $this->view->webhookUrl = 'https://qr.websitehoinghi.com/api/whatsapp/webhook';
+
+        if ($this->view->configured) {
+            $client = new Louis_Whatsapp_Client();
+            $this->view->tokenCheck = $client->verifyAccessToken();
+        }
 
         $flash = new Zend_Session_Namespace('whatsapp_send_flash');
         if (!empty($flash->result)) {
