@@ -8,6 +8,23 @@ class ApiController extends Louis_Controller_Action
 		parent::init();
 	}
 
+	/**
+	 * Fallback when custom static route is not registered: default routing maps
+	 * /api/whatsapp/webhook → controller=api, action=whatsapp (missing action → ErrorController → login redirect).
+	 */
+	public function whatsappAction()
+	{
+		$uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
+		if (preg_match('#/api/whatsapp/webhook#', $uri)) {
+			return $this->_forward('index', 'whatsapp-webhook', 'default');
+		}
+		$this->_helper->viewRenderer->setNoRender(true);
+		$this->_helper->layout->disableLayout();
+		$this->getResponse()->setHttpResponseCode(404);
+		$this->getResponse()->setHeader('Content-Type', 'text/plain; charset=UTF-8', true);
+		echo 'Not Found';
+	}
+
 	public function indexAction()
 	{
 		$this->_helper->viewRenderer->setNoRender(true);

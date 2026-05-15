@@ -181,6 +181,17 @@ class Bootstrap extends Zend_Application_Bootstrap_Bootstrap
             )
         );
         $router->addRoute('pages_slug', $route);
+
+        // WhatsApp Cloud API webhook (registered last so it matches first — LIFO)
+        $whatsappRoute = new Zend_Controller_Router_Route_Static(
+            'api/whatsapp/webhook',
+            array(
+                'module' => 'default',
+                'controller' => 'whatsapp-webhook',
+                'action' => 'index',
+            )
+        );
+        $router->addRoute('whatsapp_webhook', $whatsappRoute);
     }
 
 

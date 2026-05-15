@@ -147,6 +147,7 @@ class Louis_Controller_Action extends Zend_Controller_Action
 			&& $this->_request->getControllerName() != 'api'
 			&& $this->_request->getControllerName() != 'qr'
 			&& $this->_request->getControllerName() != 'pages'
+			&& $this->_request->getControllerName() != 'whatsapp-webhook'
 		) {
 			$this->redirect('/');
 		}

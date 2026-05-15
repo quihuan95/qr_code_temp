@@ -1,0 +1,79 @@
+================================================================================
+  WHATSAPP CLOUD API — CALLBACK URL & WEBHOOK (PRODUCTION)
+  Domain production dự kiến: qr.websitehoinghi.com
+  Cập nhật: 2026-05-15
+================================================================================
+
+1. CALLBACK URL (Meta Developer — Configure Webhooks)
+------------------------------------------------------
+  Base:     https://qr.websitehoinghi.com
+  Path gợi ý (sau khi implement controller):
+            https://qr.websitehoinghi.com/api/whatsapp/webhook
+
+  Yêu cầu Meta:
+  - HTTPS hợp lệ (chứng chỉ tin cậy).
+  - GET:  xác minh webhook (hub.mode, hub.verify_token, hub.challenge).
+  - POST: nhận sự kiện JSON; nên xác thực X-Hub-Signature-256 bằng App Secret.
+
+  Verify token:
+  - Chuỗi tự tạo (random 32–64 byte), lưu trên server (env / config ngoài git).
+  - Giá trị giống hệt ô "Verify token" trong Meta App Dashboard.
+
+
+2. MÔI TRƯỜNG DEV
+-----------------
+  Meta không gọi localhost trực tiếp. Dùng tunnel public HTTPS, ví dụ:
+  - ngrok / Cloudflare Tunnel → trỏ tới máy dev, Callback URL tạm:
+    https://<subdomain>.ngrok-free.app/api/whatsapp/webhook
+
+  Khi lên production: đổi Callback URL trong Meta sang URL mục 1.
+
+
+3. TÍCH HỢP CODE (qrcode3 — checklist)
+--------------------------------------
+  [x] Route: application/Bootstrap.php → route name whatsapp_webhook
+        Path: api/whatsapp/webhook → WhatsappWebhookController::indexAction
+  [x] Controller: application/modules/default/controllers/WhatsappWebhookController.php
+        Kế thừa Zend_Controller_Action (KHÔNG Louis_Controller_Action) → không cần
+        whitelist checkSession cho webhook.
+  [x] Helper: library/Louis/Whatsapp/Webhook.php (verify token + HMAC signature)
+  [ ] Biến môi trường trên server (xem application/configs/whatsapp.env.example):
+        WHATSAPP_VERIFY_TOKEN   (bắt buộc cho GET verify)
+        WHATSAPP_APP_SECRET      (bắt buộc cho POST — xác thực X-Hub-Signature-256)
+        WHATSAPP_ACCESS_TOKEN    (sau này: gửi tin đi)
+        WHATSAPP_PHONE_NUMBER_ID (tuỳ luồng)
+  [ ] POST: mở rộng handleWebhook() — queue/DB/map phone_number_id → fk_event.
+  [ ] Idempotency theo wamid nếu cần.
+
+  Ghi chú: GET/POST đã triển khai; cấu hình env trên production trước khi bấm
+  "Verify and save" trong Meta.
+
+4b. Nếu vẫn vào trang login khi mở URL webhook trong browser
+-----------------------------------------------------------
+  Nguyên nhân thường gặp: route chưa khớp → Zend gọi ApiController::whatsappAction
+  (trước đây không tồn tại) → ErrorController → Louis_Controller_Action::checkSession
+  redirect "/". Đã xử lý bằng:
+  - Route tĩnh Zend_Controller_Router_Route_Static('api/whatsapp/webhook', …)
+  - ApiController::whatsappAction() forward sang whatsapp-webhook
+  - Whitelist controller 'whatsapp-webhook' trong checkSession (phòng hờ)
+  Deploy lại code lên qr.websitehoinghi.com sau khi pull.
+
+
+4. META APP — LƯU Ý TỪ DASHBOARD
+---------------------------------
+  - App unpublished: chỉ nhận test webhook từ dashboard; production data
+    sau khi publish app (theo policy Meta).
+  - Subscribe đúng webhook fields (messages, template status, …).
+
+
+5. BẢO MẬT & VẬN HÀNH
+----------------------
+  - Không log full nội dung tin nhắn production vào file public nếu không cần.
+  - Giới hạn IP (tuỳ chọn): Meta dùng dải IP công bố — có thể whitelist sau.
+  - Map phone_number_id / business → fk_event trong DB khi đa sự kiện.
+
+
+================================================================================
+  Callback URL điền form Meta (copy khi đã deploy route):
+  https://qr.websitehoinghi.com/api/whatsapp/webhook
+================================================================================
